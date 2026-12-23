@@ -21,18 +21,35 @@ _POINT = (
 )
 _NOW = r"(?:present|current|now|ongoing|today|in progress)"
 _TO = r"\s*(?:-|\u2010|\u2011|\u2013|\u2014|\bto\b|\buntil\b|\bthrough\b)\s*"  # hyphens and dashes
-_PREFIX = (
-    r"(?P<prefix>(?:degree\s+)?(?:expected|anticipated|graduat(?:ed|ion|ing)|since|from|date)"
-    r"(?:\s+(?:to\s+graduate|expected|anticipated|graduation|completion|date|in|by)){0,4}:?\s+)?"
-)
-_UNFINISHED = re.compile(
-    r"expected|anticipated|graduating|to\s+graduate|in progress", re.IGNORECASE
-)
-_RANGE = re.compile(
-    rf"(?<![\w$/.,-]){_PREFIX}(?:(?P<a>{_POINT})(?:{_TO}(?P<b>{_POINT}|{_NOW}))?"
-    rf"|(?P<m>{_MONTH}|{_SEASON}){_TO}(?P<c>{_POINT}))(?:\s+\(?(?:expected|anticipated)\)?)?(?![\w%/]|,\d|-\d)",
-    re.IGNORECASE,
-)
+_AFTER_GOAL = r"(?:\s+(?:to\s+graduate|expected|anticipated|graduation|grad\b\.?|completion|degree|date|in|by)){0,4}"
+
+
+def _range(goal: str) -> re.Pattern[str]:
+    """`goal` matches the words that say a date has not come yet."""
+    prefix = (
+        rf"(?P<prefix>(?:degree\s+)?(?:{goal}|graduat(?:ed|ion|ing)|since|from|date)"
+        rf"{_AFTER_GOAL}:?\s+)?"
+    )
+    between = rf"(?:\(?(?:{goal}){_AFTER_GOAL}:?\s+)?"
+    # Followed by more words, 'expected' is part of a sentence.
+    suffix = (
+        rf"(?:,?\s+\(?(?:(?:graduation|completion|degree)\s+)?(?:{goal}){_AFTER_GOAL}\)?"
+        r"(?=\s*(?:$|[|•·;,)\u2013\u2014-])))?"
+    )
+    return re.compile(
+        rf"(?<![\w$/.,-]){prefix}(?:(?P<a>{_POINT})(?:{_TO}{between}(?P<b>{_POINT}|{_NOW}))?"
+        rf"|(?P<m>{_MONTH}|{_SEASON}){_TO}{between}(?P<c>{_POINT})){suffix}(?![\w%/]|,\d|-\d)",
+        re.IGNORECASE,
+    )
+
+
+_GOAL = r"\b(?:expected|anticipated|projected|will\s+graduate)\b"
+_RANGE = _range(_GOAL)
+# Beside a degree 'Exp.' is short for expected. Elsewhere it means experience or expires.
+_DEGREE_GOAL = rf"{_GOAL}|\bexp\."
+_DEGREE_RANGE = _range(_DEGREE_GOAL)
+_UNFINISHED = re.compile(rf"{_DEGREE_GOAL}|graduating|to\s+graduate|in progress", re.IGNORECASE)
+_GOAL_WORD = re.compile(rf"{_DEGREE_GOAL}|\bgraduating\b", re.IGNORECASE)
 _SEPARATORS = "|•·;,()[]:\u2013\u2014-"
 
 
@@ -101,13 +118,18 @@ def _read(found: re.Match[str]) -> FoundDate:
     )
 
 
-def find_date(text: str) -> FoundDate | None:
+def has_goal_word(text: str) -> bool:
+    """Only for text beside a degree, where such a word says that it is not finished."""
+    return _GOAL_WORD.search(text) is not None
+
+
+def find_date(text: str, *, degree: bool = False) -> FoundDate | None:
     """A date set apart from the words around it: at an edge or between separators.
 
     A year inside a phrase, such as 'the 2020 census', is not a date of the entry.
     """
     best: FoundDate | None = None
-    for found in _RANGE.finditer(text):
+    for found in (_DEGREE_RANGE if degree else _RANGE).finditer(text):
         before, after = text[: found.start()].rstrip(), text[found.end() :].strip()
         closes = not after.strip(".)]") or after[0] in _SEPARATORS
         opens = not before or before[-1] in _SEPARATORS or not after.strip(".)]")

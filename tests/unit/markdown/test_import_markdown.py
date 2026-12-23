@@ -22,7 +22,9 @@ def read(text: str) -> ImportDraft:
 
 def without_ids(content: EntryContent) -> dict:
     """Ids of study parts stay inside the app, so each reading makes new ones."""
-    return content.model_dump(exclude={"study": {"__all__": {"id"}}})
+    found = content.model_dump(exclude={"study": {"__all__": {"id"}}})
+    # Wording left over from another status is not exported.
+    return found if content.status == "not_completed" else found | {"unfinished_wording": ""}
 
 
 def carried(doc) -> tuple:

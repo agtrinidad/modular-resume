@@ -237,7 +237,19 @@ def test_other_sections_keep_their_details() -> None:
 
 
 @pytest.mark.parametrize(
-    "piece", ["Minor in ", "GPA: 3.8, ", "a | ", "a - ", "(", "BA, ", "Expected "]
+    "piece",
+    [
+        "Minor in ",
+        "GPA: 3.8, ",
+        "a | ",
+        "a - ",
+        "(",
+        "BA, ",
+        "Expected ",
+        "Exp. ",
+        "Aug 2023 - expected ",
+        "degree ",
+    ],
 )
 def test_hostile_degrees_are_quick(piece) -> None:
     lines = [line(piece * (9_000 // len(piece))) for _ in range(50)]
@@ -245,3 +257,75 @@ def test_hostile_degrees_are_quick(piece) -> None:
     started = time.perf_counter()
     drafted(*lines)
     assert time.perf_counter() - started < 8
+
+
+GOALS = [
+    ("Aug 2023 - Expected May 2027", (2023, 8), (2027, 5)),
+    ("Aug 2023 \u2013 (Expected May 2027)", (2023, 8), (2027, 5)),
+    ("Aug 2023 - Exp. May 2027", (2023, 8), (2027, 5)),
+    ("2023 - Expected 2027", (2023, None), (2027, None)),
+    ("Exp. May 2027", None, (2027, 5)),
+    ("Exp. Grad. May 2027", None, (2027, 5)),
+    ("Projected May 2027", None, (2027, 5)),
+    ("Projected graduation: May 2027", None, (2027, 5)),
+    ("Will graduate May 2027", None, (2027, 5)),
+    ("Will graduate in May 2027", None, (2027, 5)),
+    ("May 2027 (expected graduation)", None, (2027, 5)),
+    ("May 2027 (projected)", None, (2027, 5)),
+    ("May 2027, expected", None, (2027, 5)),
+    ("Aug 2023 - May 2027 expected graduation", (2023, 8), (2027, 5)),
+]
+
+
+@pytest.mark.parametrize(("text", "start", "end"), GOALS)
+def test_a_goal_is_read_wherever_it_stands(text, start, end) -> None:
+    degree = "Master of Public Policy"
+    for lines in (
+        [line("Moss University", text), line(degree)],
+        [line("Moss University"), line(degree, text)],
+        [line("Moss University"), line(f"{degree} | {text}")],
+        [line("Moss University"), line(degree), line(text, break_before=True)],
+    ):
+        (entry,) = entries(*lines)
+        c = entry.content
+        assert (c.organization, c.title) == ("Moss University", degree)
+        got = [d and (d.year, d.month) for d in (c.dates.start, c.dates.end)]
+        assert got == [start, end] and c.status == "expected"
+        assert not c.location and not c.details
+        assert {"dates", "status"} <= set(entry.uncertain_fields)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Aug 2023 - Present (Expected May 2027)",
+        "Graduation (expected): May 2027",
+        "May 2027, if all goes as expected",
+    ],
+)
+def test_a_goal_that_is_not_understood_is_kept_and_marked(text) -> None:
+    (entry,) = entries(line("Moss University", text), line("Master of Public Policy"))
+    c = entry.content
+    assert (c.organization, c.title) == ("Moss University", "Master of Public Policy")
+    assert "xpected" in " ".join(c.details) and not c.location
+    assert {"dates", "status"} <= set(entry.uncertain_fields)
+
+
+def test_the_same_words_at_work_are_no_goal() -> None:
+    (entry,) = entries(
+        line("Moss Agency", "2019 - 2021"),
+        line("Projected Revenue Analyst"),
+        line("Raised projected revenue May 2027", bullet=True),
+        line("Beat the expected 2020 target", bullet=True),
+        section="EXPERIENCE",
+    )
+    c = entry.content
+    assert (c.title, c.status) == ("Projected Revenue Analyst", "not_stated")
+    assert len(entry.bullets) == 2 and not entry.uncertain_fields
+    for text in ("Data Exp. 2019 - 2021", "Exp. 2019 - 2021"):
+        found = find_date(text)
+        assert found and found.status == "not_stated" and text[: found.start].endswith("Exp. ")
+    assert find_date("Projected May 2027 revenue") is None
+    (licence,) = entries(line("Nursing License", "Exp. May 2027"), line("Passed", bullet=True),
+                         section="CERTIFICATIONS")  # fmt: skip
+    assert licence.content.status == "not_stated"  # there it means 'expires'
