@@ -1,6 +1,6 @@
 # Modular Resume
 
-Tailor every resume from one private library, with checks you can inspect.
+A proof of concept application testing the capabilities of front-of-line coding agents. Tailor every resume from one private library, with checks you can inspect.
 
 Modular Resume runs on your own computer. You write each job, project and bullet once, then arrange them into as many resumes as you need. Your data stays in one file on your disk, and the app itself makes no network calls. Only setting it up needs the internet.
 
