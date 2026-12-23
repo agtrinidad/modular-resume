@@ -561,7 +561,7 @@ class SqliteStore:
     def _snapshot(self, snapshot_id: str) -> dict[str, Any]:
         with self._db.transaction() as c:
             row = c.execute(
-                "SELECT s.info, s.file, s.render_input, t.data FROM snapshots s "
+                "SELECT s.info, s.file, s.render_input, s.template_sha256, t.data FROM snapshots s "
                 "JOIN template_archives t ON t.sha256 = s.template_sha256 WHERE s.id = ?",
                 (snapshot_id,),
             ).fetchone()
@@ -575,6 +575,11 @@ class SqliteStore:
 
     def snapshot_source(self, snapshot_id: str) -> tuple[str, bytes]:
         row = self._snapshot(snapshot_id)
+        if hashlib.sha256(row["data"]).hexdigest() != row["template_sha256"]:
+            raise InvalidInputError(
+                "The template saved with this export is damaged, so it cannot be rebuilt. "
+                "The exported file itself is stored separately"
+            )
         return row["render_input"], row["data"]
 
     # Whole-database
