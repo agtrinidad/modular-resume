@@ -354,7 +354,8 @@ def _passage(raw: str, numbers: list[int], known: Collection[str]) -> Passage:
 
     def make(kind: _PassageKind, value: str | None, level: int = 0, name: str = "") -> Passage:
         value = (value or "").strip()
-        value = "" if value == EMPTY else value
+        # In a skill line the same comment is one empty item, not an empty list.
+        value = "" if value == EMPTY and kind != "skill" else value
         return Passage(kind, value, whole, raw, level, name, found, lines)
 
     if whole.startswith(">"):
@@ -457,6 +458,15 @@ def drop_strong(text: str) -> str:
 def plain(text: str) -> str:
     """The words of a passage, without escapes and added emphasis."""
     return unescape(drop_strong(text))
+
+
+_SCHEME = re.compile(r"([A-Za-z][A-Za-z0-9+.-]*):(?!\d)")  # 'localhost:8000' has a port
+
+
+def has_safe_scheme(address: str) -> bool:
+    """Links may use http, https or mailto, or leave the scheme out."""
+    scheme = _SCHEME.match(address.strip())
+    return scheme is None or scheme[1].casefold() in ("http", "https", "mailto")
 
 
 def front_matter(lines: list[str]) -> tuple[str | None, set[int]]:

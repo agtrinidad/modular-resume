@@ -17,7 +17,6 @@ from ._markdown_items import ENTRY_FIELDS, Item, Value, shorten, show
 from ._markdown_readings import LINK, cut_origin, reads_as, same, squeeze
 from .worddiff import word_diff
 
-_LINK_SCHEMES = ("http", "https", "mailto")
 _NAMES = {field: name for name, field in ENTRY_FIELDS.items()} | {
     "title": "Title", "organization": "Organization", "url": "Web address", "details": "Details",
     "label": "Label", "items": "Skills",
@@ -198,10 +197,7 @@ def _address(raw: str) -> str | None:
     address = (link[2] if link else g.plain(raw)).strip().strip("<>")
     if any(c.isspace() or not c.isprintable() for c in address):
         return None
-    scheme = re.match(r"([A-Za-z][A-Za-z0-9+.-]*):(?!\d)", address)
-    if scheme and scheme[1].casefold() not in _LINK_SCHEMES:
-        return None
-    return address
+    return address if g.has_safe_scheme(address) else None
 
 
 # Skills
