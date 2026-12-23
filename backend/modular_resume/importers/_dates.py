@@ -1,0 +1,106 @@
+"""Finds date ranges in text and keeps the precision the author gave."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from ..schema import DateRange, PartialDate
+
+_NAMES = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_MONTH = (
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
+    r"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
+)
+_SEASON = r"(?:spring|summer|fall|autumn|winter)"
+_YEAR = r"(?:19|20)\d\d"
+_POINT = (
+    rf"(?:{_MONTH},?\s+(?:\d{{1,2}},?\s+)?{_YEAR}|{_SEASON},?\s+{_YEAR}"
+    rf"|\d{{1,2}}/\d{{1,2}}/{_YEAR}|(?:0?[1-9]|1[0-2])[/.]{_YEAR}"
+    rf"|{_YEAR}[-/.](?:0[1-9]|1[0-2])(?!\d)|{_YEAR})"
+)
+_NOW = r"(?:present|current|now|ongoing|today)"
+_TO = r"\s*(?:-|\u2010|\u2011|\u2013|\u2014|\bto\b|\buntil\b|\bthrough\b)\s*"  # hyphens and dashes
+_PREFIX = r"(?P<prefix>(?:expected|anticipated|graduat(?:ed|ion|ing)|since|from|date)(?:\s+(?:graduation|date|in))*:?\s+)?"
+_RANGE = re.compile(
+    rf"(?<![\w$/.,-]){_PREFIX}(?:(?P<a>{_POINT})(?:{_TO}(?P<b>{_POINT}|{_NOW}))?"
+    rf"|(?P<m>{_MONTH}|{_SEASON}){_TO}(?P<c>{_POINT}))(?:\s+\(?(?:expected|anticipated)\)?)?(?![\w%/]|,\d|-\d)",
+    re.IGNORECASE,
+)
+_SEPARATORS = "|•·;,()[]:\u2013\u2014-"
+
+
+@dataclass(frozen=True)
+class FoundDate:
+    dates: DateRange
+    start: int
+    end: int
+    is_range: bool
+    guessed: bool
+    season: bool
+
+
+def _point(text: str) -> tuple[PartialDate, bool]:
+    """(date, whether a season was dropped)"""
+    lowered = text.lower()
+    found = re.search(_YEAR, text)
+    assert found  # noqa: S101  every _POINT holds a year
+    year = int(found.group())
+    if lowered[:3] in _NAMES:
+        return PartialDate(year=year, month=_NAMES.index(lowered[:3]) + 1), False
+    numbers = [int(n) for n in re.findall(r"\d+", text)]
+    if len(numbers) > 1:
+        month = numbers[1] if numbers[0] == year else numbers[0]
+        return PartialDate(year=year, month=month if 1 <= month <= 12 else None), False
+    return PartialDate(year=year), bool(re.match(_SEASON, lowered))
+
+
+def _read(found: re.Match[str]) -> FoundDate:
+    a, b, month, c = found["a"], found["b"], found["m"], found["c"]
+    prefix = (found["prefix"] or "").lower()
+    season = False
+    start = end = None
+    present = False
+    if month:
+        end, season = _point(c)
+        # 'June to August 2023' gives the year once, for both months.
+        start, dropped = _point(f"{month} {end.year}")
+        season = season or dropped
+    elif b:
+        start, season = _point(a)
+        if re.fullmatch(_NOW, b, re.IGNORECASE):
+            present = True
+        else:
+            end, dropped = _point(b)
+            season = season or dropped
+    else:
+        end, season = _point(a)
+        if prefix.startswith("since"):
+            start, end, present = end, None, True
+    backwards = bool(start and end and (start.year, start.month or 0) > (end.year, end.month or 12))
+    return FoundDate(
+        dates=DateRange(start=start, end=end, present=present),
+        start=found.start(),
+        end=found.end(),
+        is_range=bool(b or month) or present,
+        guessed=backwards or season or bool(prefix) or "expected" in found.group().lower(),
+        season=season,
+    )
+
+
+def find_date(text: str) -> FoundDate | None:
+    """A date set apart from the words around it: at an edge or between separators.
+
+    A year inside a phrase, such as 'the 2020 census', is not a date of the entry.
+    """
+    best: FoundDate | None = None
+    for found in _RANGE.finditer(text):
+        before, after = text[: found.start()].rstrip(), text[found.end() :].strip()
+        closes = not after.strip(".)]") or after[0] in _SEPARATORS
+        opens = not before or before[-1] in _SEPARATORS or not after.strip(".)]")
+        if not (closes and opens):
+            continue
+        candidate = _read(found)
+        if best is None or (candidate.is_range and not best.is_range):
+            best = candidate
+    return best

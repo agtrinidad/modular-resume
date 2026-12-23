@@ -90,7 +90,7 @@ def show_date(iso: str, style: str) -> str:
 
 def show_range(dates: str, style: str) -> str:
     start, _, end = dates.partition("/")
-    dash = " - " if style in ("MMMM YYYY", "MM/YYYY", "YYYY-MM") else " – "
+    dash = " - " if style in ("MMMM YYYY", "MM/YYYY", "YYYY-MM") else " \u2013 "
     return dash.join(x for x in (show_date(start, style), show_date(end, style)) if x)
 
 
@@ -189,8 +189,7 @@ def compile_typst(source: Path, data: str) -> bytes:
         str(source), root=str(source.parent), font_paths=[str(FONTS)],
         ignore_system_fonts=True, sys_inputs={"data": data}, timestamp=0,
     )  # fmt: skip
-    assert isinstance(pdf, bytes)
-    return pdf
+    return bytes(pdf)
 
 
 def make_pdf(person: Data, layout: str, style: str, options: Data) -> tuple[bytes, Data]:
