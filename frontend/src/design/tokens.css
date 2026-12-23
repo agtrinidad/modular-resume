@@ -1,20 +1,25 @@
-/* The five product colors are defined here and nowhere else. See /DESIGN.md. */
+/* The six product colors are defined here and nowhere else. See /DESIGN.md. */
 :root {
-  --cream: #e8ddcb;
-  --gold: #cdb380;
-  --teal: #036564;
-  --slate: #033649;
-  --navy: #031634;
+  --obsidian: #14110f;
+  --charcoal: #1e1a17;
+  --umber: #2e2824;
+  --alabaster: #f3ece3;
+  --taupe: #9a8f85;
+  --terracotta: #c67b5c;
 
-  --bg: var(--navy);
-  --panel: var(--slate);
-  --text: var(--cream);
-  --accent: var(--gold); /* links, focus, borders that carry meaning */
-  --edge: var(--gold);
-  --action-bg: var(--teal);
-  --action-text: var(--cream);
+  --bg: var(--obsidian);
+  --panel: var(--charcoal);
+  --text: var(--alabaster);
+  --text-2: var(--taupe);
+  --accent: var(--terracotta); /* links, focus and the one state worth noticing */
+  --edge: var(--taupe); /* umber is 1.3:1 here, too faint to outline a control */
+  --action-bg: var(--terracotta);
+  --action-text: var(--obsidian); /* alabaster on terracotta is only 2.8:1 */
+  --selected-bg: var(--umber);
+  --selected-text: var(--alabaster);
   /* Quiet separators between rows. Never the only edge of a control. */
-  --line: color-mix(in srgb, var(--accent) 40%, var(--bg));
+  --line: var(--umber);
+  --veil: var(--obsidian);
   --paper: white;
   color-scheme: dark;
 
@@ -26,15 +31,19 @@
   --space-8: 32px;
   --radius: 4px;
   --tap: 44px;
-  --font-ui: "Public Sans Variable", system-ui, sans-serif;
+  --font-ui: "Be Vietnam Pro", system-ui, sans-serif;
 }
 
+/* Taupe and terracotta are under 3:1 on alabaster, so here they only fill or divide. */
 :root[data-theme="light"] {
-  --bg: var(--cream);
-  --panel: var(--cream);
-  --text: var(--navy);
-  --accent: var(--teal); /* gold on cream is 1.5:1, so light mode uses teal */
-  --edge: var(--teal);
-  --line: color-mix(in srgb, var(--accent) 40%, var(--bg));
+  --bg: var(--alabaster);
+  --panel: var(--alabaster);
+  --text: var(--obsidian);
+  --text-2: var(--umber);
+  --accent: var(--umber);
+  --edge: var(--umber);
+  --selected-bg: var(--umber);
+  --selected-text: var(--alabaster);
+  --line: var(--taupe);
   color-scheme: light;
 }

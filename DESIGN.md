@@ -5,18 +5,22 @@
 **Dials:** ENERGY 1, RHYTHM 2, MOTION 1.
 
 ## Color
-Five colors, defined only in `frontend/src/design/tokens.css`. Components use the semantic names (`--bg`, `--panel`, `--text`, `--accent`, `--edge`, `--action-bg`), never hex values.
+Six colors chosen by the product owner, defined only in `frontend/src/design/tokens.css`. Components use the semantic names (`--bg`, `--panel`, `--text`, `--text-2`, `--accent`, `--edge`, `--line`, `--action-bg`), never hex values.
 
-| Use | Pair | Contrast |
-|---|---|---|
-| Text on page | cream on navy | 13.4 |
-| Text on panels | cream on slate | 9.6 |
-| Links, focus, meaningful borders | gold on navy / slate | 8.9 / 6.4 |
-| Primary buttons | cream on teal | 5.1 |
-| Light mode text / accent | navy / teal on cream | 13.4 / 5.1 |
+| Color | Hex | Role in dark mode | Contrast on background / surface |
+|---|---|---|---|
+| Deep Obsidian Brown | `#14110F` | Background, text on terracotta | |
+| Warm Charcoal | `#1E1A17` | Elevated surface | |
+| Smoked Umber | `#2E2824` | Dividers, selected fill | 1.3 / 1.2 |
+| Warm Alabaster | `#F3ECE3` | Primary text | 16.0 / 14.7 |
+| Muted Taupe | `#9A8F85` | Secondary text, control borders | 6.0 / 5.5 |
+| Soft Terracotta | `#C67B5C` | Main action, links, focus, "Edited here" | 5.7 / 5.3 |
 
-- Teal on navy (2.6) and slate on navy (1.4) are fills only. Never rely on either for text or the only visible edge of a control: give controls an `--edge` border.
-- Gold on teal (3.4) is for large text only.
+- Text on terracotta is obsidian (5.7). Alabaster on terracotta is 2.8 and is not allowed.
+- Umber divides; it is too faint to be the only edge of a control. Inputs and buttons use taupe.
+- Terracotta and taupe have the same lightness (1.04). Never use one against the other to carry meaning: add words, weight or an underline.
+- Keep terracotta scarce: one filled button per view, plus links, focus and changed states.
+- Light mode swaps to obsidian on alabaster (16.0) with umber for secondary text, borders and links (12.4). Taupe and terracotta are under 3:1 there, so they only divide or fill.
 - There is no red. Errors and warnings use an icon plus words.
 - Opacity on text is not allowed: it lowers contrast invisibly.
 - The resume page is white with black ink in both themes, because it is a picture of paper.
@@ -24,7 +28,7 @@ Five colors, defined only in `frontend/src/design/tokens.css`. Components use th
 **Why dark by default:** requested by the product owner. Light mode must work equally well.
 
 ## Type and layout
-- Public Sans for the interface. The document preview uses its template's own font.
+- Be Vietnam Pro (400, 500, 600, 700) for the whole interface, bundled so the app stays offline. The resume page keeps its template's font: PT Serif is what makes Classic match its reference export.
 - Desktop: outline and fields on the left, page in the center, checks on the right. Under 1100px the checks collapse below; under 720px, tabs switch between Edit, Page and Checks.
 - Square-ish corners (4px), borders instead of shadows, no gradients, no decorative icons.
 - Targets are at least 44px high.
