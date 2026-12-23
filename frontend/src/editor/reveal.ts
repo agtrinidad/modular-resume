@@ -13,7 +13,10 @@ export function focusField({ item_id, section_id, field }: FieldTarget) {
   if (details && field && field !== "bullets") details.open = true;
   // A section contains its entries' fields too, so its own are looked up by its action group.
   const own = item_id ? "" : `#actions-${CSS.escape(section_id ?? "")} `;
-  const wanted = field ? box.querySelector<HTMLElement>(`${own}[data-field="${CSS.escape(field)}"]`) : null;
+  // Without a named field, the first one is still better than the drag handle before it.
+  const any = item_id && !field ? "[data-field]" : null;
+  const selector = field ? `${own}[data-field="${CSS.escape(field)}"]` : any;
+  const wanted = selector ? box.querySelector<HTMLElement>(selector) : null;
   // A section's title field is often closed, and its first control is the drag handle.
   const heading = !wanted && !item_id ? box.querySelector<HTMLElement>("h2 button") : null;
   const control = heading ?? (wanted?.matches(FOCUSABLE) ? wanted : (wanted ?? box).querySelector<HTMLElement>(FOCUSABLE));

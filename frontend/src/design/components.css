@@ -62,3 +62,17 @@ blockquote { margin: 0; padding-left: var(--space-3); border-left: 2px solid var
 .pick-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
 .pick-row > :first-child { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
 .snapshot, .revision { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.field-pair { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: start; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.row-link { display: inline-flex; align-items: center; min-height: var(--tap); }
+/* Struck out and underlined, so the difference does not rest on color. */
+del { color: var(--text-2); }
+ins { font-weight: 700; text-underline-offset: 3px; }
+.change { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.diff { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.returned { white-space: pre-wrap; }
+.caution { font-size: 14px; font-weight: 600; }
+/* A pasted posting or resume scrolls inside its field, so the buttons below stay in reach. */
+.long-text textarea { min-height: 8rem; max-height: 40dvh; }
+.score { align-items: center; }
+.score .field { flex: 1 1 6rem; }

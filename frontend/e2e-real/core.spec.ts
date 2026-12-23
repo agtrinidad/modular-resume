@@ -53,7 +53,7 @@ test("shared edits reach other documents and edited copies are kept", async ({ p
   const original = await bullet(page).inputValue();
   await page.getByRole("link", { name: "Documents" }).click();
   await button(page, "Duplicate Sample resume").click();
-  await page.getByRole("link", { name: "Sample resume (copy)" }).click();
+  await page.getByRole("link", { name: "Sample resume (copy)", exact: true }).click();
   await bullet(page).fill("Reworded for this copy only, serving 14 caseworkers");
   await saved(page);
 
@@ -68,7 +68,7 @@ test("shared edits reach other documents and edited copies are kept", async ({ p
   await expect(page.getByText("Edited here")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Documents" }).click();
-  await page.getByRole("link", { name: "Sample resume (copy)" }).click();
+  await page.getByRole("link", { name: "Sample resume (copy)", exact: true }).click();
   await expect(bullet(page)).toHaveValue("Reworded for this copy only, serving 14 caseworkers");
   await expect(page.getByText(/shared text (has )?changed/i).first()).toBeVisible();
   await button(page, /^Use (the )?shared|^Reset to shared/i).first().click();

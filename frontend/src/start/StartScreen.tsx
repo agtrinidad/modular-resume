@@ -29,11 +29,11 @@ function ImportBox({ onFile, busy }: { onFile: (file: File) => void; busy: boole
       }}
     >
       <h2 id="import-heading">Import a resume you already have</h2>
-      <p>Choose a PDF, a Word file (DOCX) or JSON Resume, or drop it here. You review everything before it is saved.</p>
+      <p>Choose a PDF, a Word file (DOCX), JSON Resume or Markdown, or drop it here. You review everything before it is saved.</p>
       <input
         ref={input}
         type="file"
-        accept=".pdf,.docx,.json"
+        accept=".pdf,.docx,.json,.md,.markdown"
         hidden
         aria-label="Resume file"
         onChange={(event) => {

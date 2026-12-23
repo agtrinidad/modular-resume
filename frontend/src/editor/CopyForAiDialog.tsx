@@ -6,13 +6,13 @@ import { ErrorNote, Loading } from "../ui/States";
 import { useDebouncedRequest } from "../ui/useDebouncedRequest";
 import { useEditor } from "./EditorContext";
 
-export function CopyForAiDialog({ onClose }: { onClose: () => void }) {
-  const { draft } = useEditor();
+export function CopyForAiDialog({ onPaste, onClose }: { onPaste: () => void; onClose: () => void }) {
+  const { draft, documentId } = useEditor();
   const [contact, setContact] = useState(false);
   const [result, setResult] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
   const id = useId();
-  const input = useMemo(() => ({ document: draft, markers: true, include_contact: contact }), [draft, contact]);
+  const input = useMemo(() => ({ document: draft, document_id: documentId, markers: true, include_contact: contact }), [draft, documentId, contact]);
   const { data, error, pending, refresh } = useDebouncedRequest(
     input,
     (body, signal) => unwrap(api.POST("/api/drafts/markdown", { body, signal })),
@@ -38,6 +38,9 @@ export function CopyForAiDialog({ onClose }: { onClose: () => void }) {
           <button type="button" className="btn" onClick={onClose}>
             Close
           </button>
+          <button type="button" className="btn" onClick={onPaste}>
+            Paste edited text
+          </button>
           <button type="button" className="btn btn-primary" disabled={!data || pending || !!error} onClick={() => void copy()}>
             Copy this text
           </button>
@@ -48,6 +51,7 @@ export function CopyForAiDialog({ onClose }: { onClose: () => void }) {
         Employers, schools and dates in this text can still identify you, even without your name. Once you paste it somewhere, it is out
         of this app&apos;s control.
       </p>
+      <p>To bring edits back, ask for the markers in curly brackets to be kept. Then open this again and choose Paste edited text.</p>
       <CheckField
         label="Include my contact details"
         checked={contact}

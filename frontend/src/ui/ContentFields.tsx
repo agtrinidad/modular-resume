@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDirections } from "../api/tailoring";
 import { CATEGORY_NAMES } from "../document/content";
 import { newId, type Content, type EntryContent, type ProfileContent, type WordedContent } from "../document/types";
 import { AreaField, DateRangeFields, ListField, SelectField, TextField } from "./fields";
@@ -146,6 +147,7 @@ export function ProfileFields({ content, onChange, uncertain = [] }: Props<Profi
 }
 
 function WordingFields({ content, onChange }: Props<WordedContent>) {
+  const directions = useDirections();
   const phrasings = content.phrasings ?? [];
   const save = (next: typeof phrasings, field: string) => onChange({ ...content, phrasings: next }, field);
   return (
@@ -165,6 +167,14 @@ function WordingFields({ content, onChange }: Props<WordedContent>) {
             value={phrasing.text}
             onChange={(text) => save(phrasings.map((p, i) => (i === index ? { ...p, text } : p)), `phrasing-${index}`)}
           />
+          {(directions.data?.length ?? 0) > 0 && (
+            <SelectField
+              label={`Prefer wording ${index + 1} for`}
+              value={phrasing.direction_id ?? ""}
+              options={[["", "No direction"], ...(directions.data ?? []).map((d) => [d.id, d.name] as const)]}
+              onChange={(id) => save(phrasings.map((p, i) => (i === index ? { ...p, direction_id: id || null } : p)), "phrasings")}
+            />
+          )}
           <button type="button" className="btn" onClick={() => save(phrasings.filter((_, i) => i !== index), "phrasings")}>
             Remove wording {index + 1}
           </button>

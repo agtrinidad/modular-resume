@@ -110,7 +110,7 @@ test("undo and redo cover typing, and a second document sees shared updates", as
 
   // The copy was edited before the update, so it keeps its text and says the shared text moved on.
   await page.getByRole("link", { name: "Documents" }).click();
-  await page.getByRole("link", { name: "Sample resume (copy)" }).click();
+  await page.getByRole("link", { name: "Sample resume (copy)", exact: true }).click();
   await expect(page.getByText("The shared text changed since you edited this")).toBeVisible();
   await page.getByRole("button", { name: "Use the shared text" }).click();
   await expect(page.getByText("Edited here")).toHaveCount(0);

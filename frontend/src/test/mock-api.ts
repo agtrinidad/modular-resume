@@ -1,6 +1,7 @@
 import sample from "../../../fixtures/sample/import-draft.json";
 import type { Schema } from "../api/client";
 import { fitDocument, renderPreview } from "./mock-render";
+import { MockTailoring } from "./mock-tailoring";
 
 /**
  * An in-memory server behind fetch, for unit tests and `npm run dev:mock`.
@@ -58,6 +59,17 @@ export class MockServer {
   presets = new Map<string, Schema["FormatPreset"]>();
   dismissals: Schema["Dismissal"][] = [];
   snapshots = new Map<string, { info: Schema["SnapshotInfo"]; body: string; state: string }>();
+  tailoring = new MockTailoring({
+    library: this.library,
+    documents: this.documents,
+    snapshots: this.snapshots,
+    document: (key) => this.document(key),
+    createDocument: (input) => this.createDocument(input),
+    resolve: (input) => this.resolve(input),
+    refuse: (status, message) => {
+      throw new Refusal(status, message);
+    },
+  });
   /** Every request seen, as "METHOD /path". */
   log: string[] = [];
   private failures: { match: RegExp; status: number; detail: string }[] = [];
@@ -109,6 +121,8 @@ export class MockServer {
     const type = request.headers.get("content-type") ?? "";
     const body = type.includes("json") ? await request.json() : undefined;
     const archived = url.searchParams.get("include_archived") === "true";
+    const tailored = this.tailoring.answer(`${request.method} ${parts.join("/")}`, body, archived);
+    if (tailored) return tailored.value;
     switch (`${request.method} ${area}`) {
       case "GET status":
         return { version: "0.1.0", renderer: "mock", has_documents: this.documents.size > 0 };
@@ -208,6 +222,7 @@ export class MockServer {
       case "POST erase":
         if (body.confirm !== "ERASE") throw new Refusal(422, "Type ERASE to delete everything");
         for (const store of [this.library, this.documents, this.imports, this.presets, this.snapshots, this.revisions]) store.clear();
+        this.tailoring.clear();
         return undefined;
     }
     throw new Refusal(404, `The mock has no answer for ${request.method} ${url.pathname}`);
@@ -261,6 +276,7 @@ export class MockServer {
     const latest = exports.at(-1);
     return {
       id: document.id, type: document.type, title: document.title, version: document.version,
+      direction_id: document.direction_id ?? null, application_id: document.application_id ?? null,
       updated_at: document.updated_at, last_exported_at: latest?.info.created_at ?? null,
       changed_since_export: latest !== undefined && latest.state !== JSON.stringify(this.resolve(document)),
     };

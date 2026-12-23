@@ -157,9 +157,7 @@ export function PagePane() {
   const pick = (page: number) => (x: number, y: number) => {
     const spot = spotAt(spots, page, x, y);
     if (!spot) return;
-    // The page has no id for the contact details; a document has only one set.
-    const item_id = spot.item_id === "profile" ? draft.profile?.id : spot.item_id;
-    goTo({ item_id: item_id ?? null, section_id: spot.section_id ?? null, field: spot.field });
+    goTo({ item_id: spot.item_id ?? null, section_id: spot.section_id ?? null, field: spot.field });
   };
   const runFit = () =>
     fit.run(async () => {

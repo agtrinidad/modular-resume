@@ -8,6 +8,7 @@ import { useConfirm } from "../ui/Confirm";
 import { TextField } from "../ui/fields";
 import { ErrorNote } from "../ui/States";
 import { useAction } from "../ui/useAction";
+import { JargonSetting } from "./JargonSetting";
 
 const THEMES: [Theme, string][] = [
   ["dark", "Dark"],
@@ -145,6 +146,7 @@ export function SettingsScreen() {
     <div className="page page-narrow">
       <h1>Settings</h1>
       <ThemeSetting />
+      <JargonSetting />
       <BackupSetting />
       <EraseSetting />
     </div>

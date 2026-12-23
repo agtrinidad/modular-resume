@@ -8,6 +8,7 @@ import { useAction } from "../ui/useAction";
 import { useDebouncedRequest } from "../ui/useDebouncedRequest";
 import { useEditor } from "./EditorContext";
 import { usePresets } from "./PresetControls";
+import { TermsPane } from "./TermsPane";
 
 type Finding = Schema["Finding"];
 const CHECKS_DELAY_MS = 700;
@@ -89,7 +90,7 @@ interface Props {
   onPreset: (id: string | null) => void;
 }
 
-export function ChecksPane({ presetId, onPreset }: Props) {
+function CheckList({ presetId, onPreset }: Props) {
   const { draft, documentId } = useEditor();
   const presets = usePresets();
   const rules = useQuery({ queryKey: ["rules"], queryFn: () => unwrap(api.GET("/api/rules")), staleTime: Infinity });
@@ -112,8 +113,7 @@ export function ChecksPane({ presetId, onPreset }: Props) {
     </ul>
   );
   return (
-    <section className="pane pane-checks" aria-label="Checks">
-      <h2>Checks</h2>
+    <>
       {(presets.data?.length ?? 0) > 0 && (
         <SelectField
           label="Compare with a saved format"
@@ -145,6 +145,29 @@ export function ChecksPane({ presetId, onPreset }: Props) {
           {list(dismissed)}
         </details>
       )}
+    </>
+  );
+}
+
+/** Job terms share this pane with the checks, because both comment on the text being edited. */
+export function ChecksPane(props: Props) {
+  const { draft } = useEditor();
+  const [terms, setTerms] = useState(true);
+  const applicationId = draft.application_id;
+  return (
+    <section className="pane pane-checks" aria-label="Checks">
+      <h2 className={applicationId ? "visually-hidden" : undefined}>{applicationId && terms ? "Job terms" : "Checks"}</h2>
+      {applicationId && (
+        <div className="row" role="group" aria-label="Show terms or checks">
+          <button type="button" className="btn" aria-pressed={terms} onClick={() => setTerms(true)}>
+            Job terms
+          </button>
+          <button type="button" className="btn" aria-pressed={!terms} onClick={() => setTerms(false)}>
+            Checks
+          </button>
+        </div>
+      )}
+      {applicationId && terms ? <TermsPane applicationId={applicationId} /> : <CheckList {...props} />}
     </section>
   );
 }

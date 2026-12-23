@@ -178,7 +178,9 @@ export function Editor({ initial, library, onReload }: Props) {
 
   // Opens whatever hides the field first; the effect below then finds it in the page.
   const goTo = useCallback<EditorApi["goTo"]>(
-    ({ item_id, section_id, field }) => {
+    ({ item_id: wanted, section_id, field }) => {
+      // The page and the job terms do not know the id of the placed contact details.
+      const item_id = wanted === "profile" ? draft.profile?.id : wanted;
       setView((old) => {
         places.current[old] = globalThis.scrollY;
         return "edit";

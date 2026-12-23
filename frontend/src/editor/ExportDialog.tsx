@@ -8,6 +8,7 @@ import { ErrorNote, Loading } from "../ui/States";
 import { showDate } from "../ui/showDate";
 import { useAction } from "../ui/useAction";
 import { useEditor } from "./EditorContext";
+import { ScoreField } from "./ScoreField";
 
 const FORMATS = [
   ["pdf", "PDF", "For applications and printing"],
@@ -44,6 +45,7 @@ function SnapshotRow({ snapshot }: { snapshot: Schema["SnapshotInfo"] }) {
           Check it still reproduces
         </button>
       </div>
+      <ScoreField snapshot={snapshot} />
       <p role="status">{result?.message}</p>
       {error && <ErrorNote error={error} />}
     </li>

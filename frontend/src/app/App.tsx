@@ -1,4 +1,7 @@
 import { useEffect, useRef } from "react";
+import { ApplicationScreen } from "../applications/ApplicationScreen";
+import { ApplicationsScreen } from "../applications/ApplicationsScreen";
+import { CompareScreen } from "../compare/CompareScreen";
 import { EditorScreen } from "../editor/EditorScreen";
 import { ImportScreen } from "../importing/ImportScreen";
 import { LibraryScreen } from "../library/LibraryScreen";
@@ -9,15 +12,18 @@ import { usePath } from "./router";
 
 const NAV = [
   ["/", "Documents"],
+  ["/applications", "Applications"],
   ["/library", "Library"],
   ["/settings", "Settings"],
 ] as const;
 
 function Screen({ path }: { path: string }) {
-  const [area, id] = path.split("/").filter(Boolean);
+  const [area, id, other] = path.split("/").filter(Boolean);
   if (!area) return <StartScreen />;
   if (area === "documents" && id) return <EditorScreen key={id} documentId={id} />;
   if (area === "import" && id) return <ImportScreen key={id} importId={id} />;
+  if (area === "applications") return id ? <ApplicationScreen key={id} id={id} /> : <ApplicationsScreen />;
+  if (area === "compare") return <CompareScreen key={path} left={id} right={other} />;
   if (area === "library") return <LibraryScreen />;
   if (area === "settings") return <SettingsScreen />;
   return (
@@ -50,7 +56,7 @@ export function App() {
         </a>
         <nav aria-label="Main">
           {NAV.map(([to, name]) => (
-            <a key={to} href={`#${to}`} aria-current={path === to ? "page" : undefined}>
+            <a key={to} href={`#${to}`} aria-current={path === to ? "page" : to !== "/" && path.startsWith(to) ? "true" : undefined}>
               {name}
             </a>
           ))}

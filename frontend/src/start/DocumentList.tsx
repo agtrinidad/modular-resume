@@ -49,6 +49,9 @@ function DocumentRow({ doc, archived }: { doc: Schema["DocumentSummary"]; archiv
         >
           Duplicate
         </button>
+        <a className="btn" aria-label={`Compare ${doc.title}`} href={`#/compare/document-${doc.id}/none`}>
+          Compare
+        </a>
         <button
           type="button"
           className="btn"
