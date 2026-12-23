@@ -291,6 +291,10 @@ DATE_GAP = CheckRule(
 )
 
 
+def _this_month() -> int:
+    return today().year * 12 + today().month - 1
+
+
 def _latest(entry: ResolvedEntry) -> DateRange | None:
     """The range to order by, or None when an entry has nothing certain to compare."""
     dates = entry.content.dates
@@ -316,7 +320,8 @@ def _newest_first(context: CheckContext) -> list[Finding]:
                 before is not None
                 and before.end is not None
                 and (
-                    _is_current(entry)
+                    # A degree still to be earned is no older than something under way now.
+                    (_is_current(entry) and _last(before.end) < _this_month())
                     or (
                         when is not None
                         and when.start is not None

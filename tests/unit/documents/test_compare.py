@@ -137,3 +137,17 @@ def test_condensed_sections_and_templates_are_named() -> None:
         "Template: classic to other",
         "Experience: now one line per entry",
     ]
+
+
+def test_a_status_that_prints_nothing_is_not_a_difference() -> None:
+    plain, done = document(job("x", "")), document(job("x", "", status="completed"))
+    assert compare(plain, done, "L", "R").rows[-1].facts_differ is False
+    left = document(job("x", "", status="not_completed"))
+    assert compare(plain, left, "L", "R").rows[-1].facts_differ is True
+
+
+def test_locations_in_one_line_entries_are_named_as_a_change() -> None:
+    one, two = document(job("x", "")), document(job("x", ""))
+    one.sections[0].condensed = two.sections[0].condensed = True
+    two.sections[0].condensed_location = True
+    assert "Experience: now with locations" in str(compare(one, two, "L", "R"))

@@ -101,6 +101,19 @@ CASES: list[tuple[str, str, list[EntryContent], bool]] = [
     ("future_graduation", T, [made(CERT, end=(2028, 1), title="Welding certificate")], False),
     ("future_graduation", N, [made(CERT, end=(2027, 11), title="RN license")], False),
     ("future_graduation", X, [made(end=(2027, 5), status=LEFT)], False),
+    *_dates(
+        "finished_but_ahead",
+        DONE,
+        [
+            (S, None, (2030, 5), True),
+            (S, None, (2026, 6), False),
+            (A, (2024, 8), (2027, None), True),
+            (T, None, (2012, None), False),
+            (N, None, (2026, 9), True),
+            (X, None, (2026, None), False),
+            (X, (2025, 1), (2028, 1), True),
+        ],
+    ),
     *[
         ("finished_but_current", g, [made(category, (2025, 1), status=s, present=True)], bad)
         for g, category, s, bad in [
@@ -138,6 +151,9 @@ CASES: list[tuple[str, str, list[EntryContent], bool]] = [
             (S, "3.8", True),
             (S, "3.8/4.0", False),
             (S, "3.77 out of 4.33", False),
+            (S, "3.8 on 4.0", False),
+            (P, "3.8 of 4.0", False),
+            (T, "3.8 (4.0)", False),
             (A, "3.9 (major)", True),
             (A, "88%", False),
             (P, "First class", False),
@@ -199,6 +215,7 @@ CASES: list[tuple[str, str, list[EntryContent], bool]] = [
             (A, [made(WORK, present=True, start=(2020, 1)), made(WORK, end=(2019, 12))], False),
             (A, [made(WORK, end=(2019, 12)), made(WORK, present=True, start=(2020, 1))], True),
             (A, [made(WORK, end=(2021, None)), made(WORK, end=(2021, 6))], False),
+            (S, [made(end=(2027, 5), status=SOON), made(CERT, (2026, 1), present=True)], False),
             (P, [made(WORK), made(WORK, end=(2021, 6))], False),
             (T, [made(AWARD, end=(2015, None)), made(AWARD, end=(2019, None))], True),
             (N, [made(WORK, end=(2018, 6)), made(WORK, end=(2022, 2))], True),

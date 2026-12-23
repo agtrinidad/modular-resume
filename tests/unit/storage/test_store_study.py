@@ -116,3 +116,12 @@ def test_exports_from_before_study_parts_are_unchanged(store: Store) -> None:
     done = now.model_copy(deep=True)
     done.sections[0].entries[0].content.status = EntryStatus.completed
     assert printed_content(done) == printed_content(now)
+
+
+def test_words_for_leaving_early_are_not_shared_once_the_status_changes(store: Store) -> None:
+    private = "Left after an illness"
+    content = EntryContent(title="BA", status=EntryStatus.completed, unfinished_wording=private)
+    document = place(store, use(add(store, content)))
+    assert private not in store.resolve(document).model_dump_json()
+    content.status = EntryStatus.not_completed
+    assert private in store.resolve(place(store, use(add(store, content)))).model_dump_json()

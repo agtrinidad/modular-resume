@@ -73,6 +73,36 @@ EXPECTED_PASSED = CheckRule(
 )
 
 
+def _finished_ahead(context: CheckContext) -> list[Finding]:
+    return [
+        FINISHED_AHEAD.finding(
+            f"{entry_name(entry)} is marked as finished, but it ends in {show_date(end)}, which "
+            "has not happened yet. Choose Still studying, or change the date.",
+            section=section,
+            item_id=entry.item_id,
+            field="status",
+        )
+        for section, entry in _degrees(context)
+        if entry.content.status is EntryStatus.completed
+        and (end := entry.content.dates.end) is not None
+        and _ahead(end)
+    ]
+
+
+FINISHED_AHEAD = CheckRule(
+    rule_info(
+        "finished_but_ahead",
+        "Finished, but dated ahead",
+        "Finds degrees marked as finished with an end date that has not happened yet.",
+        CheckCategory.facts,
+        Severity.suggestion,
+        WITH_ENTRIES,
+        experimental=True,
+    ),
+    _finished_ahead,
+)
+
+
 def _future_graduation(context: CheckContext) -> list[Finding]:
     return [
         FUTURE_GRADUATION.finding(
@@ -138,7 +168,11 @@ STILL_CURRENT = CheckRule(
 _NUMBER = r"\d+(?:[.,]\d+)?"
 _SCALED = re.compile(rf"({_NUMBER})\s*(?:/|\bout of\b)\s*({_NUMBER})", re.IGNORECASE)
 _GPA_LINE = re.compile(r"\bG\.?P\.?A\b", re.IGNORECASE)
-_SAYS_SCALE = re.compile(r"/|%|\bout of\b|\bscale\b|\bper ?cent\b", re.IGNORECASE)
+_SAYS_SCALE = re.compile(
+    rf"/|%|\bscale\b|\bper ?cent\b|{_NUMBER}\s*(?:(?:out )?of|on)\s*(?:an? )?{_NUMBER}"
+    rf"|{_NUMBER}\s*\({_NUMBER}\)",
+    re.IGNORECASE,
+)
 
 
 def _marks(context: CheckContext) -> Iterator[tuple[ResolvedSection, ResolvedEntry, str, str]]:
@@ -305,6 +339,7 @@ DEGREE_DATE_RANGE = CheckRule(
 PLUGINS = [
     EXPECTED_PASSED,
     FUTURE_GRADUATION,
+    FINISHED_AHEAD,
     STILL_CURRENT,
     GPA_ABOVE_SCALE,
     GPA_SCALE,

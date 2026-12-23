@@ -116,11 +116,18 @@ def _bullets(library: Library, items: list[DocItem]) -> list[ResolvedBullet]:
     return [bullet for bullet in shown if bullet.text.strip()]
 
 
-def _without_hidden(content: EntryContent, item: DocItem) -> EntryContent:
-    if not item.hidden_parts:
-        return content
-    shown = [part for part in content.study if part.id not in item.hidden_parts]
-    return content.model_copy(update={"study": shown})
+def _shared_part(content: EntryContent, item: DocItem) -> EntryContent:
+    """Leaves out what this document hides, and words for leaving early that no longer apply.
+
+    The form stops showing those words once the status changes, so nobody would notice them in an
+    export.
+    """
+    update: dict[str, Any] = {}
+    if item.hidden_parts:
+        update["study"] = [part for part in content.study if part.id not in item.hidden_parts]
+    if content.unfinished_wording and content.status is not EntryStatus.not_completed:
+        update["unfinished_wording"] = ""
+    return content.model_copy(update=update) if update else content
 
 
 def _section(library: Library, section: DocSection) -> ResolvedSection:
@@ -145,7 +152,7 @@ def _section(library: Library, section: DocSection) -> ResolvedSection:
                 ResolvedEntry(
                     item_id=item.id,
                     library_id=item.library_id,
-                    content=_without_hidden(content, item),
+                    content=_shared_part(content, item),
                     bullets=_bullets(library, item.children),
                 )
             )

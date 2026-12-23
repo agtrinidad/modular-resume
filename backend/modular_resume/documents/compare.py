@@ -13,6 +13,7 @@ from ..schema import (
     Comparison,
     DateRange,
     EntryContent,
+    EntryStatus,
     LayoutSettings,
     PartialDate,
     ProfileContent,
@@ -179,7 +180,15 @@ def _moved(a: list[_Line], b: list[_Line]) -> set[str]:
 
 def _disagree(one: EntryContent, two: EntryContent) -> bool:
     """One side leaving out a minor is a choice. Naming another one is a contradiction."""
+    one, two = _unstated(one), _unstated(two)
     return bool(changed_facts(one, two) and changed_facts(two, one))
+
+
+def _unstated(content: EntryContent) -> EntryContent:
+    """A finished degree prints like one without a status, so a reader sees no difference."""
+    if content.status is not EntryStatus.completed:
+        return content
+    return content.model_copy(update={"status": EntryStatus.not_stated})
 
 
 def _bullet(bullet: ResolvedBullet) -> str:
@@ -232,6 +241,11 @@ def _sections(a: ResolvedDocument, b: ResolvedDocument) -> list[str]:
         if first.get(section.title, section.title_first) != section.title_first:
             how = "title first" if section.title_first else "organization first"
             found.append(f"{section.title}: now {how}")
+    places = {s.title: s.condensed and s.condensed_location for s in a.sections}
+    for section in b.sections:
+        shown = section.condensed and section.condensed_location
+        if places.get(section.title, shown) != shown:
+            found.append(f"{section.title}: now {'with' if shown else 'without'} locations")
     return found
 
 
