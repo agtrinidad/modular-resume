@@ -13,5 +13,5 @@ Read `DESIGN.md` before touching the interface, and the rules (R-01 onward) in `
 
 Commands (from the repo root):
 - `uv run pytest -n 4` , `uv run ruff check .` , `uv run mypy`
-- `npm --prefix frontend run check|test|build|e2e`
+- `npm --prefix frontend run check|test|build|e2e|e2e:real` (the last one needs the virtual environment active and a built interface)
 - `uv run modular-resume` serves the built interface
