@@ -106,7 +106,7 @@ Finish the file with this line. The app uses it to measure how full the page is:
 
 ## Let people click the page
 
-Optional. In the preview, a click opens the field that printed the text. Classic does this with `mark(item_id, field)` just before each piece of text, and lists the marks in the last line of the file. Copy both. Use `study` as the field for `printed.lines`. Leave no space before `<spot>`: it would print in the middle of a line. A template without marks works, but clicks do nothing.
+Optional. In the preview, a click opens the field that printed the text. Classic does this with `mark(item_id, field)` just before each piece of text, and lists the marks in the last line of the file. Copy both. Use `study.0`, `study.1` and so on as the field for each of `printed.lines`, so a click opens that line. Plain `study` still works and opens the first one. Leave no space before `<spot>`: it would print in the middle of a line. A template without marks works, but clicks do nothing.
 
 ## Details that are easy to miss
 

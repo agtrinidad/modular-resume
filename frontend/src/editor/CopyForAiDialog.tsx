@@ -3,8 +3,8 @@ import { api, unwrap } from "../api/client";
 import { Dialog } from "../ui/Dialog";
 import { CheckField } from "../ui/fields";
 import { ErrorNote, Loading } from "../ui/States";
-import { useDebouncedRequest } from "../ui/useDebouncedRequest";
 import { useEditor } from "./EditorContext";
+import { useServerRequest } from "./useServerRequest";
 
 export function CopyForAiDialog({ onPaste, onClose }: { onPaste: () => void; onClose: () => void }) {
   const { draft, documentId } = useEditor();
@@ -13,7 +13,7 @@ export function CopyForAiDialog({ onPaste, onClose }: { onPaste: () => void; onC
   const area = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const input = useMemo(() => ({ document: draft, document_id: documentId, markers: true, include_contact: contact }), [draft, documentId, contact]);
-  const { data, error, pending, refresh } = useDebouncedRequest(
+  const { data, error, pending, refresh } = useServerRequest(
     input,
     (body, signal) => unwrap(api.POST("/api/drafts/markdown", { body, signal })),
     0,

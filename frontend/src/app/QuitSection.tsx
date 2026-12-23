@@ -18,7 +18,7 @@ export function QuitSection() {
   return (
     <section className="stack-small" aria-labelledby="quit-heading">
       <h2 id="quit-heading">When you are done</h2>
-      {status.data && <p>{whatClosingDoes(status.data.stops_after_seconds)}</p>}
+      {stopped ? <p>Modular Resume is not running now.</p> : status.data && <p>{whatClosingDoes(status.data.stops_after_seconds)}</p>}
       <button
         type="button"
         className="btn"

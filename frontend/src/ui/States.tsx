@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { messageOf } from "../api/client";
 import { AlertIcon } from "./Icons";
 
@@ -10,7 +10,13 @@ export function Loading({ what }: { what: string }) {
   );
 }
 
+/** True while the app behind the page is not running. The notice at the top says so for every pane. */
+export const AppAway = createContext(false);
+
 export function ErrorNote({ error, onRetry, children }: { error: unknown; onRetry?: () => void; children?: ReactNode }) {
+  const away = useContext(AppAway);
+  // Trying again cannot work yet, and each pane asks by itself when the app is back.
+  if (onRetry && away) return null;
   return (
     <div role="alert" className="notice">
       <AlertIcon />

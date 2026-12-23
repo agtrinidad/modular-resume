@@ -405,9 +405,13 @@ export class MockServer {
           id: section.id!, kind: section.kind, title: section.title, condensed: section.condensed,
           condensed_location: section.condensed_location, title_first: section.title_first,
           entries: section.kind !== "entries" ? [] : items.map((item) => {
+            const printed = (c: Schema["EntryContent"]) => {
+              const { parts: _, ...rest } = printStudy(c, document.layout?.study_style === "compact");
+              return rest;
+            };
             const content = withoutHidden(this.content(item) as Schema["EntryContent"], item.hidden_parts ?? []);
             return {
-              ...ids(item), content, printed: printStudy(content, document.layout?.study_style === "compact"),
+              ...ids(item), content, printed: printed(content),
               bullets: section.condensed ? [] : (item.children ?? []).filter((c) => c.visible).map(bullet),
             };
           }),

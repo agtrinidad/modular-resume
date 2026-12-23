@@ -70,7 +70,12 @@ function groups(parts: readonly StudyPart[]): [StudyPart, ...StudyPart[]][] {
   return found;
 }
 
-export function printStudy(content: EntryContent, compact = false): Required<Schema["PrintedStudy"]> {
+interface Printed extends Required<Schema["PrintedStudy"]> {
+  /** The first part on each of `lines`, so a click on a line can open it. */
+  parts: StudyPart[];
+}
+
+export function printStudy(content: EntryContent, compact = false): Printed {
   const { dates, status } = content;
   let title = content.title + (content.descriptor ? ` (${content.descriptor})` : "");
   let [before_date, after_date] = ["", ""];
@@ -84,6 +89,7 @@ export function printStudy(content: EntryContent, compact = false): Required<Sch
     else after_date = "(expected)";
   }
   const lines: string[] = [];
+  const parts: StudyPart[] = [];
   let marks = -1;
   for (const group of groups(content.study ?? [])) {
     const { kind } = group[0];
@@ -93,10 +99,14 @@ export function printStudy(content: EntryContent, compact = false): Required<Sch
     else {
       if (kind === "gpa" || kind === "honors") marks = lines.length;
       lines.push(line);
+      parts.push(group[0]);
     }
   }
-  return { title, lines, before_date, after_date };
+  return { title, lines, parts, before_date, after_date };
 }
+
+/** The degree as printed, without its study lines: "Coursework toward Bachelor of Arts". */
+export const printedTitle = (content: EntryContent) => printStudy({ ...content, study: [], descriptor: "" }).title;
 
 export const withStatus = (dates: string, printed: Schema["PrintedStudy"]) =>
   [printed.before_date, dates, printed.after_date].filter(Boolean).join(" ");
@@ -138,20 +148,26 @@ export const factsDiffer = (a: Content | undefined, b: Content | undefined) =>
 
 /** Facts stated neither by the document so far nor by the library, so each one is asked about once. */
 export function newFacts(next: EntryContent, current: EntryContent, source: EntryContent): Fact[] {
-  const known = { ...source, study: [...(source.study ?? []), ...(current.study ?? [])], details: [...(source.details ?? []), ...(current.details ?? [])] };
-  const sinceLibrary = changed(next, known, true);
-  return changed(next, current, true).filter((fact) => sinceLibrary.includes(fact));
+  const sinceLibrary = changed(next, source, true);
+  return changed(next, current, true).filter((fact) => (fact === "study" ? unseenClaims(next, current, source).length > 0 : sinceLibrary.includes(fact)));
+}
+
+/** Claims to ask about. Correcting a line that this document already states in its own way is not one of them. */
+function unseenClaims(next: EntryContent, current: EntryContent, source: EntryContent): StudyPart[] {
+  const own = new Set(newClaims(current, source, true).map((part) => part.id));
+  const sinceLibrary = newClaims(next, source, true);
+  return newClaims(next, current, true).filter((part) => sinceLibrary.includes(part) && !(part.id && own.has(part.id)));
 }
 
 /** Takes the named facts back to what the document said, and keeps everything else that was typed. */
-export function withoutFacts(next: EntryContent, current: EntryContent, facts: readonly Fact[]): EntryContent {
+export function withoutFacts(next: EntryContent, current: EntryContent, source: EntryContent, facts: readonly Fact[]): EntryContent {
   const back = { ...next };
   if (facts.includes("dates")) back.dates = current.dates;
   if (facts.includes("organization")) back.organization = current.organization;
   if (facts.includes("title")) back.title = current.title;
   if (facts.includes("status")) Object.assign(back, { status: current.status, unfinished_wording: current.unfinished_wording });
   if (facts.includes("study")) {
-    const refused = new Set(newClaims(next, current, true));
+    const refused = new Set(unseenClaims(next, current, source));
     back.study = (next.study ?? []).flatMap((part) =>
       refused.has(part) ? (current.study ?? []).filter((old) => old.id === part.id) : [part],
     );

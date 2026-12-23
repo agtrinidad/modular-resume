@@ -35,6 +35,7 @@ export function EntryFactFields({ content, onChange, uncertain = [], inDocument 
     <DateRangeFields
       value={content.dates}
       uncertain={uncertain.some((field) => field.startsWith("dates"))}
+      canBeCurrent={content.status !== "completed" && content.status !== "not_completed"}
       onChange={(value) => set({ dates: value }, "dates")}
     />
   );

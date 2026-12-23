@@ -42,6 +42,15 @@ describe("asking about facts", () => {
     expect(newFacts(current, without, source)).toEqual([]);
     expect(newFacts({ ...current, study: [part("n", "minor", "Art")] }, current, source)).toEqual(["study"]);
   });
+  it("lets a line that already differs here be corrected, but still asks about another one", () => {
+    const here = { ...source, study: [part("p0", "minor", "Laws")] };
+    const fixed = { ...source, study: [part("p0", "minor", "Lawn care")] };
+    expect(newFacts(fixed, here, source)).toEqual([]);
+    expect(newFacts(fixed, source, source)).toEqual(["study"]);
+    const more = { ...fixed, study: [...fixed.study, part("g", "gpa", "4.0")] };
+    expect(newFacts(more, here, source)).toEqual(["study"]);
+    expect(withoutFacts(more, here, source, ["study"]).study!.map((p) => p.text)).toEqual(["Lawn care"]);
+  });
   it("does not ask when a detail line becomes a field with the same words", () => {
     const old = entry({ details: ["GPA: 3.8/4.0"] });
     expect(newFacts(moveDetails(old), old, old)).toEqual([]);
@@ -49,7 +58,7 @@ describe("asking about facts", () => {
   });
   it("refusing a fact keeps the other typing", () => {
     const next = { ...current, organization: "Moss", location: "Oslo", study: [part("p0", "minor", "Art"), part("c", "coursework", "Tax"), part("g", "gpa", "4.0")] };
-    const back = withoutFacts(next, current, newFacts(next, current, source));
+    const back = withoutFacts(next, current, source, newFacts(next, current, source));
     expect(back).toMatchObject({ title: "BS", organization: "", location: "Oslo" });
     expect(back.study!.map((p) => p.text)).toEqual(["Law", "Tax"]);
   });
@@ -67,6 +76,15 @@ describe("old detail lines", () => {
   it.each(["Study abroad in Lyon", "Teaching: Law", "Raised the average GPA of 40 students through weekly tutoring sessions", ""])("leaves alone: %s", (line) => {
     expect(partFromLine(line)).toBeNull();
   });
+});
+
+it("knows the first part on each printed line", () => {
+  const degree = entry({ title: "BA", study: [
+    { kind: "major", text: "Law" }, { kind: "minor", text: "Art" }, { kind: "gpa", text: "3.8/4.0" }, { kind: "minor", text: "Music" },
+    { kind: "coursework", text: "Tax" }, { kind: "honors", text: "cum laude" },
+  ] });
+  expect(printStudy(degree).parts.map((p) => p.text)).toEqual(["Law", "Art", "3.8/4.0", "Tax", "cum laude"]);
+  expect(printStudy(degree, true).parts.map((p) => p.text)).toEqual(["3.8/4.0", "Tax"]);
 });
 
 it("finds a subject in the degree only as whole words", () => {

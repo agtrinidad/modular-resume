@@ -1,9 +1,10 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { dateText } from "../document/content";
 import {
-  DEGREE, STATUS_NAMES, USUAL_WORDING, filled, moveDetails, partFromLine, printStudy, titleNames, withStatus, withoutHidden, type StudyKind, type StudyPart,
+  DEGREE, STATUS_NAMES, USUAL_WORDING, filled, moveDetails, partFromLine, partLine, printStudy, titleNames, withStatus, withoutHidden, type StudyKind, type StudyPart,
 } from "../document/study";
-import { newId, type EntryContent, type Layout } from "../document/types";
+import { newId, type DocSection, type EntryContent, type Layout } from "../document/types";
 import { AreaField, CheckField, TextField } from "./fields";
 import { AlertIcon } from "./Icons";
 import { MoveButtons } from "./MoveButtons";
@@ -11,8 +12,11 @@ import { MoveButtons } from "./MoveButtons";
 /** Set when the entry is shown in a document, where a part can be left out without changing the entry. */
 export interface InDocument {
   hidden: readonly string[];
-  onHide: (id: string, hide: boolean) => void;
+  onHide: (part: StudyPart, hide: boolean) => void;
   layout: Layout;
+  section?: Pick<DocSection, "condensed" | "condensed_location">;
+  /** Announces what a button did. */
+  say: (message: string) => void;
 }
 
 interface Props {
@@ -58,7 +62,7 @@ function PartRow({ part, name, hint = hintFor(part), uncertain, isNew, inDocumen
   const hidden = inDocument?.hidden.includes(part.id ?? "") ?? false;
   const noun = name.toLowerCase().replace("gpa", "GPA");
   return (
-    <div className="study-part" data-hidden={hidden || undefined}>
+    <div className="study-part" data-hidden={hidden || undefined} data-part={part.id}>
       <div className="item-head">
         <span className="part-name" id={id}>
           {name}
@@ -71,7 +75,7 @@ function PartRow({ part, name, hint = hintFor(part), uncertain, isNew, inDocumen
         {hidden && <span className="tag">Hidden here</span>}
         <span className="spacer" />
         {inDocument && filled(part) && (
-          <button type="button" className="btn btn-plain" aria-label={`${hidden ? "Show" : "Hide"} ${noun} in this document`} onClick={() => inDocument.onHide(part.id ?? "", !hidden)}>
+          <button type="button" className="btn btn-plain" aria-label={`${hidden ? "Show" : "Hide"} ${noun} in this document`} onClick={() => inDocument.onHide(part, !hidden)}>
             {hidden ? "Show" : "Hide"}
           </button>
         )}
@@ -131,7 +135,7 @@ export function MajorField({ content, onChange, uncertain, inDocument }: Props) 
         part={major ?? blank}
         name="Major"
         hint={major ? undefined : "Leave this empty if the degree already names it"}
-        uncertain={uncertain?.includes("study")}
+        uncertain={!!major && filled(major) && uncertain?.includes("study")}
         inDocument={inDocument}
         onChange={(part) => save(major ? study.map((p) => (p === major ? part : p)) : [part, ...study])}
         onRemove={remove}
@@ -139,7 +143,7 @@ export function MajorField({ content, onChange, uncertain, inDocument }: Props) 
       {repeated && (
         <div className="quiet-offer">
           <p className="hint">Your degree already says {major.text.trim()}.</p>
-          <button type="button" className="btn btn-plain" onClick={() => (inDocument ? inDocument.onHide(major.id ?? "", true) : remove())}>
+          <button type="button" className="btn btn-plain" onClick={() => (inDocument ? inDocument.onHide(major, true) : remove())}>
             {inDocument ? "Hide the major line here" : "Leave the major line out"}
           </button>
         </div>
@@ -149,8 +153,11 @@ export function MajorField({ content, onChange, uncertain, inDocument }: Props) 
 }
 
 /** Minors, GPA and the rest. With `canAdd` false it shows only what the entry already has. */
-export function StudyParts({ content, onChange, inDocument, canAdd = true }: Props & { canAdd?: boolean }) {
+export function StudyParts({ content, onChange, uncertain, inDocument, canAdd = true }: Props & { canAdd?: boolean }) {
   const [adding, setAdding] = useState<StudyPart | null>(null);
+  const [note, setNote] = useState("");
+  const tell = inDocument?.say ?? setNote;
+  const doubt = !!uncertain?.includes("study");
   const study = content.study ?? [];
   const lead = canAdd ? study.find((p) => p.kind === "major") : undefined;
   const placed = study.filter((p) => p !== lead);
@@ -165,6 +172,19 @@ export function StudyParts({ content, onChange, inDocument, canAdd = true }: Pro
     const place = study.indexOf(placed[to]!);
     const rest = study.filter((p) => p !== moving);
     save([...rest.slice(0, place), moving, ...rest.slice(place)]);
+    tell(`Moved ${to < from ? "up" : "down"}: ${partLine(moving)}`);
+  };
+  const box = useRef<HTMLDivElement>(null);
+  const moveLines = () => {
+    const next = moveDetails(content);
+    const count = (next.study ?? []).length - study.length;
+    const first = next.study?.[study.length]?.id;
+    const form = box.current?.parentElement;
+    // The button is gone after this, and the new field is what the user came for. Focus moves at
+    // once, because a frame later it could take the keys meant for a field chosen meanwhile.
+    flushSync(() => onChange(next, "study"));
+    form?.querySelector<HTMLElement>(`[data-part="${first}"] textarea`)?.focus();
+    tell(`Moved ${count === 1 ? "1 line" : `${count} lines`}`);
   };
   const oldLines = canAdd ? (content.details ?? []).filter((line) => partFromLine(line)) : [];
   return (
@@ -174,6 +194,7 @@ export function StudyParts({ content, onChange, inDocument, canAdd = true }: Pro
           key={part.id ?? index}
           part={part}
           name={name(part, index)}
+          uncertain={doubt && filled(part)}
           isNew={part === adding}
           inDocument={inDocument}
           move={part === adding ? undefined : { index, count: placed.length, onMove: (to) => moveTo(index, to) }}
@@ -190,16 +211,24 @@ export function StudyParts({ content, onChange, inDocument, canAdd = true }: Pro
         />
       ))}
       {oldLines.length > 0 && (
-        <div className="quiet-offer">
+        <div className="quiet-offer" ref={box}>
           <p className="hint">These detail lines have fields of their own now: {oldLines.join("; ")}</p>
-          <button type="button" className="btn" onClick={() => onChange(moveDetails(content), "study")}>
+          <button type="button" className="btn" onClick={moveLines}>
             Move to education fields
           </button>
         </div>
       )}
       {canAdd && (
         <fieldset className="stack-small">
-          <legend>Add to this degree (all optional)</legend>
+          <legend>
+            Add to this degree (all optional)
+            {/* With no line to mark, the doubt is about what may be missing. */}
+            {doubt && !study.some(filled) && (
+              <span className="flag">
+                <AlertIcon /> Check this
+              </span>
+            )}
+          </legend>
           <div className="row">
             {(lead ? (["major", ...ADDABLE] as const) : ADDABLE).map((kind) => (
               <button key={kind} type="button" className="btn" aria-label={`Add ${kind === "major" ? "another major" : NOUNS[kind]}`} onClick={() => setAdding(blankPart(kind))}>
@@ -208,6 +237,11 @@ export function StudyParts({ content, onChange, inDocument, canAdd = true }: Pro
             ))}
           </div>
         </fieldset>
+      )}
+      {!inDocument && (
+        <p className="visually-hidden" role="status">
+          {note}
+        </p>
       )}
     </>
   );
@@ -258,7 +292,11 @@ function Wording({ content, onChange }: Props) {
 
 export function StatusFields({ content, onChange, uncertain }: Props) {
   const name = useId();
-  const set = (status: EntryContent["status"]) => onChange({ ...content, status }, "status");
+  const set = (status: EntryContent["status"]) => {
+    // A degree that is over cannot also be current.
+    const over = (status === "completed" || status === "not_completed") && content.dates?.present;
+    onChange({ ...content, status, ...(over && { dates: { ...content.dates, present: false } }) }, "status");
+  };
   const chosen = STATUSES.some((status) => status === content.status);
   return (
     <>
@@ -292,7 +330,7 @@ export function StatusFields({ content, onChange, uncertain }: Props) {
 
 /** The words the page will use, because a status or a label changes them in ways a form cannot show. */
 export function PrintsAs({ content, inDocument }: Pick<Props, "content" | "inDocument">) {
-  const { layout, hidden = [] } = inDocument ?? {};
+  const { layout, section, hidden = [] } = inDocument ?? {};
   const printed = printStudy(withoutHidden(content, hidden), layout?.study_style === "compact");
   const dates = withStatus(dateText(content.dates, layout?.date_format ?? "month_yyyy"), printed);
   if (!printed.title && printed.lines.length === 0) return null;
@@ -301,9 +339,10 @@ export function PrintsAs({ content, inDocument }: Pick<Props, "content" | "inDoc
       <p className="hint">Prints as</p>
       {printed.title && <p className="prints-title">{printed.title}</p>}
       {dates && <p>{dates}</p>}
-      {printed.lines.map((line, index) => (
-        <p key={index}>{line}</p>
-      ))}
+      {section?.condensed && section.condensed_location && content.location && <p>{content.location}</p>}
+      {section?.condensed
+        ? printed.lines.length > 0 && <p className="hint">The other lines are not printed in a one-line section.</p>
+        : printed.lines.map((line, index) => <p key={index}>{line}</p>)}
     </div>
   );
 }

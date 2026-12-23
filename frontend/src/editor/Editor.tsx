@@ -4,10 +4,11 @@ import { createLibraryItem, getDocument, itemUsage } from "../api/calls";
 import { api, messageOf, unwrap, type Schema } from "../api/client";
 import { setLeaveGuard } from "../app/router";
 import { usePageTitle } from "../app/usePageTitle";
+import { contentOf } from "../document/content";
 import { allItems, findPlace, overrideItem, resetItem, updateItem } from "../document/edit";
+import { printStudy, withoutHidden } from "../document/study";
 import type { Library } from "../document/types";
 import { useConfirm } from "../ui/Confirm";
-import { useDebouncedRequest } from "../ui/useDebouncedRequest";
 import { ChecksPane } from "./ChecksPane";
 import { EditorContext, type EditorApi, type FieldTarget } from "./EditorContext";
 import { EditorHeader } from "./EditorHeader";
@@ -16,6 +17,7 @@ import { Outline } from "./Outline";
 import { PagePane } from "./PagePane";
 import { focusField } from "./reveal";
 import { useDocumentState } from "./useDocumentState";
+import { useServerRequest } from "./useServerRequest";
 
 const VIEWS = [
   ["edit", "Edit"],
@@ -33,6 +35,9 @@ interface Props {
 }
 
 const NOT_SAVED_FIRST = "Not updated, because this document could not be saved first";
+/** After someone chose to change a fact everywhere: the edit exists, but only here. */
+const onlyHere = (why: string) =>
+  `Changed only in this document: ${why}. Once it is saved, open More on this entry and choose "Update everywhere".`;
 
 function DocumentNames({ documents }: { documents: Schema["ItemUse"][] }) {
   return (
@@ -69,7 +74,7 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
   const statusKey = allItems(draft)
     .map((i) => `${i.id}:${i.mode}:${i.source_revision}:${library.get(i.library_id)?.revision ?? 0}`)
     .join();
-  const statusResult = useDebouncedRequest(
+  const statusResult = useServerRequest(
     statusKey,
     (_, signal) => unwrap(api.POST("/api/drafts/item-statuses", { body: draft, signal })),
     300,
@@ -128,7 +133,7 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
     async (item, agreed = false) => {
       try {
         // Saved first, so the list below counts this document as it is now.
-        if (!(await queue.flush())) return setMessage(NOT_SAVED_FIRST);
+        if (!(await queue.flush())) return setMessage(agreed ? onlyHere("it could not be saved") : NOT_SAVED_FIRST);
         const documents = await itemUsage(item.library_id);
         const changing = documents.filter((d) => d.id === documentId || !d.keeps_own_text);
         const keeping = documents.filter((d) => !changing.includes(d));
@@ -169,9 +174,9 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
           return updated.version;
         });
         const kept = keeping.length === 1 ? ". 1 other keeps its own text" : `. ${keeping.length} others keep their own text`;
-        setMessage(done ? `Updated in ${many}${keeping.length > 0 ? kept : ""}` : NOT_SAVED_FIRST);
+        setMessage(done ? `Updated in ${many}${keeping.length > 0 ? kept : ""}` : agreed ? onlyHere("it could not be saved") : NOT_SAVED_FIRST);
       } catch (error) {
-        setMessage(`Not updated: ${messageOf(error)}`);
+        setMessage(agreed ? onlyHere(messageOf(error).replace(/\.$/, "")) : `Not updated: ${messageOf(error)}`);
       }
     },
     [client, confirm, documentId, queue, rebase],
@@ -179,7 +184,7 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
 
   // Opens whatever hides the field first; the effect below then finds it in the page.
   const goTo = useCallback<EditorApi["goTo"]>(
-    ({ item_id: wanted, section_id, field, excerpt }) => {
+    ({ item_id: wanted, section_id, field: named, excerpt }) => {
       // The page and the job terms do not know the id of the placed contact details.
       const item_id = wanted === "profile" ? draft.profile?.id : wanted;
       setView((old) => {
@@ -191,12 +196,19 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
         return;
       }
       const place = item_id ? findPlace(draft, item_id) : null;
+      // The page names a study line by its number. Templates written before that say only "study".
+      const [, line] = /^study\.(\d+)$/.exec(named ?? "") ?? [];
+      const field = line ? "study" : named;
+      const content = place && contentOf(place.item, library);
+      const part_id = line && content?.kind === "entry"
+        ? printStudy(withoutHidden(content, place!.item.hidden_parts), draft.layout.study_style === "compact").parts[Number(line)]?.id
+        : undefined;
       const open = [section_id, place?.section.id, place?.entry?.id, item_id];
       setCollapsed((old) => new Set([...old].filter((id) => !open.includes(id))));
       setPanel("content");
-      setTarget({ field: { item_id, section_id, field, excerpt } });
+      setTarget({ field: { item_id, section_id, field, excerpt, part_id } });
     },
-    [draft],
+    [draft, library],
   );
   useEffect(() => {
     if (target) focusField(target.field);

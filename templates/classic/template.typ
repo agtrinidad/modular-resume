@@ -131,7 +131,7 @@
       context rows(measure(c.location).width <= column * 0.4)
     } else { rows(false) }
     if c.scope_line != "" { block(mark(id, "scope_line") + emph(c.scope_line)) }
-    for l in e.printed.lines { block(mark(id, "study") + l) }
+    for (n, l) in e.printed.lines.enumerate() { block(mark(id, "study." + str(n)) + l) }
     for d in c.details { block(mark(id, "details") + d) }
     for b in e.bullets { bullet(mark(b.item_id, "text") + bullet-text(b)) }
   }
