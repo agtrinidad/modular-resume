@@ -83,6 +83,7 @@ function TermList({ application }: { application: Application }) {
   const { busy, error, run } = useAction();
   const [openTerm, setOpenTerm] = useState<JobTerm | null>(null);
   const [typed, setTyped] = useState("");
+  const [note, setNote] = useState("");
   // The application is part of the input, so a term added or hidden there is looked up again.
   const input = useMemo(() => ({ draft, application }), [draft, application]);
   const report = useDebouncedRequest(input, (now, signal) => jobTerms(now.application.id, now.draft, signal), TERMS_DELAY_MS);
@@ -105,7 +106,8 @@ function TermList({ application }: { application: Application }) {
     const term = typed.trim();
     if (!term) return;
     const known = has(added, term) || has(terms.map((t) => t.term), term);
-    if (known && !has(ignored, term)) return setTyped("");
+    setNote("");
+    if (known && !has(ignored, term)) return setNote(`${term} is already in the list`);
     const patch = { added_terms: known ? added : [...(added ?? []), term], ignored_terms: without(ignored, term) };
     if (await save(patch)) setTyped("");
   };
@@ -120,7 +122,7 @@ function TermList({ application }: { application: Application }) {
       )}
       {terms.length > 0 && (
         <p role="status">
-          {found.length} of {terms.length} detected terms are in this document
+          {missing.length === 0 ? "Every listed term is in this document" : `${missing.length === 1 ? "1 term" : `${missing.length} terms`} to look at, ${found.length} already in this document`}
         </p>
       )}
       {error && <ErrorNote error={error} />}
@@ -172,6 +174,7 @@ function TermList({ application }: { application: Application }) {
         <button type="submit" className="btn" disabled={busy || !typed.trim()}>
           Add term
         </button>
+        <p role="status">{note}</p>
       </form>
       {(report.data?.skipped_headings.length ?? 0) > 0 && (
         <p className="hint">Not searched in the posting: {report.data?.skipped_headings.join(", ")}</p>

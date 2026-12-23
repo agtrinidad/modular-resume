@@ -2139,7 +2139,7 @@ export interface components {
             suspicious: string;
             /**
              * Preselected
-             * @description False for facts, numbers, conflicts and suspicious matches
+             * @description False for facts, names, numbers, conflicts and doubtful matches
              * @default true
              */
             preselected: boolean;

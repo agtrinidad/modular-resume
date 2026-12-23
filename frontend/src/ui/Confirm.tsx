@@ -14,6 +14,14 @@ type Choice = "yes" | "other" | "no";
 
 const ConfirmContext = createContext<(question: Question) => Promise<Choice>>(async () => "no");
 
+/** For closing a form that holds typed or pasted text. */
+export const loseText = (what: string): Question => ({
+  title: "Close without saving?",
+  body: <p>{what} will be lost.</p>,
+  confirm: "Close without saving",
+  cancel: "Keep editing",
+});
+
 export const useChoice = () => useContext(ConfirmContext);
 
 export function useConfirm() {

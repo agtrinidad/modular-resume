@@ -12,6 +12,21 @@ function withField(content: Content, item: DocItem, change: Change): Content {
   return { ...content, [change.field]: change.value } as Content;
 }
 
+/** Gives placed lines new text, for returned lines the user matched by hand. */
+export function replaceWords(draft: Draft, library: Library, swaps: readonly (readonly [string, Content])[]): Draft {
+  return swaps.reduce(
+    (old, [id, next]) =>
+      updateItem(old, id, (item) => {
+        const source = library.get(item.library_id);
+        const content = contentOf(item, library);
+        if (!source || !content || content.kind !== next.kind) return item;
+        const isLine = next.kind === "bullet" || next.kind === "text";
+        return overrideItem(item, source, isLine ? withWording(content, item.phrasing_id, next.text) : next);
+      }),
+    draft,
+  );
+}
+
 /** Puts accepted changes into the draft as edits of this document only. */
 export function applyChanges(draft: Draft, library: Library, changes: readonly Change[]): Draft {
   return changes.reduce((old, change) => {
@@ -20,7 +35,10 @@ export function applyChanges(draft: Draft, library: Library, changes: readonly C
       const source = library.get(item.library_id);
       const content = contentOf(item, library);
       // Accepting a changed employer, title or date in the review is the confirmation it needs.
-      return source && content ? overrideItem(item, source, withField(content, item, change), change.is_fact) : item;
+      if (!source || !content) return item;
+      const edited = overrideItem(item, source, withField(content, item, change), change.is_fact);
+      // The server compares with the text this edit began from, which may be older than the library's.
+      return change.is_fact && edited.mode === "edited" ? { ...edited, facts_confirmed: true } : edited;
     });
   }, draft);
 }

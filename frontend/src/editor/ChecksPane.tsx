@@ -90,12 +90,17 @@ interface Props {
   onPreset: (id: string | null) => void;
 }
 
-function CheckList({ presetId, onPreset }: Props) {
+type Report = ReturnType<typeof useReport>;
+
+function useReport(presetId: string | null) {
   const { draft, documentId } = useEditor();
+  const input = useMemo(() => ({ document: draft, document_id: documentId, preset_id: presetId }), [draft, documentId, presetId]);
+  return useDebouncedRequest(input, (body, signal) => unwrap(api.POST("/api/drafts/checks", { body, signal })), CHECKS_DELAY_MS);
+}
+
+function CheckList({ presetId, onPreset, report }: Props & { report: Report }) {
   const presets = usePresets();
   const rules = useQuery({ queryKey: ["rules"], queryFn: () => unwrap(api.GET("/api/rules")), staleTime: Infinity });
-  const input = useMemo(() => ({ document: draft, document_id: documentId, preset_id: presetId }), [draft, documentId, presetId]);
-  const report = useDebouncedRequest(input, (body, signal) => unwrap(api.POST("/api/drafts/checks", { body, signal })), CHECKS_DELAY_MS);
   const byId = new Map(rules.data?.map((rule) => [rule.id, rule]));
   const findings = report.data?.findings ?? [];
   const open = findings.filter((f) => !f.dismissed);
@@ -153,6 +158,9 @@ function CheckList({ presetId, onPreset }: Props) {
 export function ChecksPane(props: Props) {
   const { draft } = useEditor();
   const [terms, setTerms] = useState(true);
+  // Runs while the terms are shown too, so its count can be seen from there.
+  const report = useReport(props.presetId);
+  const open = report.data?.findings.filter((f) => !f.dismissed).length ?? 0;
   const applicationId = draft.application_id;
   return (
     <section className="pane pane-checks" aria-label="Checks">
@@ -163,11 +171,11 @@ export function ChecksPane(props: Props) {
             Job terms
           </button>
           <button type="button" className="btn" aria-pressed={!terms} onClick={() => setTerms(false)}>
-            Checks
+            {open > 0 ? `Checks (${open} open)` : "Checks"}
           </button>
         </div>
       )}
-      {applicationId && terms ? <TermsPane applicationId={applicationId} /> : <CheckList {...props} />}
+      {applicationId && terms ? <TermsPane applicationId={applicationId} /> : <CheckList {...props} report={report} />}
     </section>
   );
 }

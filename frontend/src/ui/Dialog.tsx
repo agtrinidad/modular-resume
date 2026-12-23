@@ -1,3 +1,4 @@
+import { useKeepFocus } from "./keepFocus";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 export function Dialog({ title, onClose, children, actions, wide }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  useKeepFocus(ref);
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();

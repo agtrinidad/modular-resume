@@ -27,7 +27,9 @@ type View = (typeof VIEWS)[number][0];
 interface Props {
   initial: Schema["Document-Output"];
   library: Library;
-  onReload: () => Promise<unknown>;
+  /** Shown after loading, for a message that outlives this editor. */
+  note?: string;
+  onReload: (note?: string) => Promise<unknown>;
 }
 
 const NOT_SAVED_FIRST = "Not updated, because this document could not be saved first";
@@ -48,7 +50,7 @@ function ownsUndo(target: EventTarget | null): boolean {
   return target.matches("input, textarea") && !target.closest("[data-live]");
 }
 
-export function Editor({ initial, library, onReload }: Props) {
+export function Editor({ initial, library, note = "", onReload }: Props) {
   const documentId = initial.id;
   const state = useDocumentState(initial);
   const { draft, change, queue, undo, redo, rebase } = state;
@@ -56,7 +58,7 @@ export function Editor({ initial, library, onReload }: Props) {
   const confirm = useConfirm();
   const [view, setView] = useState<View>("edit");
   const [panel, setPanel] = useState<"content" | "layout">("content");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(note);
   const [presetId, setPresetId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [target, setTarget] = useState<{ field: FieldTarget } | null>(null);
@@ -259,7 +261,7 @@ export function Editor({ initial, library, onReload }: Props) {
         <div className="view-tabs" ref={tabs} role="group" aria-label="Show">
           {VIEWS.map(([key, name]) => (
             <button key={key} type="button" className="btn" aria-pressed={view === key} onClick={() => show(key)}>
-              {name}
+              {key === "checks" && draft.application_id ? "Terms and checks" : name}
             </button>
           ))}
         </div>

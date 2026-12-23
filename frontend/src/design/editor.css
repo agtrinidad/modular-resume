@@ -60,6 +60,9 @@
 .line-item { padding: var(--space-1) 0 var(--space-3); }
 /* Hidden items keep full contrast, so a dashed edge and the word "Hidden" carry the state. */
 .is-hidden { border: 1px dashed var(--edge); padding-left: var(--space-2); padding-right: var(--space-2); }
+/* The extra word leaves no room for the buttons on a phone, so they move to a second row. */
+.is-hidden .item-head { flex-wrap: wrap; }
+.is-hidden .item-head h3 { flex-basis: 6rem; }
 .actions { margin: var(--space-2) 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
 .item-notice { margin-top: var(--space-2); }
 .jump { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); font-size: 14px; color: var(--text-2); }

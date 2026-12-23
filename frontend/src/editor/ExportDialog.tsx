@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { downloadSnapshot } from "../api/calls";
 import { api, unwrap, type Schema } from "../api/client";
+import { useApplication } from "../api/tailoring";
 import { Dialog } from "../ui/Dialog";
 import { TextField } from "../ui/fields";
 import { ErrorNote, Loading } from "../ui/States";
@@ -53,10 +54,12 @@ function SnapshotRow({ snapshot }: { snapshot: Schema["SnapshotInfo"] }) {
 }
 
 export function ExportDialog({ flush, onClose }: { flush: () => Promise<boolean>; onClose: () => void }) {
-  const { documentId } = useEditor();
+  const { documentId, draft } = useEditor();
+  const application = useApplication(draft.application_id);
   const client = useQueryClient();
   const [format, setFormat] = useState<Format>("pdf");
-  const [company, setCompany] = useState("");
+  const [typed, setCompany] = useState<string | null>(null);
+  const company = typed ?? application.data?.company ?? "";
   const [label, setLabel] = useState("");
   const [done, setDone] = useState("");
   const { busy, error, run } = useAction();

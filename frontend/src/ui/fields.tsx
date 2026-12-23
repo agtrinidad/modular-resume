@@ -135,25 +135,31 @@ export function ListField({ value, onChange, as, ...rest }: ListProps) {
   );
 }
 
-export function SelectField<T extends string>({ label, value, onChange, options, name, uncertain }: {
+export function SelectField<T extends string>({ label, value, onChange, options, name, hint, uncertain }: {
   label: string;
   value: T;
   onChange: (value: T) => void;
   options: readonly (readonly [T, string])[];
   name?: string;
+  hint?: string;
   uncertain?: boolean;
 }) {
   const id = useId();
   return (
     <div className="field">
       <Label id={id} label={label} uncertain={uncertain} />
-      <select id={id} value={value} data-field={name} onChange={(event) => onChange(event.target.value as T)}>
+      <select id={id} value={value} data-field={name} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(event) => onChange(event.target.value as T)}>
         {options.map(([key, text]) => (
           <option key={key} value={key}>
             {text}
           </option>
         ))}
       </select>
+      {hint && (
+        <p id={`${id}-hint`} className="hint">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

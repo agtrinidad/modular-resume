@@ -42,7 +42,7 @@ interface Props {
   /** Applies that typing and saves. True when nothing is left unsaved. */
   save: () => Promise<boolean>;
   message: string;
-  onReload: () => Promise<unknown>;
+  onReload: (note?: string) => Promise<unknown>;
   onKeepMine: () => Promise<void>;
 }
 
@@ -107,7 +107,7 @@ export function EditorHeader({ state, holding, save, message, onReload, onKeepMi
             This document was saved somewhere else since you opened it, perhaps in another window. Reload to see that version and lose
             your changes since the last save, or keep yours and replace it.
           </p>
-          <button type="button" className="btn" disabled={busy} onClick={() => void settle(onReload)}>
+          <button type="button" className="btn" disabled={busy} onClick={() => void settle(() => onReload())}>
             Reload the other version
           </button>
           <button type="button" className="btn" disabled={busy} onClick={() => void settle(onKeepMine)}>
@@ -121,7 +121,7 @@ export function EditorHeader({ state, holding, save, message, onReload, onKeepMi
       {dialog === "export" && <ExportDialog flush={save} onClose={() => setDialog(null)} />}
       {dialog === "paste" && <ReviewDialog onClose={() => setDialog(null)} />}
       {dialog === "versions" && <VersionsDialog queue={queue} save={save} onReload={onReload} onClose={() => setDialog(null)} />}
-      {dialog === "apply" && <NewApplicationDialog baseId={documentId} onClose={() => setDialog(null)} />}
+      {dialog === "apply" && <NewApplicationDialog baseId={documentId} save={save} onClose={() => setDialog(null)} />}
       {dialog === "copy" && <CopyForAiDialog onPaste={() => setDialog("paste")} onClose={() => setDialog(null)} />}
     </div>
   );

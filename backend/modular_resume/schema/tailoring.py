@@ -21,7 +21,9 @@ class DirectionInput(Model):
         default_factory=list, description="Section titles that come first, in this order"
     )
     key_terms: list[str] = Field(
-        default_factory=list, description="Looked for along with the terms of a posting"
+        default_factory=list,
+        max_length=500,
+        description="Looked for along with the terms of a posting",
     )
 
 
@@ -40,8 +42,8 @@ class ApplicationInput(Model):
     posting: str = Field(default="", max_length=100_000)
     notes: str = ""
     direction_id: str | None = None
-    added_terms: list[str] = Field(default_factory=list)
-    ignored_terms: list[str] = Field(default_factory=list)
+    added_terms: list[str] = Field(default_factory=list, max_length=500)
+    ignored_terms: list[str] = Field(default_factory=list, max_length=500)
 
 
 class Application(ApplicationInput):
@@ -189,7 +191,7 @@ class MarkdownChange(Model):
         default="", description="Why the match may be wrong, such as swapped markers"
     )
     preselected: bool = Field(
-        default=True, description="False for facts, numbers, conflicts and suspicious matches"
+        default=True, description="False for facts, names, numbers, conflicts and doubtful matches"
     )
 
 

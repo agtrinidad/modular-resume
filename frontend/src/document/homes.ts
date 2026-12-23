@@ -24,3 +24,35 @@ export function isAtHome(draft: Draft, source: Pick<LibraryItem, "parent_id">, l
   if (!source.parent_id) return true;
   return draft.sections.some((s) => s.items.some((entry) => entry.id === listId && entry.library_id === source.parent_id));
 }
+
+export interface Presence {
+  /** Ids of the item, its entry or its section that keep it off the page. */
+  hidden: string[];
+  condensed: boolean;
+}
+
+/** Null when the document does not hold the item. The most visible copy counts. */
+export function presence(draft: Draft, libraryId: string): Presence | null {
+  const found: Presence[] = [];
+  for (const section of draft.sections) {
+    for (const item of section.items) {
+      const own = [section, item];
+      const at = (parts: { id: string; visible: boolean }[], condensed: boolean) =>
+        found.push({ hidden: parts.filter((p) => !p.visible).map((p) => p.id), condensed });
+      if (item.library_id === libraryId) at(own, false);
+      for (const child of item.children) if (child.library_id === libraryId) at([...own, child], section.condensed);
+    }
+  }
+  return found.sort((a, b) => a.hidden.length - b.hidden.length || Number(a.condensed) - Number(b.condensed))[0] ?? null;
+}
+
+export function reveal(draft: Draft, ids: readonly string[]): Draft {
+  const show = <T extends { id: string; visible: boolean }>(part: T): T => (ids.includes(part.id) ? { ...part, visible: true } : part);
+  return {
+    ...draft,
+    sections: draft.sections.map((s) => ({
+      ...show(s),
+      items: s.items.map((i) => ({ ...show(i), children: i.children.map(show) })),
+    })),
+  };
+}

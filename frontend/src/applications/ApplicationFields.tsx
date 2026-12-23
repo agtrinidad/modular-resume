@@ -5,11 +5,13 @@ import { AreaField, SelectField, TextField } from "../ui/fields";
 export type ApplicationForm = Required<Schema["ApplicationInput"]>;
 
 interface Props {
+  /** Shown under the direction. */
+  directionHint?: string;
   value: ApplicationForm;
   onChange: (value: ApplicationForm) => void;
 }
 
-export function ApplicationFields({ value, onChange }: Props) {
+export function ApplicationFields({ value, onChange, directionHint }: Props) {
   const directions = useDirections();
   const set = (patch: Partial<ApplicationForm>) => onChange({ ...value, ...patch });
   return (
@@ -29,6 +31,7 @@ export function ApplicationFields({ value, onChange }: Props) {
       {(directions.data?.length ?? 0) > 0 && (
         <SelectField
           label="Direction"
+          hint={directionHint}
           value={value.direction_id ?? ""}
           options={[["", "None"], ...(directions.data ?? []).map((d) => [d.id, d.name] as const)]}
           onChange={(id) => set({ direction_id: id || null })}

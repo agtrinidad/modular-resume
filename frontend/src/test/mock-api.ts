@@ -72,11 +72,19 @@ export class MockServer {
   });
   /** Every request seen, as "METHOD /path". */
   log: string[] = [];
-  private failures: { match: RegExp; status: number; detail: string }[] = [];
+  private failures: { match: RegExp; status: number; detail: string; skip: number }[] = [];
+  private held: { match: RegExp; until: Promise<void> } | null = null;
+  /** Lets the request stopped by `holdNext` go on. */
+  release = () => {};
 
-  /** Makes the next request whose "METHOD /path" matches fail. */
-  failNext(match: string, status = 500, detail = "The mock was told to fail") {
-    this.failures.push({ match: new RegExp(match), status, detail });
+  /** Makes the next request whose "METHOD /path" matches fail, after letting `skip` of them through. */
+  failNext(match: string, status = 500, detail = "The mock was told to fail", skip = 0) {
+    this.failures.push({ match: new RegExp(match), status, detail, skip });
+  }
+
+  /** Stops the next matching request until `release`, so a test can act while it is under way. */
+  holdNext(match: string) {
+    this.held = { match: new RegExp(match), until: new Promise((done) => (this.release = done)) };
   }
 
   /** Stands in for a second window saving the same library item. */
@@ -99,7 +107,12 @@ export class MockServer {
     if (!url.pathname.startsWith("/api/")) throw new Error(`The mock has no answer for ${url.pathname}`);
     const line = `${request.method} ${url.pathname}`;
     this.log.push(line);
-    const failure = this.failures.findIndex((f) => f.match.test(line));
+    if (this.held?.match.test(line)) {
+      const { until } = this.held;
+      this.held = null;
+      await until;
+    }
+    const failure = this.failures.findIndex((f) => f.match.test(line) && f.skip-- <= 0);
     try {
       if (failure >= 0) {
         const { status, detail } = this.failures.splice(failure, 1)[0]!;

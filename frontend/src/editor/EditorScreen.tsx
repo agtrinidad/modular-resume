@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { getDocument, useLibrary } from "../api/calls";
 import type { Library } from "../document/types";
 import { ErrorNote, Loading } from "../ui/States";
@@ -17,6 +17,7 @@ export function EditorScreen({ documentId }: { documentId: string }) {
     refetchOnReconnect: false,
   });
   const items = useLibrary();
+  const [note, setNote] = useState("");
   const library: Library = useMemo(() => new Map((items.data ?? []).map((item) => [item.id, item])), [items.data]);
   if (found.isPending || items.isPending) return <Loading what="the document" />;
   const failed = found.isError ? found : items.isError && !items.data ? items : null;
@@ -35,7 +36,11 @@ export function EditorScreen({ documentId }: { documentId: string }) {
       key={`${found.data.id}-${found.dataUpdatedAt}`}
       initial={found.data}
       library={library}
-      onReload={() => client.refetchQueries({ queryKey: ["document", documentId] })}
+      note={note}
+      onReload={(next = "") => {
+        setNote(next);
+        return client.refetchQueries({ queryKey: ["document", documentId] });
+      }}
     />
   );
 }

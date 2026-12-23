@@ -6,17 +6,21 @@ from contextlib import closing
 from pathlib import Path
 
 import pytest
-from storage_helpers import add, bullet, bullets_document, edit, export, full_document, use
+from storage_helpers import add, bullet, bullets_document, edit, entry, export, full_document, use
+from test_store_backup import altered
 
 from modular_resume.interfaces import ConflictError, InvalidInputError, NotFoundError, Store
 from modular_resume.schema import (
     ApplicationInput,
     BulletContent,
     DirectionInput,
+    DocSection,
     Document,
+    DocumentInput,
     ExternalScore,
     JargonWord,
     MarkdownRecord,
+    SectionKind,
     TextContent,
 )
 from modular_resume.storage import migrations
@@ -189,3 +193,94 @@ def test_first_release_library_is_upgraded(path: Path, monkeypatch: pytest.Monke
         assert len(read(store)) == 6
     finally:
         store.close()
+
+
+def highlight(store: Store) -> tuple[Document, str]:
+    """A bullet printed away from its entry, with the entry's name beside it."""
+    job = entry(store, "Moss Agency")
+    item = bullet(store, parent_id=job.id)
+    return store.create_document(bullets_document(use(item, show_origin=True))), job.id
+
+
+def test_going_back_brings_back_a_deleted_employer(store: Store) -> None:
+    document, job = highlight(store)
+    before = store.resolve(document)
+    version = store.create_version(document.id, "Full")
+    document = store.save_document(document.model_copy(update={"sections": []}))
+    store.delete_item(job)
+    back = store.restore_version(version.id, document.version)
+    assert store.resolve(back).sections[0].bullets[0].origin == "Moss Agency"
+    assert store.resolve(back).sections[0].bullets[0].text == before.sections[0].bullets[0].text
+
+
+def test_versions_saved_without_employers_still_load(store: Store, path: Path) -> None:
+    document = store.create_document(bullets_document(use(bullet(store, "Kept"))))
+    version = store.create_version(document.id, "Old form")
+    with closing(sqlite3.connect(path)) as raw, raw:
+        raw.execute("UPDATE versions SET contents = json_extract(contents, '$.contents')")
+    assert lines(store, store.restore_version(version.id, document.version)) == ["Kept"]
+
+
+def test_stale_form_cannot_bring_back_a_deleted_direction(store: Store) -> None:
+    direction = store.create_direction(DirectionInput(name="Transit"))
+    wanted = ApplicationInput(company="Moss", direction_id=direction.id)
+    application, _ = store.create_application(wanted)
+    store.delete_direction(direction.id)
+    saved = store.update_application(
+        application.id,
+        ApplicationInput(company="Moss", direction_id=direction.id),
+        application.version,
+    )
+    assert saved.direction_id is None
+
+
+def test_deleted_text_leaves_the_markdown_records(store: Store) -> None:
+    document = store.create_document(bullets_document(use(bullet(store, "Private"))))
+    item = document.sections[0].items[0].library_id
+    store.save_markdown_record(record(store, document, "x1"))
+    store.save_document(document.model_copy(update={"sections": []}))
+    store.delete_item(item)
+    assert store.find_markdown_record("x1") is None
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "UPDATE versions SET contents = '{}'",
+        "UPDATE versions SET contents = '{\"contents\": {}}'",
+        "UPDATE versions SET resolved = '[]'",
+        "UPDATE markdown_exports SET body = json_set(body, '$.document_id', 'gone')",
+        "UPDATE applications SET body = json_set(body, '$.company', '')",
+        "UPDATE settings SET body = '[1]'",
+    ],
+)
+def test_backup_with_damaged_rows_is_refused(store: Store, tmp_path: Path, damage: str) -> None:
+    read = tailored(store)
+    before = read(store)
+    bad = altered(tmp_path, store.backup(), damage)
+    with pytest.raises(InvalidInputError):
+        store.restore(bad)
+    assert read(store) == before
+
+
+def test_going_back_relinks_a_bullet_whose_text_also_changed(store: Store) -> None:
+    document, job = highlight(store)
+    before = store.resolve(document).sections[0].bullets[0]
+    version = store.create_version(document.id, "Full")
+    document = store.save_document(document.model_copy(update={"sections": []}))
+    store.delete_item(job)
+    edit(store, store.get_item(before.library_id), BulletContent(text="Other"))
+    back = store.restore_version(version.id, document.version)
+    after = store.resolve(back).sections[0].bullets[0]
+    assert (after.text, after.origin) == (before.text, "Moss Agency")
+
+
+def test_going_back_leaves_a_standalone_bullet_unattached(store: Store) -> None:
+    job, loose = entry(store, "Moss Agency"), bullet(store)
+    placed = use(job)
+    placed.children = [use(loose)]
+    section = DocSection(kind=SectionKind.entries, title="Experience", items=[placed])
+    document = store.create_document(DocumentInput(title="Main", sections=[section]))
+    version = store.create_version(document.id, "Full")
+    store.restore_version(version.id, document.version)
+    assert store.get_item(loose.id).parent_id is None

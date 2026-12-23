@@ -148,6 +148,8 @@ class SqliteStore(TailoringStore):
                     "Remove them there first, or archive the entry instead"
                 )
             c.execute("DELETE FROM items WHERE id = ?", (item_id,))
+            # These only help match pasted text. Versions stay, because the user named them.
+            c.execute("DELETE FROM markdown_exports WHERE instr(body, ?)", (item_id,))
 
     def revisions(self, item_id: str) -> list[LibraryRevision]:
         with self._db.transaction() as c:

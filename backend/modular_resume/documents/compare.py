@@ -17,6 +17,7 @@ from ..schema import (
     LayoutSettings,
     PartialDate,
     ProfileContent,
+    ResolvedBullet,
     ResolvedDocument,
 )
 from .worddiff import word_diff
@@ -63,7 +64,7 @@ def compare(
         left_title=left_title,
         right_title=right_title,
         rows=rows,
-        layout_changes=_layout(left.layout, right.layout),
+        layout_changes=[*_sections(left, right), *_layout(left.layout, right.layout)],
     )
 
 
@@ -122,9 +123,16 @@ def _lines(document: ResolvedDocument) -> list[_Line]:
                 entry=entry.content,
             )
             for bullet in () if section.condensed else entry.bullets:
-                add(bullet.library_id, "bullet", bullet.text, section=title, under=name, parent=job)
+                add(
+                    bullet.library_id,
+                    "bullet",
+                    _bullet(bullet),
+                    section=title,
+                    under=name,
+                    parent=job,
+                )
         for bullet in section.bullets:
-            add(bullet.library_id, "bullet", bullet.text, section=title, parent=owner)
+            add(bullet.library_id, "bullet", _bullet(bullet), section=title, parent=owner)
         for text in section.texts:
             add(text.library_id, "text", text.text, section=title, parent=owner)
         for skill in section.skills:
@@ -133,7 +141,9 @@ def _lines(document: ResolvedDocument) -> list[_Line]:
             shown = f"{label}: {items}" if label else items
             add(skill.library_id, "skill", shown, section=title, parent=owner)
     if document.letter is not None:
-        for paragraph in document.letter.paragraphs:
+        letter = document.letter
+        opening = (*letter.recipient_lines, letter.date_text, letter.salutation)
+        for paragraph in (" | ".join(x for x in opening if x), *letter.paragraphs, letter.closing):
             add("letter", "letter", paragraph, section="Letter")
     return found
 
@@ -167,6 +177,10 @@ def _moved(a: list[_Line], b: list[_Line]) -> set[str]:
     return moved
 
 
+def _bullet(bullet: ResolvedBullet) -> str:
+    return f"{bullet.text} (at {bullet.origin})" if bullet.origin else bullet.text
+
+
 def _profile(p: ProfileContent) -> str:
     links = [f"{x.label} {x.url}".strip() for x in p.links]
     return " | ".join(x for x in (p.name, p.headline, p.location, p.email, p.phone, *links) if x)
@@ -187,6 +201,19 @@ def _date(date: PartialDate | None) -> str:
     if date is None:
         return ""
     return f"{date.year}-{date.month:02}" if date.month else str(date.year)
+
+
+def _sections(a: ResolvedDocument, b: ResolvedDocument) -> list[str]:
+    """Settings that change the page while every line stays the same."""
+    found = []
+    if a.template_id != b.template_id:
+        found.append(f"Template: {a.template_id} to {b.template_id}")
+    before = {s.title: s.condensed for s in a.sections}
+    for section in b.sections:
+        if before.get(section.title, section.condensed) != section.condensed:
+            how = "one line per entry" if section.condensed else "full entries"
+            found.append(f"{section.title}: now {how}")
+    return found
 
 
 def _layout(a: LayoutSettings, b: LayoutSettings) -> list[str]:

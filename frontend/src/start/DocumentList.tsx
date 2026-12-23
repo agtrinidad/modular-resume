@@ -8,7 +8,7 @@ import { Empty, ErrorNote, Loading } from "../ui/States";
 import { showDate } from "../ui/showDate";
 import { useAction } from "../ui/useAction";
 
-const TYPES: Record<Schema["DocumentType"], string> = {
+export const TYPES: Record<Schema["DocumentType"], string> = {
   resume: "Resume",
   cv: "CV",
   cover_letter: "Cover letter",

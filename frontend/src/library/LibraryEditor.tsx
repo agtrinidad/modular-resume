@@ -106,7 +106,12 @@ export function LibraryEditor({ item, onClose }: { item: LibraryItem; onClose: (
   const remove = async () => {
     const yes = await confirm({
       title: "Delete this from your library?",
-      body: <p>This permanently deletes the item and its earlier versions. It only works when no document uses it.</p>,
+      body: (
+        <p>
+          This permanently deletes the item and its earlier wordings from the library. It only works when no document uses it. Exports,
+          saved versions of documents and backups made before still contain the text.
+        </p>
+      ),
       confirm: "Delete from library",
     });
     if (yes) await finish(() => unwrap(api.DELETE("/api/library/{item_id}", { params })));

@@ -13,6 +13,7 @@ import { AlertIcon } from "../ui/Icons";
 import { ErrorNote, Loading } from "../ui/States";
 import { useAction } from "../ui/useAction";
 import { ApplicationFields } from "./ApplicationFields";
+import { DirectionFit } from "./DirectionFit";
 import { applicationName, webAddress } from "./words";
 
 const LOSE_CHANGES = {
@@ -72,6 +73,7 @@ function MadeFor({ application }: { application: Application }) {
           <a href="#/">Import a resume or start a document</a>
         </p>
       )}
+      <DirectionFit directionId={application.direction_id ?? null} documentId={chosen} />
       {error && <ErrorNote error={error} />}
     </section>
   );
@@ -104,7 +106,8 @@ function ApplicationEditor({ application }: { application: Application }) {
       const saved = await saveApplication(base, { ...form, company: form.company.trim() });
       client.setQueryData(["applications", saved.id], saved);
       setBase(saved);
-      setForm(applicationInput(saved));
+      // Anything typed while this was saving stays, and counts as a new change.
+      setForm((now) => (now === form ? applicationInput(saved) : now));
     });
     await client.invalidateQueries({ queryKey: ["applications"] });
     if (done) setMessage("Saved");
@@ -159,7 +162,11 @@ function ApplicationEditor({ application }: { application: Application }) {
             </div>
           </div>
         )}
-        <ApplicationFields value={form} onChange={setForm} />
+        <ApplicationFields
+          value={form}
+          onChange={setForm}
+          directionHint="Used for new copies. Documents you already made stay as they are."
+        />
         {link && (
           <p>
             <a className="row-link" href={link} target="_blank" rel="noreferrer">

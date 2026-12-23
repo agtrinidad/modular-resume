@@ -6,7 +6,7 @@ import json
 import sqlite3
 from datetime import UTC, datetime
 
-from pydantic import TypeAdapter
+from pydantic import Field, TypeAdapter, model_validator
 
 from ..interfaces import ConflictError, NotFoundError
 from ..schema import (
@@ -23,6 +23,7 @@ from ..schema import (
     LibraryContent,
     LibraryItemInput,
     MarkdownRecord,
+    Model,
     ResolvedDocument,
     SnapshotInfo,
     new_id,
@@ -41,7 +42,6 @@ from ._records import (
     stored_body,
 )
 
-CONTENTS: TypeAdapter[dict[str, LibraryContent]] = TypeAdapter(dict[str, LibraryContent])
 JARGON: TypeAdapter[list[JargonWord]] = TypeAdapter(list[JargonWord])
 # Enough for a few rounds with several models. Older ones hold a copy of the resume for nothing.
 KEPT_MARKDOWN_EXPORTS = 30
@@ -63,6 +63,50 @@ def read_version(row: sqlite3.Row) -> DocumentVersion:
     )
 
 
+class SavedContents(Model):
+    """The library as a version saw it."""
+
+    contents: dict[str, LibraryContent]
+    # A bullet can print its entry's organization, so the entry is kept even when not placed.
+    parents: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _without_parents(cls, data: object) -> object:
+        """The first versions were saved as contents alone."""
+        if isinstance(data, dict) and "contents" not in data:
+            return {"contents": data}
+        return data
+
+
+def saved_contents(library: LibraryReader, document: DocumentInput) -> SavedContents:
+    saved = SavedContents(contents={})
+    for placed, _ in all_items(document):
+        item = library.get(placed.library_id)
+        saved.contents[item.id] = item.content
+        if item.parent_id is not None:
+            saved.parents[item.id] = item.parent_id
+            saved.contents[item.parent_id] = library.get(item.parent_id).content
+    return saved
+
+
+def _check_version(row: sqlite3.Row) -> None:
+    read_version(row)
+    body = DocumentInput.model_validate_json(row["body"])
+    ResolvedDocument.model_validate_json(row["resolved"])
+    saved = SavedContents.model_validate_json(row["contents"])
+    needed = {placed.library_id for placed, _ in all_items(body)}
+    if not needed | saved.parents.keys() | set(saved.parents.values()) <= saved.contents.keys():
+        raise ValueError("A version is missing some of its text")
+    for placed, _ in all_items(body):
+        kind = saved.contents[placed.library_id].kind
+        if placed.override is not None and placed.override.kind != kind:
+            raise ValueError("A version holds an edit of another kind of item")
+    for child, parent in saved.parents.items():
+        if saved.contents[child].kind != "bullet" or saved.contents[parent].kind != "entry":
+            raise ValueError("A version links items that cannot belong together")
+
+
 def check_usable(connection: sqlite3.Connection) -> None:
     """The counterpart of `_records.check_usable` for these tables. Raises on unreadable rows."""
     for row in connection.execute("SELECT * FROM directions"):
@@ -70,16 +114,23 @@ def check_usable(connection: sqlite3.Connection) -> None:
     for row in connection.execute("SELECT * FROM applications"):
         read_record(row, Application)
     for row in connection.execute("SELECT * FROM versions"):
-        read_version(row)
-        DocumentInput.model_validate_json(row["body"])
-        ResolvedDocument.model_validate_json(row["resolved"])
-        CONTENTS.validate_json(row["contents"])
+        _check_version(row)
     for row in connection.execute("SELECT * FROM scores"):
         ExternalScore.model_validate_json(row["body"])
     for row in connection.execute("SELECT * FROM markdown_exports"):
-        MarkdownRecord.model_validate_json(row["body"])
+        record = MarkdownRecord.model_validate_json(row["body"])
+        if (record.export_id, record.document_id) != (row["id"], row["document_id"]):
+            raise ValueError("A Markdown record does not match its row")
     for row in connection.execute("SELECT * FROM settings WHERE key = 'jargon'"):
         JARGON.validate_json(row["body"])
+
+
+def drop_dead_direction(connection: sqlite3.Connection, application: ApplicationInput) -> None:
+    """A form opened earlier can still name a direction that was deleted meanwhile."""
+    if not connection.execute(
+        "SELECT 1 FROM directions WHERE id = ?", (application.direction_id,)
+    ).fetchone():
+        application.direction_id = None
 
 
 class TailoringStore:
@@ -168,6 +219,7 @@ class TailoringStore:
         self, application: ApplicationInput, document: DocumentInput | None = None
     ) -> tuple[Application, Document | None]:
         with self._db.transaction(write=True) as c:
+            drop_dead_direction(c, application)
             application_id, stamp = new_id(), now()
             c.execute(
                 "INSERT INTO applications VALUES (?, 1, 0, ?, ?, ?)",
@@ -186,6 +238,7 @@ class TailoringStore:
         self, application_id: str, application: ApplicationInput, base_version: int
     ) -> Application:
         with self._db.transaction(write=True) as c:
+            drop_dead_direction(c, application)
             body = application.model_dump_json()
             row = self._update(c, "applications", application_id, base_version, body)
             return read_record(row, Application)
@@ -220,7 +273,6 @@ class TailoringStore:
     ) -> DocumentVersion:
         library = LibraryReader(connection)
         document = read_document(document_row(connection, document_id), library)
-        contents = {i.library_id: library.get(i.library_id).content for i, _ in all_items(document)}
         version_id = new_id()
         connection.execute(
             "INSERT INTO versions (id, document_id, name, created_at, body, resolved, contents) "
@@ -232,7 +284,7 @@ class TailoringStore:
                 now(),
                 stored_body(document).model_dump_json(),
                 resolve(document, library).model_dump_json(),
-                CONTENTS.dump_json(contents).decode(),
+                saved_contents(library, document).model_dump_json(),
             ),
         )
         return read_version(self._row(connection, "versions", version_id))
@@ -251,8 +303,8 @@ class TailoringStore:
             # Going back is a change like any other, so it can be undone the same way.
             self._save_version(c, document_id, f"Before going back to {row['name']}")
             body = DocumentInput.model_validate_json(row["body"])
-            contents = CONTENTS.validate_json(row["contents"])
-            _as_it_read(c, body, contents)
+            saved = SavedContents.model_validate_json(row["contents"])
+            _as_it_read(c, body, saved)
             replace_document(c, document_id, base_version, body)
             return read_document(document_row(c, document_id), LibraryReader(c))
 
@@ -312,9 +364,7 @@ class TailoringStore:
         return MarkdownRecord.model_validate_json(row["body"]) if row else None
 
 
-def _as_it_read(
-    connection: sqlite3.Connection, body: DocumentInput, contents: dict[str, LibraryContent]
-) -> None:
+def _as_it_read(connection: sqlite3.Connection, body: DocumentInput, saved: SavedContents) -> None:
     """Makes a restored document say what it said then, without touching the library's text.
 
     Shared text that has moved on becomes an edit in this document. Deleted text is added back.
@@ -322,18 +372,36 @@ def _as_it_read(
     library = LibraryReader(connection)
     added: dict[str, str] = {}
 
-    def settle(item: DocItem, parent_id: str | None) -> None:
-        content = contents[item.library_id]
+    def parent_of(library_id: str) -> str | None:
+        """The entry a bullet belonged to, added back when it was deleted."""
+        parent = saved.parents.get(library_id)
+        if parent is None or library.find(parent) is not None:
+            return parent
+        if parent not in added:
+            added[parent] = insert_item(
+                connection, LibraryItemInput(content=saved.contents[parent])
+            )
+        return added[parent]
+
+    def settle(item: DocItem, placed_in: str | None) -> None:
+        content = saved.contents[item.library_id]
+        parent_id = parent_of(item.library_id)
         if item.library_id in added:
             item.library_id, item.source_revision = added[item.library_id], 1
         elif library.find(item.library_id) is None:
-            again = LibraryItemInput(content=content, parent_id=parent_id)
+            again = LibraryItemInput(content=content, parent_id=parent_id or placed_in)
             fresh = insert_item(connection, again)
             added[item.library_id] = fresh
             item.library_id, item.source_revision = fresh, 1
             item.facts_confirmed = item.mode == "edited"
-        elif item.mode == "shared" and library.get(item.library_id).content != content:
-            item.mode, item.override, item.facts_confirmed = "edited", content, True
+        else:
+            current = library.get(item.library_id)
+            if parent_id is not None and current.parent_id is None:
+                connection.execute(
+                    "UPDATE items SET parent_id = ? WHERE id = ?", (parent_id, item.library_id)
+                )
+            if item.mode == "shared" and current.content != content:
+                item.mode, item.override, item.facts_confirmed = "edited", content, True
         for child in item.children:
             settle(child, item.library_id)
 

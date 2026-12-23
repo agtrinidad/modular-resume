@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { newItem } from "./edit";
-import { homesFor, isAtHome } from "./homes";
+import { homesFor, isAtHome, presence, reveal } from "./homes";
 import { DEFAULT_LAYOUT, type Content, type Draft, type LibraryItem } from "./types";
 
 const item = (id: string, content: Partial<Content> & Pick<Content, "kind">, parent_id: string | null = null) =>
@@ -25,6 +25,15 @@ it("offers a bullet's own job first, then the other lists that hold bullets", ()
 it("offers only sections of the same kind for other items", () => {
   expect(homesFor(draft, item("s", { kind: "skill" }), library).map((t) => t.label)).toEqual(["Skills"]);
   expect(homesFor({ ...draft, sections: [] }, bullet, library)).toEqual([]);
+});
+
+it("finds what hides an item, and shows it again", () => {
+  const [work, ...rest] = draft.sections;
+  const placed = { ...work!.items[1]!, visible: false, children: [newItem(bullet, { id: "c" })] };
+  const hidden = { ...draft, sections: [{ ...work!, visible: false, items: [placed] }, ...rest] };
+  expect(presence(hidden, "b")).toEqual({ hidden: ["Work", "placed-job1"], condensed: false });
+  expect(presence(reveal(hidden, ["Work", "placed-job1"]), "b")).toEqual({ hidden: [], condensed: false });
+  expect(presence(draft, "b")).toBeNull();
 });
 
 it("knows when a bullet is outside its own job", () => {

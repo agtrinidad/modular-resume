@@ -7,6 +7,7 @@ import { CheckField } from "../ui/fields";
 import { Empty, ErrorNote, Loading } from "../ui/States";
 import { DirectionDialog } from "./DirectionDialog";
 import { NewApplicationDialog } from "./NewApplicationDialog";
+import { TYPES } from "../start/DocumentList";
 import { applicationName, showDay } from "./words";
 
 function ApplicationRow({ application, documents, direction }: {
@@ -28,7 +29,9 @@ function ApplicationRow({ application, documents, direction }: {
       {facts.length > 0 && <p>{facts.join(". ")}</p>}
       {documents.map((d) => (
         <p key={d.id}>
-          <a href={`#/documents/${d.id}`}>Edit {d.title || "Untitled document"}</a>
+          <a className="row-link" href={`#/documents/${d.id}`}>
+            Edit {TYPES[d.type]}: {d.title || "Untitled document"}
+          </a>
         </p>
       ))}
     </li>

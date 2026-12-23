@@ -18,7 +18,7 @@ const NOT_SAVED = "Your latest changes could not be saved. Close this and see th
 interface Props {
   queue: SaveQueue<Draft>;
   save: () => Promise<boolean>;
-  onReload: () => Promise<unknown>;
+  onReload: (note?: string) => Promise<unknown>;
   onClose: () => void;
 }
 
@@ -46,7 +46,7 @@ export function VersionsDialog({ queue, save, onReload, onClose }: Props) {
       body: (
         <>
           <p>This document returns to how it was on {showDate(version.created_at)}. What it says now is saved as a version first.</p>
-          <p>Your library is not changed back. Text that differs from it is marked Edited here.</p>
+          <p>Your library is not changed back. Text that differs from it, including job titles and dates, is marked Edited here. An employer printed beside a separate bullet follows your library.</p>
         </>
       ),
       confirm: "Go back to this version",
@@ -58,7 +58,7 @@ export function VersionsDialog({ queue, save, onReload, onClose }: Props) {
       if (!done) throw new Error(NOT_SAVED);
       // Deleted items may be back in the library, and the document needs them to load.
       await client.invalidateQueries({ queryKey: ["library"] });
-      await onReload();
+      await onReload(`Went back to ${version.name}. What you had is under Versions as Before going back to ${version.name}.`);
     });
   };
   const remove = async (version: Version) => {

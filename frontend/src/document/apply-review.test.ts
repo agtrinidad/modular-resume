@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Schema } from "../api/client";
-import { applyChanges } from "./apply-review";
+import { applyChanges, replaceWords } from "./apply-review";
 import { newItem } from "./edit";
 import { DEFAULT_LAYOUT, type Content, type Draft, type LibraryItem } from "./types";
 
@@ -35,6 +35,11 @@ it("applies several changes to one item and marks accepted facts as confirmed", 
 it("changes the wording in use, not the main one", () => {
   const next = applyChanges(draft, library, [change("placed-b", "text", "Better")]);
   expect(next.sections[0]!.items[0]!.children[0]!.override).toMatchObject({ text: "Main", phrasings: [{ id: "p", text: "Better" }] });
+});
+
+it("replaces a line the user matched by hand", () => {
+  const next = replaceWords(draft, library, [["placed-b", { kind: "bullet", text: "Returned", phrasings: [] }]]);
+  expect(next.sections[0]!.items[0]!.children[0]!.override).toMatchObject({ text: "Main", phrasings: [{ id: "p", text: "Returned" }] });
 });
 
 it("changes lists and section titles", () => {

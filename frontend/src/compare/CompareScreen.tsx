@@ -17,7 +17,7 @@ function SidePicker({ name, side, onChange }: { name: string; side: Side | null;
   const versions = useVersions(documentId);
   const snapshots = useSnapshots(documentId);
   const states = [
-    ...(versions.data ?? []).map((v) => [writeSide({ kind: "version", documentId, id: v.id }), `Version: ${v.name}`] as const),
+    ...(versions.data ?? []).map((v) => [writeSide({ kind: "version", documentId, id: v.id }), `Version: ${v.name}, ${showDate(v.created_at)}`] as const),
     ...(snapshots.data ?? []).map(
       (s) => [writeSide({ kind: "export", documentId, id: s.id }), `Export: ${s.label || s.filename}, ${showDate(s.created_at)}`] as const,
     ),
@@ -38,6 +38,11 @@ function SidePicker({ name, side, onChange }: { name: string; side: Side | null;
           options={[[writeSide({ kind: "document", documentId, id: documentId }), "As it is now"] as const, ...states]}
           onChange={(text) => onChange(readSide(text))}
         />
+      )}
+      {side && (
+        <a className="row-link" href={`#/documents/${documentId}`} aria-label={`Edit this document (${name.toLowerCase()})`}>
+          Edit this document
+        </a>
       )}
     </fieldset>
   );

@@ -99,6 +99,7 @@ export function DirectionDialog({ direction, onClose }: { direction?: Direction;
           value={form.key_terms}
           onChange={(key_terms) => set({ key_terms })}
         />
+        <p className="hint">To prefer a wording for this direction, open the bullet in your Library and give it another wording.</p>
         {error && <ErrorNote error={error} />}
       </form>
     </Dialog>

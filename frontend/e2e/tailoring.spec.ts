@@ -19,14 +19,14 @@ async function startApplication(page: Page) {
 test("an application copies the document and lists the posting's terms", async ({ page }) => {
   await startApplication(page);
   const pane = page.getByRole("region", { name: "Checks" });
-  await expect(pane.getByText(/detected terms are in this document/)).toBeVisible();
+  await expect(pane.getByText(/to look at/)).toBeVisible();
   await expect(pane.getByRole("button", { name: "Kubernetes", exact: true })).toBeVisible();
   await line(page, "Bullet 1").first().fill("Moved 4 services to Kubernetes");
   await expect(pane.getByRole("button", { name: "Kubernetes", exact: true })).toHaveCount(0);
   await pane.getByText(/^In this document/).click();
   await pane.getByRole("button", { name: "Moved 4 services to Kubernetes" }).click();
   await expect(line(page, "Bullet 1").first()).toBeFocused();
-  await pane.getByRole("button", { name: "Checks", exact: true }).click();
+  await pane.getByRole("button", { name: /^Checks \(\d+ open\)$/ }).click();
   await expect(pane.getByText(/open$/)).toBeVisible();
 });
 
@@ -137,6 +137,7 @@ test("a version can be compared with now and gone back to", async ({ page }) => 
   await dialog.getByRole("button", { name: "Go back to this: First" }).click();
   await page.getByRole("button", { name: "Go back to this version" }).click();
   await expect(line(page, "Bullet 1").first()).toHaveValue(text);
+  await expect(page.getByText(/^Went back to First/)).toBeVisible();
   await button(page, "Versions").click();
   await expect(dialog.getByText("Before going back to First")).toBeVisible();
 });
@@ -171,6 +172,7 @@ test("returned text is applied only where accepted, and one undo takes it back",
   await expect(dialog.getByText("Check: 40")).toBeVisible();
   await expectAccessible(page);
   await dialog.getByLabel("Where does it go?").selectOption({ index: 1 });
+  await expect(dialog.getByLabel("Is it a new line?")).toHaveValue("");
   await dialog.getByRole("button", { name: "Apply 2 changes" }).click();
   await expect(line(page, "Bullet 1").first()).toHaveValue("Clearer first line");
   await expect(line(page, "Bullet 2").first()).toHaveValue(second);
@@ -181,8 +183,9 @@ test("returned text is applied only where accepted, and one undo takes it back",
 });
 
 test("a score from elsewhere stays with its export", async ({ page }) => {
-  await openSample(page);
+  await startApplication(page);
   await button(page, "Export").click();
+  await expect(page.getByLabel("Company (optional)")).toHaveValue("Moss Agency");
   await button(page, "Export PDF").click();
   await page.getByRole("button", { name: /^Add score for/ }).click();
   await page.getByLabel("Score", { exact: true }).fill("84");
@@ -198,6 +201,154 @@ test("words to avoid are kept in settings", async ({ page }) => {
   await expect(page.getByText("synergy, say teamwork")).toBeVisible();
   await button(page, "Remove synergy").click();
   await expect(page.getByText("Your list is empty.")).toBeVisible();
+});
+
+test("pasted text is not lost without asking", async ({ page }) => {
+  await openSample(page);
+  await button(page, "Use for an application").click();
+  await page.getByLabel("Job posting (optional)").fill(POSTING);
+  await page.keyboard.press("Escape");
+  await button(page, "Keep editing").click();
+  await expect(page.getByLabel("Job posting (optional)")).toHaveValue(POSTING);
+  await page.keyboard.press("Escape");
+  await button(page, "Close without saving").click();
+  await button(page, "Copy for AI").click();
+  await button(page, "Paste edited text").click();
+  await page.getByLabel("Edited text", { exact: true }).fill("reply");
+  await page.keyboard.press("Escape");
+  await button(page, "Keep editing").click();
+  await expect(page.getByLabel("Edited text", { exact: true })).toHaveValue("reply");
+});
+
+test("a copy for an application has what was typed last, or is not made", async ({ page }) => {
+  await openSample(page);
+  const copies = () => mock(page, (server) => server.documents.size);
+  await mock(page, (server) => server.failNext("PUT /api/documents", 409, "Changed elsewhere"));
+  await line(page, "Bullet 1").first().fill("Typed just now");
+  await button(page, "Use for an application").click();
+  await page.getByLabel("Company").fill("Moss Agency");
+  await button(page, "Create and open the copy").click();
+  await expect(page.getByText(/could not be saved, so nothing was copied/)).toBeVisible();
+  expect(await copies()).toBe(1);
+});
+
+test("the copy includes text that was not saved yet", async ({ page }) => {
+  await openSample(page);
+  await mock(page, (server) => server.holdNext("PUT /api/documents"));
+  await line(page, "Bullet 1").first().fill("Typed just now");
+  await button(page, "Use for an application").click();
+  await page.getByLabel("Company").fill("Moss Agency");
+  await button(page, "Create and open the copy").click();
+  await mock(page, (server) => server.release());
+  await expect(page.getByRole("heading", { level: 1, name: "Moss Agency" })).toBeAttached();
+  await expect(line(page, "Bullet 1").first()).toHaveValue("Typed just now");
+});
+
+test("typing while an application saves is kept", async ({ page }) => {
+  await startApplication(page);
+  await page.getByRole("link", { name: "Applications" }).click();
+  await page.getByRole("link", { name: "Moss Agency, Analyst", exact: true }).click();
+  const notes = page.getByLabel("Private notes (optional)");
+  await notes.fill("First");
+  await mock(page, (server) => server.holdNext("PUT /api/applications"));
+  await button(page, "Save application").click();
+  await notes.fill("First and second");
+  await mock(page, (server) => server.release());
+  await expect(button(page, "Save application")).toBeEnabled();
+  await expect(notes).toHaveValue("First and second");
+});
+
+test("trying again after a failure does not add a line twice", async ({ page }) => {
+  await openSample(page);
+  await mock(page, (server) => {
+    const [doc] = [...server.documents.values()];
+    const entry = doc!.sections!.flatMap((s) => s.items ?? []).find((i) => (i.children ?? []).length > 1)!;
+    const row = { kind: "bullet" as const, reason: "It has no marker", section_id: null, entry_id: entry.id! };
+    server.tailoring.review = {
+      changes: [], unplaced: [{ ...row, text: "New line one" }, { ...row, text: "New line two" }],
+      not_returned: [], unchanged: 5, matched_by_marker: true, warnings: [],
+    };
+    server.failNext("POST /api/library", 500, "Told to fail", 1);
+  });
+  await button(page, "Copy for AI").click();
+  await button(page, "Paste edited text").click();
+  await page.getByLabel("Edited text", { exact: true }).fill("anything");
+  await button(page, "Compare with this document").click();
+  for (const index of [0, 1]) await page.getByLabel("Where does it go?").nth(index).selectOption({ index: 1 });
+  await button(page, "Apply 2 changes").click();
+  await expect(page.getByText("Told to fail")).toBeVisible();
+  await button(page, "Apply 2 changes").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const made = await mock(page, (server) =>
+    [...server.library.values()].filter((i) => i.content.kind === "bullet" && i.content.text.startsWith("New line")).length,
+  );
+  expect(made).toBe(2);
+});
+
+test("the sides of a comparison can be chosen with arrow keys", async ({ page }) => {
+  await openSample(page);
+  await page.getByRole("link", { name: "Documents" }).click();
+  await button(page, "Duplicate Sample resume").click();
+  await expect(page.getByRole("link", { name: "Sample resume (copy)", exact: true })).toBeVisible();
+  await page.goto("/#/compare");
+  const left = page.getByLabel("Left document");
+  await left.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page).toHaveURL(/compare\/document-/);
+  const first = await left.inputValue();
+  await expect(left).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(left).not.toHaveValue(first);
+  await expect(left).toBeFocused();
+});
+
+test("keyboard focus stays near after a row or button goes away", async ({ page }) => {
+  const focusIn = (selector: string) =>
+    expect.poll(() => page.evaluate((s) => !!document.activeElement?.closest(s) && document.activeElement !== document.querySelector(s), selector)).toBe(true);
+  await startApplication(page);
+  await button(page, "Hide Kubernetes").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Hidden (1)")).toBeVisible();
+  await focusIn(".pane-checks");
+  await button(page, "Versions").click();
+  await page.getByLabel("Name for this version").fill("One");
+  await page.keyboard.press("Enter");
+  await button(page, "Delete One").focus();
+  await page.keyboard.press("Enter");
+  await button(page, "Delete version").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/^No versions yet/)).toBeVisible();
+  await focusIn("dialog[open]");
+  await page.keyboard.press("Escape");
+  await page.goto("/#/settings");
+  for (const word of ["one", "two"]) {
+    await page.getByLabel("Word or phrase").fill(word);
+    await page.keyboard.press("Enter");
+    await expect(button(page, `Remove ${word}`)).toBeVisible();
+  }
+  await button(page, "Remove one").focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Remove two")).toBeFocused();
+});
+
+test("a hidden match can be shown again, and a hidden document fits a phone", async ({ page }) => {
+  await startApplication(page);
+  await line(page, "Bullet 1").first().fill("Kept nothing of note");
+  await button(page, "Undo").click();
+  await expect(savedStatus(page)).toHaveText("Saved");
+  for (const name of [/^Hide section|^Hide/]) {
+    const hide = page.getByRole("region", { name: "Edit", exact: true }).getByRole("button", { name });
+    while (await hide.count()) await hide.first().click();
+  }
+  await button(page, "SQL").click();
+  await page.getByRole("button", { name: /^Show it/ }).first().click();
+  await expect(page.getByText("It is shown in this document again")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "SQL")).toHaveCount(0);
+  for (const width of [768, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoOverflow(page);
+  }
 });
 
 for (const theme of ["dark", "light"] as const) {
@@ -222,14 +373,14 @@ for (const theme of ["dark", "light"] as const) {
       await verify("applications-empty");
       await page.goto("/");
       await startApplication(page);
-      if (width === 360) await page.getByRole("group", { name: "Show", exact: true }).getByRole("button", { name: "Checks" }).click();
-      await expect(page.getByText(/detected terms/)).toBeVisible();
+      if (width === 360) await page.getByRole("group", { name: "Show", exact: true }).getByRole("button", { name: "Terms and checks" }).click();
+      await expect(page.getByText(/to look at/)).toBeVisible();
       await verify("terms");
       await button(page, "Kubernetes").click();
       await verify("term-dialog");
       await page.keyboard.press("Escape");
       await button(page, "Copy for AI").click();
-  await button(page, "Paste edited text").click();
+      await button(page, "Paste edited text").click();
       await verify("paste");
       await page.keyboard.press("Escape");
       await button(page, "Versions").click();

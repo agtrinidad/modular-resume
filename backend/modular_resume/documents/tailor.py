@@ -11,6 +11,7 @@ from ..schema import (
     DocItem,
     DocSection,
     DocumentInput,
+    DocumentType,
     LibraryItem,
     SectionKind,
     TextContent,
@@ -39,9 +40,8 @@ def _aim(document: DocumentInput, direction: Direction, library: dict[str, Libra
         for item in section.items:
             for placed in (item, *item.children):
                 _pick_wording(placed, direction.id, library)
-    summary = library.get(direction.summary_id or "")
-    if summary is not None and isinstance(summary.content, TextContent):
-        _use_summary(document, summary)
+    if document.type is DocumentType.resume or document.type is DocumentType.cv:
+        _summarize(document, direction, library)
     wanted = [title.strip().casefold() for title in direction.section_order]
     # Sections the direction does not name keep their order after the ones it does.
     document.sections.sort(
@@ -49,6 +49,16 @@ def _aim(document: DocumentInput, direction: Direction, library: dict[str, Libra
             wanted.index(t) if (t := s.title.strip().casefold()) in wanted else len(wanted)
         )
     )
+
+
+def _summarize(
+    document: DocumentInput, direction: Direction, library: dict[str, LibraryItem]
+) -> None:
+    summary = library.get(direction.summary_id or "")
+    if summary is not None and isinstance(summary.content, TextContent):
+        placed = DocItem(library_id=summary.id, source_revision=summary.revision)
+        _pick_wording(placed, direction.id, library)
+        _use_summary(document, placed)
 
 
 def _pick_wording(item: DocItem, direction_id: str, library: dict[str, LibraryItem]) -> None:
@@ -63,8 +73,7 @@ def _pick_wording(item: DocItem, direction_id: str, library: dict[str, LibraryIt
                 return
 
 
-def _use_summary(document: DocumentInput, summary: LibraryItem) -> None:
-    placed = DocItem(library_id=summary.id, source_revision=summary.revision)
+def _use_summary(document: DocumentInput, placed: DocItem) -> None:
     for section in document.sections:
         if section.kind is SectionKind.text and _SUMMARY.search(section.title):
             section.items, section.visible = [placed], True

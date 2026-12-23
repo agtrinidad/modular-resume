@@ -7,6 +7,7 @@ from modular_resume.schema import (
     DateRange,
     EntryContent,
     LayoutSettings,
+    LetterBody,
     ProfileContent,
     ResolvedBullet,
     ResolvedDocument,
@@ -120,3 +121,19 @@ def test_layout_changes_are_named() -> None:
     other = LayoutSettings(font_size_pt=11, page_limit=2)
     found = compare(document(), document(layout=other), "L", "R").layout_changes
     assert "Font size: 9 to 11" in found and "Page limit: 1 to 2" in found
+
+
+def test_letter_opening_and_closing_are_compared() -> None:
+    first = LetterBody(salutation="Dear Ada,", paragraphs=["Hello"])
+    second = LetterBody(salutation="Dear Bo,", paragraphs=["Hello"], closing="Regards,")
+    found = compare(document(letter=first), document(letter=second), "L", "R").rows
+    assert [r.status for r in found if r.kind == "letter"] == ["changed", "same", "changed"]
+
+
+def test_condensed_sections_and_templates_are_named() -> None:
+    left, right = document(job("x", "")), document(job("x", ""), template_id="other")
+    right.sections[0].condensed = True
+    assert compare(left, right, "L", "R").layout_changes == [
+        "Template: classic to other",
+        "Experience: now one line per entry",
+    ]

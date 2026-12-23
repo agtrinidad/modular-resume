@@ -8,6 +8,7 @@ from modular_resume.schema import (
     DocItem,
     DocSection,
     DocumentInput,
+    DocumentType,
     LibraryContent,
     LibraryItem,
     Phrasing,
@@ -79,3 +80,16 @@ def test_without_a_direction_only_the_title_changes() -> None:
     base = DocumentInput(title="Main", sections=[section("A"), section("B")])
     copy = tailored_copy(base, ApplicationInput(company="Moss Agency"), None, [])
     assert copy == base.model_copy(update={"title": "Moss Agency"})
+
+
+def test_summary_uses_the_directions_own_wording() -> None:
+    wording = Phrasing(id="p1", text="Plans bus networks.", direction_id="d1")
+    library = [item("s", TextContent(text="General", phrasings=[wording]))]
+    copy = tailored_copy(DocumentInput(title="Main"), MOSS, direction(summary_id="s"), library)
+    assert copy.sections[0].items[0].phrasing_id == "p1"
+
+
+def test_cover_letter_gets_no_summary() -> None:
+    library = [item("s", TextContent(text="Plans bus networks."))]
+    base = DocumentInput(title="Letter", type=DocumentType.cover_letter)
+    assert tailored_copy(base, MOSS, direction(summary_id="s"), library).sections == []

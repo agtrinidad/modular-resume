@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Schema } from "../api/client";
 import { KIND_NAMES, contentLabel } from "../document/content";
-import { addItems, allItems, newItem } from "../document/edit";
-import { homesFor, isAtHome } from "../document/homes";
+import { addItems, newItem } from "../document/edit";
+import { homesFor, isAtHome, presence, reveal } from "../document/homes";
 import type { LibraryItem } from "../document/types";
 import { searchLibrary } from "../library/search";
 import { Dialog } from "../ui/Dialog";
@@ -19,7 +19,7 @@ function AddRow({ item, onAdded }: { item: LibraryItem; onAdded: (message: strin
   const listId = homes.some((h) => h.listId === picked) ? picked : (homes[0]?.listId ?? "");
   const label = contentLabel(item.content);
   const parent = item.parent_id ? library.get(item.parent_id) : undefined;
-  const here = allItems(draft).some((i) => i.library_id === item.id);
+  const here = presence(draft, item.id);
   return (
     <li className="pick-row">
       <div>
@@ -28,8 +28,23 @@ function AddRow({ item, onAdded }: { item: LibraryItem; onAdded: (message: strin
           {[KIND_NAMES[item.content.kind], parent && `from ${contentLabel(parent.content)}`].filter(Boolean).join(" ")}
         </p>
       </div>
-      {here ? (
-        <p className="hint">Already in this document</p>
+      {here?.hidden.length ? (
+        <div className="row">
+          <p className="hint">Hidden in this document</p>
+          <button
+            type="button"
+            className="btn"
+            aria-label={`Show it: ${label}`}
+            onClick={() => {
+              change((old) => reveal(old, here.hidden));
+              onAdded("It is shown in this document again");
+            }}
+          >
+            Show it
+          </button>
+        </div>
+      ) : here ? (
+        <p className="hint">{here.condensed ? "Its section shows one line per entry, so this is not printed" : "Already in this document"}</p>
       ) : homes.length === 0 ? (
         <p className="hint">This document has no section that holds a {KIND_NAMES[item.content.kind].toLowerCase()}. Add one first.</p>
       ) : (

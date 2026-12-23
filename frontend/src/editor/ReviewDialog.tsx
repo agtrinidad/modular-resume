@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import type { Schema } from "../api/client";
 import { reviewMarkdown } from "../api/tailoring";
-import { applyChanges } from "../document/apply-review";
-import { splitItems } from "../document/content";
+import { applyChanges, replaceWords } from "../document/apply-review";
+import { contentLabel, contentOf, splitItems } from "../document/content";
 import { addItems, newItem, type MoveTarget } from "../document/edit";
 import { homesFor, isAtHome } from "../document/homes";
-import type { Content, DocItem } from "../document/types";
+import type { Content, DocItem, LibraryItem } from "../document/types";
+import { loseText, useConfirm } from "../ui/Confirm";
 import { Dialog } from "../ui/Dialog";
 import { AreaField, CheckField, SelectField } from "../ui/fields";
 import { AlertIcon } from "../ui/Icons";
@@ -44,7 +45,9 @@ function Diff({ change }: { change: Change }) {
 
 function ChangeRow({ change, accepted, onChange }: { change: Change; accepted: boolean; onChange: (accepted: boolean) => void }) {
   const field = FIELD_NAMES[change.field];
-  const name = [change.label, field].filter(Boolean).join(": ");
+  const words = change.before.split(/\s+/);
+  const start = change.before && !change.is_fact ? `"${words.slice(0, 6).join(" ")}${words.length > 6 ? "..." : ""}"` : "";
+  const name = [change.label, field, start].filter(Boolean).join(": ");
   const cautions = [
     change.suspicious,
     change.changed_since_export && `You also edited this after copying it. When copied it said: ${change.exported}`,
@@ -72,7 +75,18 @@ function contentFor(row: Unplaced): Content | null {
   return { kind: "skill", label: label.trim(), items: splitItems(items) };
 }
 
-function UnplacedRow({ row, homes, listId, onPick }: { row: Unplaced; homes: MoveTarget[]; listId: string; onPick: (listId: string) => void }) {
+interface UnplacedProps {
+  row: Unplaced;
+  homes: MoveTarget[];
+  listId: string;
+  onPick: (listId: string) => void;
+  /** Lines already in the chosen place, as id and text. */
+  lines: [string, string][];
+  replaces: string;
+  onReplace: (itemId: string) => void;
+}
+
+function UnplacedRow({ row, homes, listId, onPick, lines, replaces, onReplace }: UnplacedProps) {
   return (
     <li className="change">
       <p className="returned">{row.text}</p>
@@ -87,6 +101,14 @@ function UnplacedRow({ row, homes, listId, onPick }: { row: Unplaced; homes: Mov
       ) : (
         <p className="hint">Add this one by hand if you want it.</p>
       )}
+      {listId && lines.length > 0 && (
+        <SelectField
+          label="Is it a new line?"
+          value={replaces}
+          options={[["", "Yes, add it and keep the others"] as const, ...lines.map(([id, text]) => [id, `No, it replaces: ${text}`] as const)]}
+          onChange={onReplace}
+        />
+      )}
     </li>
   );
 }
@@ -95,7 +117,18 @@ function Results({ review, onDone, onBack }: { review: Review; onDone: () => voi
   const { draft, library, change, create, say } = useEditor();
   const [accepted, setAccepted] = useState(() => new Set(review.changes.flatMap((c, i) => (c.preselected ? [i] : []))));
   const [homes, setHomes] = useState<Record<number, string>>({});
+  const [replaced, setReplaced] = useState<Record<number, string>>({});
+  const made = useRef(new Map<string, LibraryItem>());
+  const confirm = useConfirm();
   const { busy, error, run } = useAction();
+  const close = async () => {
+    if (count === 0 || (await confirm(loseText("The pasted text and your choices")))) onDone();
+  };
+  const linesIn = (listId: string): [string, string][] => {
+    const section = draft.sections.find((s) => s.id === listId);
+    const items = section?.items ?? draft.sections.flatMap((s) => s.items).find((i) => i.id === listId)?.children ?? [];
+    return items.map((i) => [i.id, contentLabel(contentOf(i, library), i.phrasing_id).slice(0, 90)]);
+  };
   const unplaced = useMemo(
     () =>
       review.unplaced.map((row) => {
@@ -109,18 +142,26 @@ function Results({ review, onDone, onBack }: { review: Review; onDone: () => voi
   const count = accepted.size + placing;
   const apply = () =>
     run(async () => {
+      const swaps: [string, Content][] = [];
       const added: { listId: string; item: DocItem }[] = [];
       for (const [index, { content }] of unplaced.entries()) {
         const listId = homes[index];
         if (!listId || !content) continue;
+        if (replaced[index]) {
+          swaps.push([replaced[index], content]);
+          continue;
+        }
         const entry = draft.sections.flatMap((s) => s.items).find((i) => i.id === listId);
-        const source = await create(content, entry?.library_id ?? null);
+        const key = `${index}:${listId}`;
+        // Kept across tries, so a failure halfway does not add the same line twice.
+        const source = made.current.get(key) ?? (await create(content, entry?.library_id ?? null));
+        made.current.set(key, source);
         added.push({ listId, item: newItem(source, { show_origin: !isAtHome(draft, source, listId) }) });
       }
       const chosen = review.changes.filter((_, index) => accepted.has(index));
       // One edit, so a single Undo takes all of it back.
-      change((old) => added.reduce((next, { listId, item }) => addItems(next, listId, [item]), applyChanges(old, library, chosen)));
-      say(`Applied ${count === 1 ? "1 change" : `${count} changes`}. Undo takes them all back.`);
+      change((old) => added.reduce((next, { listId, item }) => addItems(next, listId, [item]), replaceWords(applyChanges(old, library, chosen), library, swaps)));
+      say(`Applied ${count === 1 ? "1 change" : `${count} changes`}. Undo takes them out of this document.${added.length > 0 ? " New lines also stay in your library." : ""}`);
       onDone();
     });
   const toggle = (index: number, on: boolean) =>
@@ -135,7 +176,7 @@ function Results({ review, onDone, onBack }: { review: Review; onDone: () => voi
     <Dialog
       title="Review the returned text"
       wide
-      onClose={onDone}
+      onClose={() => void close()}
       actions={
         <>
           <button type="button" className="btn" onClick={onBack}>
@@ -160,7 +201,7 @@ function Results({ review, onDone, onBack }: { review: Review; onDone: () => voi
       {!nothing && (
         <p>
           {review.changes.length} changed, {review.unplaced.length} without a certain place, {review.unchanged} the same. Changes to names,
-          dates and numbers start unselected. Accepted text is marked Edited here.
+          dates and numbers start unselected. Check the verbs too: "helped with" and "led" are different claims. Accepted text is marked Edited here.
         </p>
       )}
       {review.changes.length > 0 && (
@@ -183,7 +224,13 @@ function Results({ review, onDone, onBack }: { review: Review; onDone: () => voi
                 row={u.row}
                 homes={u.homes}
                 listId={homes[index] ?? ""}
-                onPick={(listId) => setHomes((old) => ({ ...old, [index]: listId }))}
+                onPick={(listId) => {
+                  setHomes((old) => ({ ...old, [index]: listId }));
+                  setReplaced((old) => ({ ...old, [index]: "" }));
+                }}
+                lines={linesIn(homes[index] ?? "")}
+                replaces={replaced[index] ?? ""}
+                onReplace={(id) => setReplaced((old) => ({ ...old, [index]: id }))}
               />
             ))}
           </ul>
@@ -210,16 +257,20 @@ export function ReviewDialog({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState("");
   const [review, setReview] = useState<Review | null>(null);
   const { busy, error, run } = useAction();
+  const confirm = useConfirm();
   const file = useRef<HTMLInputElement>(null);
+  const close = async () => {
+    if (!text.trim() || (await confirm(loseText("The pasted text")))) onClose();
+  };
   if (review) return <Results review={review} onDone={onClose} onBack={() => setReview(null)} />;
   return (
     <Dialog
       title="Paste edited text"
       wide
-      onClose={onClose}
+      onClose={() => void close()}
       actions={
         <>
-          <button type="button" className="btn" onClick={onClose}>
+          <button type="button" className="btn" onClick={() => void close()}>
             Cancel
           </button>
           <button

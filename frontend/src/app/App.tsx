@@ -8,6 +8,7 @@ import { LibraryScreen } from "../library/LibraryScreen";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { StartScreen } from "../start/StartScreen";
 import { ConfirmProvider } from "../ui/Confirm";
+import { useKeepFocus } from "../ui/keepFocus";
 import { usePath } from "./router";
 
 const NAV = [
@@ -23,7 +24,7 @@ function Screen({ path }: { path: string }) {
   if (area === "documents" && id) return <EditorScreen key={id} documentId={id} />;
   if (area === "import" && id) return <ImportScreen key={id} importId={id} />;
   if (area === "applications") return id ? <ApplicationScreen key={id} id={id} /> : <ApplicationsScreen />;
-  if (area === "compare") return <CompareScreen key={path} left={id} right={other} />;
+  if (area === "compare") return <CompareScreen left={id} right={other} />;
   if (area === "library") return <LibraryScreen />;
   if (area === "settings") return <SettingsScreen />;
   return (
@@ -40,6 +41,9 @@ export function App() {
   const path = usePath();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
+  useKeepFocus(main);
+  // Choosing what to compare changes the address, but it is still the same screen.
+  const screen = path.startsWith("/compare") ? "/compare" : path;
   useEffect(() => {
     // After a route change, keyboard and screen reader users start at the new screen.
     if (!first.current) {
@@ -47,7 +51,7 @@ export function App() {
       globalThis.scrollTo(0, 0);
     }
     first.current = false;
-  }, [path]);
+  }, [screen]);
   return (
     <ConfirmProvider>
       <header className="app-header">
