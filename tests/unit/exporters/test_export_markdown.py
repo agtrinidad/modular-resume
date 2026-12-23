@@ -10,7 +10,7 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from markdown_it import MarkdownIt
 
-from modular_resume.exporters import _markdown_grammar as g
+from modular_resume import markdown_grammar as g
 from modular_resume.exporters.markdown import PLUGIN, to_markdown, to_markdown_with_map
 from modular_resume.schema import (
     BulletContent,

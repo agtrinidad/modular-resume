@@ -120,6 +120,8 @@ class DocumentSummary(Model):
     updated_at: datetime
     last_exported_at: datetime | None = None
     changed_since_export: bool = False
+    direction_id: str | None = None
+    application_id: str | None = None
 
 
 class ItemUse(DocumentSummary):

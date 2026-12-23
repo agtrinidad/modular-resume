@@ -27,7 +27,7 @@ import html
 import re
 from typing import Literal, NamedTuple
 
-from ..schema import DateRange, PartialDate
+from .schema import DateRange, PartialDate
 
 FORMAT = "modular-resume/1"
 EMPTY = "<!-- empty -->"

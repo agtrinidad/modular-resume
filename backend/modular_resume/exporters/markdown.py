@@ -1,12 +1,13 @@
 """Writes a document as Markdown that people and language models can edit.
 
-See `_markdown_grammar` for the format. Layout, alternate wordings and private notes stay out.
+See `markdown_grammar` for the format. Layout, alternate wordings and private notes stay out.
 """
 
 from __future__ import annotations
 
 import secrets
 
+from .. import markdown_grammar as g
 from ..schema import (
     ExportedFile,
     ExportFormat,
@@ -18,7 +19,6 @@ from ..schema import (
     ResolvedEntry,
     ResolvedSection,
 )
-from . import _markdown_grammar as g
 from ._contact_patterns import EMAIL, PHONE, URL
 
 _ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"  # no characters that look alike
