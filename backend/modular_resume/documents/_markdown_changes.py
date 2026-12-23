@@ -310,7 +310,9 @@ def to_change(
             old, new, every_word=is_fact, listed=isinstance(after, list) and name == "items"
         )
     # A model can invent a distinction that has no name or number in it to point at.
-    invites = name == "study" or (name == "descriptor" and not old)
+    # Wording changes start ticked. Text where there was none, or one more line, never does.
+    longer = isinstance(after, list) and isinstance(before, list) and len(after) > len(before)
+    invites = name == "study" or not old or longer
     return MarkdownChange(
         item_id=current.id,
         field=name,

@@ -47,7 +47,8 @@ def find(text: Text, index: Index) -> Iterator[Match]:
 
 
 def _starting_at(text: Text, start: int, index: Index) -> Iterator[Match]:
-    for match in _candidates(text, start, index):
+    found = _known(text, start) if index is skills().index else _candidates(text, start, index)
+    for match in found:
         if _believable(text, match):
             yield match
 
@@ -69,6 +70,13 @@ def _candidates(text: Text, start: int, index: Index) -> Iterator[Match]:
         yield Match(concept, name, start, end)
 
 
+def _known(text: Text, start: int) -> list[Match]:
+    """Candidates from the skill list, kept because words in a long list vouch for each other."""
+    if start not in text.known:
+        text.known[start] = list(_candidates(text, start, skills().index))
+    return text.known[start]
+
+
 def _believable(text: Text, match: Match) -> bool:
     mark = match.name.mark
     if not mark:
@@ -84,11 +92,12 @@ def _believable(text: Text, match: Match) -> bool:
 
 def _attached(text: Text, match: Match) -> bool:
     """Part of something longer, as in 'C-suite', 'Go-to-market' or 'R's'."""
-    before = text.raw[: text.words[match.start].start][-1:]
-    after = text.raw[text.words[match.end - 1].end :]
+    first, last = text.words[match.start].start, text.words[match.end - 1].end
+    before = text.raw[max(0, first - 1) : first]
+    after = text.raw[last : last + len("-based")]
     if before and before in "-.&'\u2019":
         return True
-    return after[:1] != "" and after[0] in "-&'\u2019" and not after.startswith("-based")
+    return after[:1] != "" and after[0] in "-&'\u2019" and after != "-based"
 
 
 def _ends_item(text: Text, end: int) -> bool:
@@ -141,7 +150,7 @@ def _vouched(text: Text, match: Match, step: int, left: int) -> bool:
         return False
     starts = range(max(0, edge - _LONGEST_NAME + 1), edge + 1) if step < 0 else (edge,)
     for start in starts:
-        for other in _candidates(text, start, skills().index):
+        for other in _known(text, start):
             if not other.concept.tool or (step < 0 and other.end != edge + 1):
                 continue
             if other.name.mark not in ("?", "~"):

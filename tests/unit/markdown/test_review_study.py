@@ -116,6 +116,8 @@ def test_courses_are_no_claim() -> None:
         "Coursework: ethics",
         "Thesis: on bees",
         "Descriptor: with distinction",
+        "Scope: the most selective class in the school",
+        "Detail: graduated with highest honors",
     ],
 )
 def test_nothing_new_about_a_degree_is_ticked(line) -> None:

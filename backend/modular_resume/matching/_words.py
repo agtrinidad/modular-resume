@@ -6,7 +6,7 @@ import re
 import unicodedata
 from functools import cache, cached_property
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 # Names such as C++, C#, .NET, Node.js and R&D are one word, so that "C", "NET" and "R" are never
 # found inside them.
@@ -31,6 +31,7 @@ class Text:
 
     def __init__(self, raw: str, *, listed: bool = False) -> None:
         self.raw = unicodedata.normalize("NFC", raw)
+        self.known: dict[int, list[Any]] = {}  # `_finding` keeps what it found at each word.
         self.listed = listed  # A line of skills, where a bare "R" can only be the language.
         self.words = [
             Word(m[0], "and" if m[0] == "&" else m[0].lower(), m.start(), m.end())
