@@ -1,0 +1,200 @@
+# Fictional bullets labelled by hand. Labels before the bar:
+#   V  does not open with a verb for what the person did ("Label: verb" and "adverb verb" are fine,
+#      and so is an -ing opening)
+#   R  states no scale (count, size, frequency, reach) and no result or purpose
+#   W  contains a vague or filler phrase
+#   P  contains a first-person pronoun
+#   L  longer than 35 words or shorter than 4
+#   S  contains a misspelled word
+#   -  none of these
+# Groups marked (held out) are never used to tune a rule.
+
+## students
+P | Coached 12 of us through mock interviews before the spring career fair
+R | Photographed student concerts for the yearbook
+- | Tutored 14 first-year students in statistics, raising the pass rate from 61% to 78%
+VR | Member of the debate club
+VWR | Responsible for social media posts
+P | Built a weather app that my classmates used to plan field trips
+R | Designed posters for the film society
+- | Organized a 200-person hackathon with a budget of $4,500
+S | Recieved the dean's research grant to study bee habitats across 12 sites
+W | Worked on various class projects with 3 other students
+VPR | I was the treasurer of the chess club
+LR | Ran tutoring sessions
+- | Set up a lab notebook template that cut write-up time in half
+- | Co-founded a campus food pantry serving 90 households a month
+R | Analyzed survey data in R
+VR | Teaching assistant for introductory biology
+S | Presented a poster on river polution to 60 visitors
+W | Helped with orientation events, etc. for 300 new students
+PR | Wrote my senior thesis on housing policy
+- | Read 40 primary sources in Spanish to trace the history of a port town
+L | Coded and tested a scheduling tool in Python with two classmates, collected feedback from forty student workers over a full semester, fixed the bugs they reported each week, and then handed the finished tool to the library staff with written instructions and a short training video
+VRL | Dean's List
+R | Drafted meeting minutes for the student senate
+- | Beat 32 teams to win the regional robotics final
+S | Managed a team of 5 voluntears at the campus garden
+VW | Hardworking team player who completed 3 group projects
+- | Translated intake forms so that newly arrived families could enroll without an interpreter
+P | Raised $2,300 for our spring service trip
+
+## analysts
+- | Automated the monthly revenue report in SQL, saving 6 hours per close
+R | Maintained Tableau dashboards for the finance team
+VWR | Responsible for data quality checks
+- | Forecasting: built a demand model that lowered stockouts by 18%
+S | Developped a churn model covering 1.2 million accounts
+R | Documented data definitions in Confluence
+V | Weekly reporting for senior leadership
+- | Quantified the cost of late shipments, which persuaded the board to change carriers
+W | Successfully migrated 85 reports to Power BI
+P | Led the pricing analysis that we used to set rates in 9 markets
+- | Queried a 4 TB claims warehouse to flag duplicate payments
+LR | Wrote SQL queries
+VWR | Duties included cleaning data and making charts
+S | Reduced report errors by 40% through automated validaton
+- | Audited 3 years of vendor invoices and recovered $210,000
+- | Ran A/B tests on 11 landing pages
+R | Partnered with engineers to define event tracking
+W | Utilized a variety of tools to report on 20 metrics
+V | Ad hoc analysis for 6 product managers
+- | Built an I/O monitor that alerts the on-call engineer within 2 minutes
+PR | Presented my findings to executives
+- | Modeled Phase I trial enrollment for 14 clinics
+S | Consolidated 9 spreadsheets into a single databse
+L | Designed and maintained a set of dashboards that tracked marketing spend, lead volume, conversion rate, average deal size and customer retention for every region, met with regional managers each month to review the numbers, and rewrote the definitions whenever two teams disagreed about what a metric meant
+R | Cleaned survey responses in Python
+V | Primary contact for 30 store managers with reporting questions
+VW | Involved in the rollout of a new CRM to 45 users
+- | Mapped bus delays by stop to show where to add shelters
+
+## trades
+- | Wired 40 new homes to code with zero failed inspections
+R | Installed breaker panels and conduit
+VR | Electrician on commercial job sites
+W | Worked on many different HVAC systems across 12 buildings
+- | Welded structural steel for a 6-story parking garage
+LR | Fixed pumps
+S | Replaced 25 residential furnances each winter
+VWR | In charge of tools and materials
+- | Cut scrap by 15% by reordering the cutting list
+- | Troubleshot three-phase motors to get lines running again within an hour
+R | Read blueprints and schematics
+P | Trained 4 apprentices on our lockout procedure
+LR | Poured concrete footings
+S | Maintaned a fleet of 18 delivery trucks
+V | Safety lead for a crew of 14
+- | Drove a 26-foot box truck on daily routes across two counties
+LR | Repaired roofs
+- | Inspected fire extinguishers in 60 classrooms each month
+W | Did stuff like drywall and painting for 9 rental units
+PR | I repaired plumbing leaks
+- | Rebuilt diesel engines, bringing 7 idle tractors back into service
+S | Operated a forklift in a 90,000 square foot warehosue
+- | Laid 3,000 square feet of tile in a hospital wing
+VR | Carpentry, framing and finish work
+LR | Soldered copper pipe
+L | Built and installed custom kitchen cabinets for homeowners, measured each room, drew the plans by hand, ordered the lumber and hardware from local suppliers, kept each job on schedule, cleaned the site every night, and came back a month later to adjust the doors
+- | Bid on 30 municipal contracts and won 11
+W | Assisted with scaffolding setup on 5 sites
+
+## nurses (held out)
+PS | Oriented 9 travel nurses to our documentation sytem
+- | Placed 30 PICC lines a month at the bedside
+- | Cared for up to 6 post-surgical patients per shift
+R | Administered medications and monitored vital signs
+VR | Registered nurse in the emergency department
+VWR | Responsible for wound care
+- | Triaged 70 patients a day in a Level I trauma center
+S | Educated 200 patients on diabetis self-care
+P | Cut falls on our unit by 22% with hourly rounding
+- | Precepted 8 new graduate nurses through a 12-week residency
+R | Charted assessments in Epic
+W | Helped with admissions, discharges, etc. on a 30-bed ward
+LR | Started IVs
+- | Floated to 4 units during the winter surge
+S | Coordinated care for 15 oncology patients with physicans and social workers
+VWR | Duties included bathing and feeding residents
+- | Titrated vasoactive drips for patients recovering from cardiac surgery to keep pressures in range
+R | Collaborated with physical therapists
+PR | I assisted surgeons in the operating room
+- | Wrote a handoff checklist that three other wards adopted
+VR | Charge nurse on night shift
+S | Vaccinated 1,100 residents at a comunity clinic
+W | Provided care to various patients on a 24-bed unit
+- | Drew blood for 40 outpatients each morning
+R | Taught families how to change dressings
+LR | Assessed, treated and documented the care of adult patients on a busy medical floor, answered questions from their families, coordinated with the pharmacy about late medications, updated the physicians on every change in condition, and prepared discharge packets in English and Spanish for each patient
+P | Mentored 5 students, and we launched a peer support group
+- | Led the unit's response to a power outage without a single missed dose
+V | Volunteer medic at 3 marathons
+LR | Took vital signs
+- | Relieved crowding by moving 25 stable patients to a step-down unit
+VW | Compassionate team player on a 12-nurse shift
+
+## executives (held out)
+L | Rebuilt the capital planning process so that every plant manager could see the full pipeline of projects, compare returns across regions, defend requests in front of peers, and learn within two weeks whether the money had been approved, delayed or moved to another site
+- | Merged four regional sales teams into one, which halved travel costs
+- | Grew annual revenue from $40M to $95M in four years
+R | Oversaw the finance and legal departments
+VWR | Responsible for strategy and operations
+- | Negotiated the $120M sale of the logistics division
+VR | Trusted advisor to the board
+S | Restructured 3 business units and improved margens by 6 points
+P | Doubled our market share in the Nordics
+- | Took the company public at a $1.1B valuation
+- | Spun off two brands to focus the company on medical devices
+VW | Results-driven leader who opened 14 offices
+R | Chaired the audit committee
+V | P&L ownership of a $300M portfolio
+- | Recruited a new leadership team of 7 within a year
+S | Launched a loyalty programe that reached 2 million members
+LR | Raised capital
+PR | Set the vision for my organization
+- | Won back 3 of the 5 largest lost accounts
+- | Sold the company's US operations to its largest supplier
+W | Successfully led the integration of 2 acquired firms
+VR | Executive sponsor of the diversity council
+R | Reported to the chief executive
+- | Closed 9 underperforming stores while keeping 85% of staff in other roles
+L | Directed the global supply chain through a period of severe shortages, renegotiated terms with every major supplier, moved production closer to customers in Europe and Asia, hired regional heads of procurement, set up a weekly review with the plants, and reported progress directly to the board every quarter
+S | Secured $25M in Series B fundng from 4 investors
+- | Steered a 1,200-person firm through bankruptcy and back to profit
+PR | Built relationships with our partners
+VW | Tasked with turning around a 60-store region
+- | Championed a four-day week that lowered turnover
+V | Over 20 years of experience leading global teams
+R | Presented quarterly results to analysts
+
+## pivoters
+PS | Organized 3 fundraisers for my daughter's school libary
+L | Moved from bench chemistry into patent work by taking night classes for two years, passing the patent bar on the first attempt, drafting eleven applications under supervision, and writing a plain-language guide that the firm now gives to every new scientist who joins the practice
+- | Taught 120 seventh graders a year before moving into instructional design
+R | Rewrote lesson plans as online modules
+VWR | Responsible for classroom management
+P | Used my military logistics training to plan 45 relief convoys
+- | Shadowed 5 product managers and wrote a feature brief that shipped
+S | Completed a 400-hour bootcamp in full-stack developement
+VR | Former chef transitioning to nutrition counseling
+W | Participated in various training sessions with 25 colleagues
+- | Ran the front of house for a 90-seat restaurant
+LR | Changed careers
+- | Interviewed 18 veterans about job search barriers to shape a new course
+LR | Counseled job seekers
+PR | We redesigned the onboarding guide
+S | Balanced a $75,000 anual budget for a church office
+- | Volunteered 6 hours a week as a bookkeeper for a youth shelter
+V | Self-taught programmer with 12 published packages
+VW | Go-getter who built 3 client websites
+- | Kept 32 regular clients while finishing a night degree
+- | Swapped paper sign-in sheets for a tablet form, which ended the morning line
+R | Edited articles for a trade magazine
+VR | Fluent in Portuguese and French
+S | Scheduled 60 drivers accross 3 shifts
+- | Sang in a 40-voice choir that toured 6 countries
+LR | Studied accounting
+R | Sewed costumes for a community theater
+VW | Familiar with bookkeeping for 4 small businesses
+P | Grew a newsletter to 5,000 readers, and I sold it to a publisher
+- | Partnering with 7 shelters to place adoptable dogs in foster homes
