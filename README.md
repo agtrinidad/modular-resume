@@ -60,10 +60,6 @@ Your library lives in your user data folder, printed when the app starts. It is 
 - The checks were tuned on fictional resumes. They look at form, not at whether something is true or persuasive.
 - The double-click program is for Windows only.
 
-## Work on it
-
-See [CLAUDE.md](CLAUDE.md) for the module rules and commands, [DESIGN.md](DESIGN.md) for the interface, and [docs/templates.md](docs/templates.md) to add a template.
-
 ## License
 
 MIT. Bundled fonts keep their own open licenses, stored beside them. This project is independent and is not affiliated with any particular resume service.
