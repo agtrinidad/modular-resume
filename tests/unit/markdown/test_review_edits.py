@@ -309,6 +309,14 @@ def test_long_remarks_are_unplaced_and_short_ones_reported() -> None:
     assert review.unplaced[0].text == remark.strip()
 
 
+def test_spacing_alone_does_not_match_an_empty_item() -> None:
+    doc = resume()
+    doc.sections[1].entries[0].bullets = [bullet("n1", "&#10;"), bullet("n2", "")]
+    text, _ = exported(doc, markers=False)
+    review = review_markdown(text, record=None, current=doc)
+    assert not review.changes and not review.unplaced and not review.not_returned
+
+
 def test_renamed_heading_without_markers_keeps_unique_text() -> None:
     text, _ = exported(resume(), markers=False)
     review = review_markdown(

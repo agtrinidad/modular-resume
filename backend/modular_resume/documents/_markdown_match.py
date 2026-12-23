@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from .. import markdown_grammar as g
-from ._markdown_changes import Returned, compare_entry
+from ._markdown_changes import Returned, compare, is_same_heading
 from ._markdown_doubts import find_doubts
 from ._markdown_items import ENTRY_FIELDS, Item, Key
 from ._markdown_readings import cut_origin, readings, squeeze
@@ -98,7 +98,7 @@ class _Matcher:
                 continue
             item, reason = self._by_marker(p)
             if item is not None:
-                self._accept(item, p, i, self.doubts.get(item.key, ""))
+                self._accept(item, p, self.doubts.get(item.key, ""))
             elif p.kind == "heading":
                 self._heading(p, i, reason)
             else:
@@ -136,7 +136,7 @@ class _Matcher:
 
     # Lines and headings
 
-    def _accept(self, item: Item, p: g.Passage, at: int, suspicious: str = "") -> None:
+    def _accept(self, item: Item, p: g.Passage, suspicious: str = "") -> None:
         returned = Returned(item, p, suspicious)
         self.out.returned[item.key] = returned
         self.pool.free.discard(item.key)
@@ -170,10 +170,14 @@ class _Matcher:
             return
         uncertain = any(m in self.keys for m in p.markers)
         if not uncertain:
-            found = self._section_like(p) or self._entry_like(p, at)
+            # The level only says what to try first: models shift levels.
+            if p.level >= self.entry_level:
+                found = self._entry_like(p, at) or self._section_like(p)
+            else:
+                found = self._section_like(p) or self._entry_like(p, at)
             if found is not None:
                 self.out.by_text_despite_marker |= bool(p.markers and self.keys)
-                self._accept(found, p, at)
+                self._accept(found, p)
                 return
         self.in_body, self.entry, self.collecting = True, None, None
         letter = p.markers[0][:1] if p.markers else ""
@@ -188,10 +192,14 @@ class _Matcher:
         words = {squeeze(x) for x in readings(p.value)}
         if words & self.names:
             return True
-        return p.level == 1 and not self.in_body and self.pool.find(None, words, "s") is None
+        if p.level != 1 or self.in_body:
+            return False
+        # A document without a profile still starts with a bare '#', which is no untitled section.
+        return not p.value or not self.pool.all(None, words, "s")
 
     def _section_like(self, p: g.Passage) -> Item | None:
-        return self.pool.find(None, {squeeze(x) for x in readings(p.value)}, "s", first=True)
+        found = self.pool.all(None, {squeeze(x) for x in readings(p.value)}, "s")
+        return next((x for x in found if self._is_exact(Returned(x, p))), None)
 
     def _entry_like(self, p: g.Passage, at: int) -> Item | None:
         words = {
@@ -199,7 +207,11 @@ class _Matcher:
             squeeze(g.plain(p.value)),
         }
         place = self.section.key if self.section else None
-        found = self.pool.all(place, words, "e")
+        found = [
+            x
+            for x in self.pool.all(place, words, "e")
+            if is_same_heading(p.value, x, self.original.get(x.key))
+        ]
         if len(found) > 1:
             fields = self._fields_below(at)
             exact = [x for x in found if self._is_exact(Returned(x, p, "", fields))]
@@ -218,17 +230,17 @@ class _Matcher:
 
     def _is_exact(self, returned: Returned) -> bool:
         key = returned.item.key
-        found = compare_entry(returned, self.current[key], self.original.get(key))
+        found = compare(returned, self.current[key], self.original.get(key))
         return not (found.edits or found.unread or found.missing)
 
     def _line(self, p: g.Passage, reason: str) -> None:
         if p.kind != "field" and not any(m in self.keys for m in p.markers):
             place = self.entry or (None if self.lost else self.section)
             words = {squeeze(x) for raw in _tries(p) for x in readings(raw)}
-            found = self.pool.find(place.key if place else None, words, "btk")
+            found = self._identical(p, place.key if place else None, words)
             if found is not None:
                 self.out.by_text_despite_marker |= bool(p.markers and self.keys)
-                self._accept(found, p, -1)
+                self._accept(found, p)
                 return
         field_line = None if p.markers else g.as_field(p)
         if field_line is not None and self._field(field_line):
@@ -237,6 +249,15 @@ class _Matcher:
             self.out.aside.append(p)
             return
         self._loose(p, reason or (NO_MATCH if self.entry or self.section else NO_PLACE))
+
+    def _identical(self, p: g.Passage, place: Key | None, words: set[str]) -> Item | None:
+        """The search ignores spacing, so the comparison decides what is identical.
+
+        Without a known place, only text that occurs once is certain enough.
+        """
+        found = (x for x in self.pool.all(place, words, "btk") if self._is_exact(Returned(x, p)))
+        first = next(found, None)
+        return first if place or next(found, None) is None else None
 
     def _field(self, p: g.Passage) -> bool:
         if p.name in ENTRY_FIELDS and (self.collecting or self.lost):
@@ -306,15 +327,6 @@ class _Pool:
             if key in self.free and self.current[key].kind in kinds
         ]
         return [self.current[key] for key in dict.fromkeys(found)]
-
-    def find(
-        self, parent: Key | None, words: set[str], kinds: str, *, first: bool = False
-    ) -> Item | None:
-        """Without a known parent, only text that occurs once is certain enough."""
-        found = self.all(parent, words, kinds)
-        if not found or (parent is None and len(found) > 1 and not first):
-            return None
-        return found[0]
 
 
 def _texts(item: Item) -> set[str]:
