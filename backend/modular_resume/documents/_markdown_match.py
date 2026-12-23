@@ -21,8 +21,8 @@ _KINDS: dict[str, LooseKind] = {
     "s": "section", "e": "entry", "b": "bullet", "t": "text", "k": "skill",
     "bullet": "bullet", "skill": "skill",
 }  # fmt: skip
-NO_MATCH = "It has no marker, and no text in this place is identical"
-NO_PLACE = "It has no marker, and the heading above it was not recognized"
+NO_MATCH = "We could not tell which line this replaces"
+NO_PLACE = "We could not tell which part of the resume this belongs to"
 
 
 @dataclass

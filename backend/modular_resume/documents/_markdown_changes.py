@@ -279,7 +279,7 @@ def to_change(
         changed_since_export=stale,
         exported=show(exported, separator) if stale else "",
         suspicious=suspicious,
-        preselected=not (is_fact or numbers or stale or suspicious),
+        preselected=not (is_fact or numbers or highlights or stale or suspicious),
     )
 
 

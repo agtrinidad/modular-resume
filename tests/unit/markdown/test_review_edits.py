@@ -6,7 +6,7 @@ import re
 import time
 
 import pytest
-from markdown_samples import bullet, exported, paragraph, resume, since
+from markdown_samples import bullet, exported, paragraph, resume, since, skill
 
 from modular_resume.documents._markdown_facts import changed_facts
 from modular_resume.documents.markdown_review import export_id_of, review_markdown
@@ -60,7 +60,34 @@ def test_changed_numbers_are_marked_and_not_ticked(before, after, marks) -> None
 
 def test_new_names_are_marked() -> None:
     (change,) = reviewed(lambda t: t.replace("using Python", "using Tableau and SQL")).changes
-    assert change.highlights == ["Python", "Tableau", "SQL"] and change.preselected
+    assert change.highlights == ["Python", "Tableau", "SQL"] and not change.preselected
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "marks"),
+    [
+        (
+            "Ran it for Moss Agency with SQL",
+            "Ran it for Google with SQL",
+            {"Moss", "Agency", "Google"},
+        ),
+        ("Ran it for Moss Agency with SQL", "Managed it for Moss Agency with SQL", set()),
+        ("Ran it for Moss Agency with SQL", "Using SQL, ran it for Moss Agency", set()),
+    ],
+)
+def test_changed_names_are_not_ticked_and_rewording_is(before, after, marks) -> None:
+    doc = resume()
+    doc.sections[1].entries[0].bullets[1] = bullet("b2", before)
+    (change,) = reviewed(lambda t: t.replace(before, after), doc).changes
+    assert set(change.highlights) == marks and change.preselected is not bool(marks)
+
+
+def test_added_skills_are_not_ticked() -> None:
+    doc = resume()
+    doc.sections[3].skills = [skill("k1", "Tools", "SQL")]
+    (change,) = reviewed(lambda t: t.replace(" SQL {", " SQL, Kubernetes, Tableau {"), doc).changes
+    assert change.value == ["SQL", "Kubernetes", "Tableau"]
+    assert change.highlights == ["Kubernetes", "Tableau"] and not change.preselected
 
 
 @pytest.mark.parametrize(
