@@ -36,7 +36,10 @@ export function App() {
   const first = useRef(true);
   useEffect(() => {
     // After a route change, keyboard and screen reader users start at the new screen.
-    if (!first.current) main.current?.focus();
+    if (!first.current) {
+      main.current?.focus({ preventScroll: true });
+      globalThis.scrollTo(0, 0);
+    }
     first.current = false;
   }, [path]);
   return (

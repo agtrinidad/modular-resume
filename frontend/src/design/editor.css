@@ -1,15 +1,17 @@
 .editor { display: flex; flex-direction: column; min-width: 0; }
 .editor-header { padding: var(--space-2) var(--space-4); display: grid; gap: var(--space-2); border-bottom: 1px solid var(--line); }
 .editor-bar { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); align-items: end; }
+.editor-bar > .row { margin-left: auto; }
 .title-field { flex: 1 1 14rem; max-width: 26rem; }
-.save-status { min-height: var(--tap); min-width: 9.5rem; display: inline-flex; align-items: center; gap: var(--space-2); }
+.actions > .title-field { flex-basis: 100%; }
+.save-status { min-height: var(--tap); padding-right: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-2); }
 .editor-message:empty { display: none; }
 
 .pane { min-width: 0; padding: var(--space-4); }
 .view-tabs { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-4); }
 .view-tabs .btn { flex: 1; }
 .panel-switch { margin-bottom: var(--space-4); }
-.field-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); align-items: start; }
+.field-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); align-items: start; }
 
 /* Narrow screens show one pane at a time. */
 @media (max-width: 719.98px) {
@@ -33,30 +35,34 @@
 .outline > * { min-width: 0; }
 .sortable > li { position: relative; }
 .sortable > .dragging { z-index: 1; background: var(--panel); outline: 2px solid var(--accent); }
-.grip { border-color: transparent; color: var(--accent); touch-action: none; }
+.grip { margin-left: calc(-1 * var(--space-3)); border-color: transparent; color: var(--accent); touch-action: none; }
 .grip:not(:disabled) { cursor: grab; }
 
 .section-card { padding: var(--space-3); margin-bottom: var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
 .outline > .section-card { margin-bottom: 0; }
 .section-card h2 { font-size: 18px; min-width: 0; }
-.section-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.section-head h2 { flex: 1 1 8rem; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); }
+.section-head .tag { padding: 0 var(--space-2); }
+.section-head h2 { flex: 1 1 6rem; }
+.section-head h2:not(:has(.btn)) { flex: none; }
 .section-head h2 .btn { padding-left: 0; text-align: left; color: var(--text); font-weight: 700; }
 .section-body { display: grid; gap: var(--space-3); margin-top: var(--space-2); min-width: 0; }
 .section-body > * { min-width: 0; }
 
 .entry-card { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
 .entry-card h3 { font-size: 16px; line-height: 1.35; min-width: 0; flex: 1; }
-.item-head { display: flex; align-items: center; gap: 0 var(--space-3); min-width: 0; }
+.item-head { display: flex; align-items: center; gap: 0 var(--space-2); min-width: 0; }
+.item-head .btn-plain, .section-head > .btn-plain { padding-left: var(--space-2); padding-right: var(--space-2); }
 .entry-meta { flex-wrap: wrap; font-size: 14px; }
 .entry-meta .btn, .line-item .item-head .btn { font-size: 14px; }
-.item-name { font-size: 14px; font-weight: 600; }
+.item-name { white-space: nowrap; font-size: 14px; font-weight: 600; }
 .line-item { padding: var(--space-1) 0 var(--space-3); }
 /* Hidden items keep full contrast, so a dashed edge and the word "Hidden" carry the state. */
 .is-hidden { border: 1px dashed var(--edge); padding-left: var(--space-2); padding-right: var(--space-2); }
 .actions { margin: var(--space-2) 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
 .item-notice, .item-offer { margin-top: var(--space-2); }
 .item-offer { align-items: center; }
+.add-content .btn-plain { padding-left: 0; }
 .add-content { margin-top: var(--space-1); }
 .add-section h2 { font-size: 18px; }
 .add-section .field { flex: 1 1 10rem; }
@@ -77,4 +83,5 @@
 .finding-link { min-height: var(--tap); padding: var(--space-1) 0; border: 0; background: none; color: var(--accent); text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .finding-link:hover { text-decoration-thickness: 2px; }
 .finding-link:active { color: var(--text); }
+.finding > .btn-plain { padding-left: 0; }
 .finding blockquote { font-size: 14px; }

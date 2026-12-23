@@ -23,6 +23,14 @@ function SectionActions({ section, index }: { section: DocSection; index: number
   const name = section.title || "Untitled section";
   return (
     <div className="actions row" id={`actions-${section.id}`} role="group" aria-label={`Actions for ${name}`}>
+      <div data-live className="title-field">
+        <TextField
+          label="Section title"
+          name="title"
+          value={section.title}
+          onChange={(title) => change((old) => updateSection(old, section.id, { title }), `${section.id}:title`)}
+        />
+      </div>
       <MoveButtons index={index} count={draft.sections.length} onMove={(to) => change((old) => reorder(old, SECTIONS, index, to))} />
       <button
         type="button"
@@ -70,7 +78,7 @@ export function SectionCard({ section, index }: { section: DocSection; index: nu
             {!section.visible && <span className="tag">Hidden</span>}
             <button
               type="button"
-              className="btn"
+              className="btn btn-plain"
               aria-label={`${section.visible ? "Hide" : "Show"} section ${name}`}
               onClick={() => change((old) => updateSection(old, section.id, { visible: !section.visible }))}
             >
@@ -78,7 +86,7 @@ export function SectionCard({ section, index }: { section: DocSection; index: nu
             </button>
             <button
               type="button"
-              className="btn"
+              className="btn btn-plain"
               aria-label={`More for section ${name}`}
               aria-expanded={actions}
               aria-controls={actions ? `actions-${section.id}` : undefined}
@@ -90,14 +98,6 @@ export function SectionCard({ section, index }: { section: DocSection; index: nu
           {actions && <SectionActions section={section} index={index} />}
           {open && (
             <div className="section-body">
-              <div data-live>
-                <TextField
-                  label="Section title"
-                  name="title"
-                  value={section.title}
-                  onChange={(title) => change((old) => updateSection(old, section.id, { title }), `${section.id}:title`)}
-                />
-              </div>
               {section.condensed && <p className="hint">Condensed: bullets are kept here but not printed.</p>}
               {section.items.length === 0 && <p className="state">{EMPTY[section.kind]}</p>}
               <SortableList listId={section.id} rows={rows}>

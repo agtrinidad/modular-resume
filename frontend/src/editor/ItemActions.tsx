@@ -41,7 +41,10 @@ export function ItemActions({ item, index, count, listId, canShowOrigin }: Place
   const { change, library, statuses, reset, updateEverywhere, say } = useEditor();
   const [wording, setWording] = useState(false);
   const content = contentOf(item, library);
-  const used = statuses.get(item.id)?.used_in;
+  const status = statuses.get(item.id);
+  const used = status?.used_in;
+  // ItemNotices already offers the update when only this document uses the item.
+  const offerUpdate = used !== undefined && (used !== 1 || status?.shared_changed);
   const hasWordings = content?.kind === "bullet" || content?.kind === "text";
   return (
     <div className="actions stack-small" id={`actions-${item.id}`} role="group" aria-label={`Actions for ${contentLabel(content, item.phrasing_id)}`}>
@@ -49,7 +52,7 @@ export function ItemActions({ item, index, count, listId, canShowOrigin }: Place
       <div className="row">
         {item.mode === "edited" && (
           <>
-            {used !== undefined && (
+            {offerUpdate && (
               <button type="button" className="btn" onClick={() => void updateEverywhere(item)}>
                 Update everywhere (used in {used})
               </button>

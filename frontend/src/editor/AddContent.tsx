@@ -77,6 +77,7 @@ export function AddContent({ listId, kind, place, parentId }: Props) {
   const put = (source: LibraryItem) =>
     change((old) => addItems(old, listId, [newItem(source, { show_origin: kind === "bullet" && !parentId && !!source.parent_id })]));
   // A bullet in a mixed section can name the entry it came from, so it gets the full form.
+  const quiet = parentId ? "btn btn-plain" : "btn";
   const inline = isLine && !(kind === "bullet" && !parentId);
   return (
     <div className="add-content">
@@ -88,10 +89,10 @@ export function AddContent({ listId, kind, place, parentId }: Props) {
         />
       ) : (
         <div className="row">
-          <button type="button" className="btn" aria-label={`New ${NOUN[kind]} in ${place}`} onClick={() => setOpen("new")}>
+          <button type="button" className={quiet} aria-label={`New ${NOUN[kind]} in ${place}`} onClick={() => setOpen("new")}>
             New {NOUN[kind]}
           </button>
-          <button type="button" className="btn" aria-label={`Add from library to ${place}`} onClick={() => setOpen("library")}>
+          <button type="button" className={quiet} aria-label={`Add from library to ${place}`} onClick={() => setOpen("library")}>
             Add from library
           </button>
         </div>

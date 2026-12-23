@@ -21,9 +21,11 @@ export function SortableList({ listId, rows, children }: { listId: string; rows:
   const ids = rows.map((row) => row.id);
   const name = (id: UniqueIdentifier) => rows.find((row) => row.id === id)?.name ?? "Item";
   const position = (id: UniqueIdentifier | undefined) => `position ${ids.indexOf(String(id)) + 1} of ${ids.length}`;
+  // Both use the same words, because a drag reports being over its own row as soon as it starts.
+  const holding = (id: UniqueIdentifier, over: UniqueIdentifier) => `Holding ${name(id)}, ${position(over)}`;
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${name(active.id)}, ${position(active.id)}`,
-    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is at ${position(over.id)}` : undefined),
+    onDragStart: ({ active }) => holding(active.id, active.id),
+    onDragOver: ({ active, over }) => (over ? holding(active.id, over.id) : undefined),
     onDragEnd: ({ active, over }) => `Dropped ${name(active.id)} at ${position(over?.id ?? active.id)}`,
     onDragCancel: ({ active }) => `Put ${name(active.id)} back`,
   };
