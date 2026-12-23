@@ -205,7 +205,7 @@ def test_awkward_documents_lose_no_item(doc, actions) -> None:
     missing = len(record.aliases) - seen
     assert missing <= sum(n > 1 for n in counts.values()) + 2 * unclear + len(unread)
     for change in review.changes:
-        assert change.before != change.after or change.field in ("items", "details")
+        assert change.before != change.after or change.field in ("items", "details", "study")
         assert "".join(p.text for p in change.parts if p.change != "removed") == change.after
         if change.is_fact:
             assert change.highlights and not change.preselected

@@ -88,6 +88,7 @@ _ENTRY = {
     "Location": "location",
     "URL": "url",
     "Scope": "scope_line",
+    "Unfinished wording": "unfinished_wording",
 }
 
 
@@ -211,12 +212,25 @@ class _OwnFormat:
         if field.name == "Detail":
             content.details.append(text)
             return entry.source_lines
+        if field.name in g.STUDY_FIELDS:
+            content.study.append(g.read_study(field.name, g.drop_strong(field.value)))
+            return entry.source_lines
         if field.name == "Dates":
             try:
                 content.dates = g.read_dates(text)
             except ValueError:
                 entry.uncertain_fields.append("dates")
                 self._warn(f"The dates '{text[:80]}' of '{name}' were not understood. Add them")
+                return None
+        elif field.name == "Status":
+            try:
+                content.status = g.read_status(text)
+            except ValueError:
+                entry.uncertain_fields.append("status")
+                self._warn(
+                    f"The status '{text[:80]}' of '{name}' is not known. Choose expected, "
+                    "completed or not completed"
+                )
                 return None
         elif field.name == "Category":
             if text not in list(EntryCategory):

@@ -39,6 +39,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Led the redesign of a 40 hp slurry pump that lowered bearing failures from 11 a year to 2",
       "Wrote the test plan and ran 60 hours of endurance testing with 2 technicians",
@@ -61,6 +63,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Diagnosed vibration problems at 35 customer sites across 4 states",
       "Built a parts forecast in Excel that reduced emergency shipments by 18 percent"
@@ -90,6 +94,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     }
    ],

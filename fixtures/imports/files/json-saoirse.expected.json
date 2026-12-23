@@ -32,9 +32,15 @@
       ],
       "present": false
      },
-     "details": [
-      "GPA: 3.85/4.0"
+     "details": [],
+     "study": [
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.85/4.0"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     },
     {
@@ -53,6 +59,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     }
    ],
@@ -76,6 +84,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Manage a portfolio of 21 active grants worth $3.4M from federal and private funders",
       "Rebuilt the reporting calendar so that every report since 2023 has gone out on time",
@@ -98,6 +108,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Reviewed 130 small business loan applications and presented recommendations to the loan committee",
       "Published a quarterly brief on downtown vacancy"
@@ -119,6 +131,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Kept the books for a $60,000 annual budget"
      ]

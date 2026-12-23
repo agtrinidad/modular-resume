@@ -27,7 +27,7 @@ def test_a_dash_inside_a_degree_is_not_a_separator() -> None:
     )
     content = draft.sections[0].entries[0].content
     assert content.title == "Master of Science in Public Policy - Data Analytics"
-    assert content.details == ["GPA: 3.8/4.0"]
+    assert [p.text for p in content.study] == ["3.8/4.0"] and not content.details
 
 
 def test_project_paragraphs_stay_paragraphs() -> None:

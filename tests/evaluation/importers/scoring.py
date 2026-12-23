@@ -77,6 +77,8 @@ def _entry(content: dict[str, Any], bullets: list[str]) -> dict[str, list[Any]]:
         "location": _filled(content["location"]),
         "dates": [dates] if has_dates else [],
         "details": content["details"],
+        "study": [[p["kind"], p["label"], p["text"]] for p in content["study"]],
+        "status": [content["status"]] if content["status"] != "not_stated" else [],
         "bullets": bullets,
     }
 
@@ -120,8 +122,8 @@ def score(draft: ImportDraft, truth: dict[str, Any]) -> Scores:
         if agreement and i not in match and j not in match.values():
             match[i] = j
     empty = _entry(
-        {"organization": "", "title": "", "location": "", "details": [],
-         "dates": {"start": None, "end": None, "present": False}}, [])  # fmt: skip
+        {"organization": "", "title": "", "location": "", "details": [], "study": [],
+         "status": "not_stated", "dates": {"start": None, "end": None, "present": False}}, [])  # fmt: skip
     for i, f in enumerate(found):
         w = wanted[match[i]] if i in match else empty
         for name in f:

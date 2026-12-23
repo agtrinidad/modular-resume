@@ -21,10 +21,15 @@ def export_id_of(text: str) -> str | None:
 
 
 def review_markdown(
-    text: str, *, record: MarkdownRecord | None, current: ResolvedDocument
+    text: str,
+    *,
+    record: MarkdownRecord | None,
+    current: ResolvedDocument,
+    with_hidden: ResolvedDocument | None = None,
 ) -> MarkdownReview:
+    """`with_hidden` is `current` with its hidden study parts, which no edit may drop."""
     reply = read_reply(text)
-    now = index(current)
+    now = index(current, with_hidden)
     then = index(record.original) if record else {}
     documents = [current, *([record.original] if record else [])]
     profiles = [d.profile for d in documents if d.profile]
@@ -90,6 +95,7 @@ def review_markdown(
             review.changes.append(to_change(name, value, item, original, returned.suspicious))
         for unread in result.unread:
             _add_unread(review, item, unread.text, unread.reason)
+        found.moved = found.moved or result.moved
         review.not_returned += result.missing
         review.unchanged += not result.edits and not result.unread
     if found.moved:

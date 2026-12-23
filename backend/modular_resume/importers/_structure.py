@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from ..schema import (
+    EntryStatus,
     ImportDraft,
     ImportSection,
     Link,
@@ -22,7 +23,14 @@ from ..schema import (
     SourceLine,
 )
 from ._dates import find_date
-from ._entries import LONGEST_HEADER, Joined, group_lines, line_date, parse_section
+from ._entries import (
+    LONGEST_HEADER,
+    Joined,
+    category_for,
+    group_lines,
+    line_date,
+    parse_section,
+)
 from ._fields import (
     CONTACT_LABEL,
     EMAIL,
@@ -31,9 +39,12 @@ from ._fields import (
     heading_role,
     is_known_heading,
     is_place,
+    is_remote,
+    join_places,
     split_place,
 )
 from ._lines import Line, clean
+from ._study import source_words
 
 _PROSE = 80  # longer lines above the first heading are a summary, not a headline
 
@@ -251,6 +262,8 @@ def _read_contact(
         rest, place = split_place(piece)
         if place and not profile.location:
             profile.location = place
+        elif is_remote(piece) and profile.location:
+            profile.location = join_places(profile.location, place, text)
         elif (
             not profile.headline and line.number and len(piece.split()) <= 12 and not rest.isdigit()
         ):
@@ -339,7 +352,7 @@ def _read_section(section: _Section, joiner: _Joiner, warnings: list[str]) -> Im
     if section.heading:
         result.source_lines.append(section.heading.number)
     if result.kind is SectionKind.entries:
-        groups, _ = group_lines(items)
+        groups, _ = group_lines(items, category_for(section.title))
         for draft in parse_section(section.title, groups, joiner):
             result.entries.append(draft.entry)
             if draft.dropped_season:
@@ -491,7 +504,11 @@ def _demote(draft: ImportDraft, lines: dict[int, Line]) -> None:
         for entry in section.entries:
             c = entry.content
             content = _letters(
-                "\n".join([c.organization, c.title, c.location, *c.details, *entry.bullets])
+                "\n".join(
+                    [c.organization, c.title, c.location, *c.details, *entry.bullets]
+                    + [source_words(p) for p in c.study]
+                    + ["in progress" if c.status is EntryStatus.expected else ""]
+                )
             )
             has_dates = c.dates.present or c.dates.start is not None or c.dates.end is not None
             entry.source_lines = [n for n in entry.source_lines if survives(n, content, has_dates)]

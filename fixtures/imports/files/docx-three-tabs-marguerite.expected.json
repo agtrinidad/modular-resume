@@ -39,6 +39,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Track loans of 340 objects a year with 22 lending institutions",
       "Moved the paper accession files into a searchable catalog with the help of 6 interns, finishing two months early"
@@ -60,6 +62,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Packed and couriered fragile textiles for 9 traveling exhibitions"
      ]
@@ -88,6 +92,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     },
     {
@@ -105,9 +111,15 @@
       ],
       "present": false
      },
-     "details": [
-      "GPA: 3.6"
+     "details": [],
+     "study": [
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.6"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     }
    ],

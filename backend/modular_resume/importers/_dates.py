@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from ..schema import DateRange, PartialDate
+from ..schema import DateRange, EntryStatus, PartialDate
 
 _NAMES = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 _MONTH = (
@@ -19,9 +19,15 @@ _POINT = (
     rf"|\d{{1,2}}/\d{{1,2}}/{_YEAR}|(?:0?[1-9]|1[0-2])[/.]{_YEAR}"
     rf"|{_YEAR}[-/.](?:0[1-9]|1[0-2])(?!\d)|{_YEAR})"
 )
-_NOW = r"(?:present|current|now|ongoing|today)"
+_NOW = r"(?:present|current|now|ongoing|today|in progress)"
 _TO = r"\s*(?:-|\u2010|\u2011|\u2013|\u2014|\bto\b|\buntil\b|\bthrough\b)\s*"  # hyphens and dashes
-_PREFIX = r"(?P<prefix>(?:expected|anticipated|graduat(?:ed|ion|ing)|since|from|date)(?:\s+(?:graduation|date|in))*:?\s+)?"
+_PREFIX = (
+    r"(?P<prefix>(?:degree\s+)?(?:expected|anticipated|graduat(?:ed|ion|ing)|since|from|date)"
+    r"(?:\s+(?:to\s+graduate|expected|anticipated|graduation|completion|date|in|by)){0,4}:?\s+)?"
+)
+_UNFINISHED = re.compile(
+    r"expected|anticipated|graduating|to\s+graduate|in progress", re.IGNORECASE
+)
 _RANGE = re.compile(
     rf"(?<![\w$/.,-]){_PREFIX}(?:(?P<a>{_POINT})(?:{_TO}(?P<b>{_POINT}|{_NOW}))?"
     rf"|(?P<m>{_MONTH}|{_SEASON}){_TO}(?P<c>{_POINT}))(?:\s+\(?(?:expected|anticipated)\)?)?(?![\w%/]|,\d|-\d)",
@@ -38,6 +44,7 @@ class FoundDate:
     is_range: bool
     guessed: bool
     season: bool
+    status: EntryStatus = EntryStatus.not_stated  # only from words, never from today's date
 
 
 def _point(text: str) -> tuple[PartialDate, bool]:
@@ -78,13 +85,19 @@ def _read(found: re.Match[str]) -> FoundDate:
         if prefix.startswith("since"):
             start, end, present = end, None, True
     backwards = bool(start and end and (start.year, start.month or 0) > (end.year, end.month or 12))
+    status = EntryStatus.not_stated
+    if _UNFINISHED.search(found.group()):
+        status = EntryStatus.expected
+    elif prefix.startswith("graduated"):
+        status = EntryStatus.completed
     return FoundDate(
         dates=DateRange(start=start, end=end, present=present),
         start=found.start(),
         end=found.end(),
         is_range=bool(b or month) or present,
-        guessed=backwards or season or bool(prefix) or "expected" in found.group().lower(),
+        guessed=backwards or season or bool(prefix) or status is not EntryStatus.not_stated,
         season=season,
+        status=status,
     )
 
 

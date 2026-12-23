@@ -29,9 +29,15 @@
       ],
       "present": false
      },
-     "details": [
-      "GPA: 3.44/4.0"
+     "details": [],
+     "study": [
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.44/4.0"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     }
    ],
@@ -58,6 +64,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Reconciled 1,200 transactions a week and wrote up the 3 most common posting errors",
       "Built a cash flow model that the lending team now updates each month"
@@ -79,6 +87,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Entered invoices for 85 suppliers with no late payments"
      ]
@@ -107,6 +117,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Ran weekly meetings for 40 members"
      ]

@@ -66,6 +66,18 @@ def split_place(text: str) -> tuple[str, str]:
     return text[: found.start()].rstrip(" ,|\u2013\u2014-("), found["place"]
 
 
+def is_remote(text: str) -> bool:
+    return re.fullmatch(_REMOTE, text.strip(" ()")) is not None
+
+
+def join_places(first: str, second: str, source: str) -> str:
+    """'Pittsburgh, PA | Remote' is one location, written as in the source when it stood there."""
+    if second in first:
+        return first
+    between = re.search(rf"{re.escape(first)}\s*\W\s*\(?{re.escape(second)}\)?", source)
+    return between.group() if between else f"{first} | {second}"
+
+
 _ORG_STRONG = re.compile(
     r"\b(?:university|college|institute|school|academy|inc|llc|ltd|corp|corporation|company|gmbh"
     r"|office of|city of|department of|ministry|bureau|council|commission|foundation)\b",
@@ -109,9 +121,12 @@ def org_score(text: str) -> int:
     return 2 * bool(_ORG_STRONG.search(text)) + bool(_ORG_WEAK.search(text))
 
 
+def has_degree(text: str) -> bool:
+    return bool(_DEGREE_WORDS.search(text) or _DEGREE_LETTERS.search(text))
+
+
 def title_score(text: str) -> int:
-    degree = _DEGREE_WORDS.search(text) or _DEGREE_LETTERS.search(text)
-    return 3 * bool(degree) + 2 * bool(_TITLE.search(text))
+    return 3 * has_degree(text) + 2 * bool(_TITLE.search(text))
 
 
 DETAIL = re.compile(

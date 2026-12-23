@@ -14,11 +14,16 @@ def job(
     dates: str = "",
     details: tuple[str, ...] = (),
     bullets: tuple[str, ...] = (),
+    goal: str = "",
 ) -> Data:
-    """`dates` is 'start/end' in ISO form, with 'now' for a current role."""
-    return dict(
+    """`dates` is 'start/end' in ISO form, with 'now' for a current role.
+
+    `goal` holds the words before a date that has not come yet, such as 'Expected graduation:'.
+    """
+    made = dict(
         org=org, title=title, loc=loc, dates=dates, details=list(details), bullets=list(bullets)
     )
+    return made | {"goal": goal} if goal else made
 
 
 def section(
@@ -894,5 +899,49 @@ PEOPLE: dict[str, Data] = {
                 ("Languages", "Arabic (native); French (basic)"),
             ),
         ),
+    ),
+    "linnea": person(
+        "Linnea Brackwater",
+        "linnea.b@example.com",
+        "(555) 555-0189",
+        "Pittsburgh, PA",
+        ("example.com/linnea",),
+        section(
+            "Education",
+            job(
+                "Three Rivers University",
+                "Master of Public Policy - Data Analytics",
+                "Pittsburgh, PA",
+                "/2027-05",
+                ("GPA: 3.77/4.33",),
+                goal="Expected graduation:",
+            ),
+            job(
+                "Lakeshore College",
+                "Bachelor of Arts in Economics",
+                "Erie, PA",
+                "2017-08/2021-05",
+                ("Minor in History and Physics", "GPA: 3.8/4.0", "Magna cum laude"),
+            ),
+            job(
+                "Fernhill College",
+                "Associate of Arts",
+                "Dayton, OH",
+                "/2017-06",
+                ("GPA: 3.5",),
+            ),
+        ),
+        section(
+            "Experience",
+            job(
+                "Moss Agency",
+                "Policy Analyst",
+                "Pittsburgh, PA | Remote",
+                "2021-06/now",
+                (),
+                ("Wrote 14 briefs on housing rules for 3 county offices",),
+            ),
+        ),
+        section("Skills", skills=(("Tools", "Python; SQL; Excel"),)),
     ),
 }

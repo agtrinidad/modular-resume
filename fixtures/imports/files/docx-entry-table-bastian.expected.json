@@ -40,6 +40,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Supervise crews of 4 to 9 on commercial retrofits worth up to $1.1M",
       "Cut rework calls from 1 in 8 jobs to 1 in 30 by adding a second check before walls are closed"
@@ -61,6 +63,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Wired 63 homes and 5 schools",
       "Taught an evening class on code changes for 15 apprentices"
@@ -90,6 +94,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     }
    ],

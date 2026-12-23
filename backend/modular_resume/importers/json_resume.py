@@ -8,6 +8,7 @@ from collections.abc import Callable, Iterator
 from typing import Any
 
 from ..interfaces import InvalidInputError
+from ..json_study import KEY, Extra, read_extra, standard
 from ..schema import (
     DateRange,
     EntryCategory,
@@ -21,6 +22,8 @@ from ..schema import (
     SectionKind,
     SkillContent,
     SourceLine,
+    StudyKind,
+    StudyPart,
 )
 from ._structure import check_draft
 
@@ -68,6 +71,7 @@ class _Mapper:
         self.taken: list[int] = []
         self.warnings: list[str] = []
         self.uncertain: list[str] = []
+        self.extra: Extra | None = None  # what this app added to the entry being read
         for path, value in _leaves(root, ""):
             if len(self.source) >= MAX_VALUES:
                 raise InvalidInputError("This JSON file holds too many values to be a resume")
@@ -196,6 +200,8 @@ class _Mapper:
         return PartialDate(year=int(found[1]), month=month)
 
     def _dates(self, row: dict[str, Any], path: str, *, open_means_now: bool = False) -> DateRange:
+        extra = self.extra
+        open_means_now = open_means_now or bool(extra and extra.current)
         start, end = self._date(row, "startDate", path), self._date(row, "endDate", path)
         given = row.get("endDate")
         now = isinstance(given, str) and given.strip().lower() in ("present", "current", "now")
@@ -206,7 +212,7 @@ class _Mapper:
         # The format has no word for a current job: it leaves the end date out. A degree or
         # project with one date is more often finished, so there the user decides.
         open_ended = start is not None and not given
-        if open_ended and not open_means_now:
+        if open_ended and not open_means_now and extra is None:
             self.uncertain.append("dates")
         return DateRange(start=start, end=end, present=now or (open_ended and open_means_now))
 
@@ -253,7 +259,10 @@ class _Mapper:
         section = ImportSection(title=title, kind=SectionKind.entries)
         for path, row in self._rows(self.root, key, ""):
             self.uncertain = []
+            self.extra = self._extra(row, path)
             content, bullets = read(path, row)
+            if self.extra is not None:
+                content, bullets = self._with_extra(self.extra, path, row, content, bullets)
             lines = self._flush()
             if lines:
                 section.entries.append(
@@ -296,20 +305,94 @@ class _Mapper:
 
     def _education(self, path: str, row: dict[str, Any]) -> tuple[EntryContent, list[str]]:
         study, area = self._text(row, "studyType", path), self._text(row, "area", path)
-        details = self._labelled(row, "score", path, "GPA") or self._labelled(
-            row, "gpa", path, "GPA"
-        )
-        courses = self._texts(row, "courses", path)
-        if courses:
-            details.append("Coursework: " + ", ".join(courses))
+        score = self._text(row, "score", path) or self._text(row, "gpa", path)
+        parts = [self._grade(score)] if score else []
+        for course in self._texts(row, "courses", path):
+            parts.append(StudyPart(kind=StudyKind.coursework, text=course))
         return EntryContent(
             category=EntryCategory.education,
             organization=self._text(row, "institution", path),
             title=", ".join(x for x in (study, area) if x),
             dates=self._dates(row, path),
             url=self._text(row, "url", path),
-            details=details,
+            study=parts,
         ), []
+
+    def _grade(self, score: str) -> StudyPart:
+        if re.match(r"\d|(?:\w+ )?GPA\b", score, re.IGNORECASE):
+            return StudyPart(kind=StudyKind.gpa, text=score)
+        self.uncertain.append("study")  # 'First Class' is no average
+        return StudyPart(kind=StudyKind.other, label="Grade", text=score)
+
+    def _extra(self, row: dict[str, Any], path: str) -> Extra | None:
+        if KEY not in row:
+            return None
+        extra = read_extra(row[KEY])
+        if extra is None:
+            self.warnings.append(
+                f"Some details at {path}.{KEY} were not understood. Add them yourself from the "
+                "lines listed as unassigned"
+            )
+        return extra
+
+    def _with_extra(
+        self,
+        extra: Extra,
+        path: str,
+        row: dict[str, Any],
+        content: EntryContent,
+        bullets: list[str],
+    ) -> tuple[EntryContent, list[str]]:
+        """Adds what the usual fields cannot hold. Where they were edited since, they win."""
+        full = content.model_copy(
+            update={
+                "study": extra.parts(),
+                "status": extra.status,
+                "unfinished_wording": extra.unfinished_wording,
+            }
+        )
+        edited: set[StudyKind] = set()
+        retitled = False
+        if content.category is EntryCategory.education:
+            study_type = str(row.get("studyType") or "").strip()
+            for name in ("descriptor", "location", "scope_line", "details"):
+                setattr(full, name, getattr(extra, name))
+            full.title = study_type if extra.title is None else extra.title
+            wrote, bullets = standard(full), extra.highlights
+            retitled = wrote["studyType"].strip() != study_type
+            if retitled:
+                full.title, full.descriptor = study_type, ""
+            edited = {
+                kind
+                for name, kind in _KIND_OF.items()
+                if _plain(row.get(name)) != _plain(wrote[name])
+            }
+            if edited:
+                self._use_edited(full, content, row, edited)
+        for where, _ in _leaves(row[KEY], f"{path}.{KEY}"):
+            part = re.match(r"study\[(\d+)\]", where.removeprefix(f"{path}.{KEY}."))
+            dropped = part and extra.study[int(part[1])].kind in edited
+            if not dropped and not (retitled and where.endswith((".title", ".descriptor"))):
+                self._take(where)
+        return full, bullets
+
+    def _use_edited(
+        self,
+        full: EntryContent,
+        content: EntryContent,
+        row: dict[str, Any],
+        edited: set[StudyKind],
+    ) -> None:
+        self.uncertain.append("study")
+        full.study = [p for p in full.study if p.kind not in edited]
+        area = str(row.get("area") or "").strip()
+        if StudyKind.major in edited and area:
+            full.study.insert(0, StudyPart(kind=StudyKind.major, text=area))
+        full.study += [
+            p
+            for p in content.study
+            if p.kind in edited or (p.label == "Grade" and StudyKind.gpa in edited)
+        ]
 
     def _project(self, path: str, row: dict[str, Any]) -> tuple[EntryContent, list[str]]:
         details = self._labelled(row, "description", path, "")
@@ -384,6 +467,20 @@ class _Mapper:
         return ImportSection(
             title="References", kind=SectionKind.text, texts=texts, source_lines=self._flush()
         )
+
+
+_KIND_OF = {
+    "area": StudyKind.major,
+    "score": StudyKind.gpa,
+    "courses": StudyKind.coursework,
+}
+
+
+def _plain(value: object) -> object:
+    """A field that is left out says the same as an empty one."""
+    if isinstance(value, list):
+        return [x.strip() for x in value if isinstance(x, str) and x.strip()] or ""
+    return value.strip() if isinstance(value, str) else value or ""
 
 
 def _group(value: Any, path: str) -> dict[str, Any]:

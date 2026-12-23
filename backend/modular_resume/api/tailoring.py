@@ -247,7 +247,16 @@ def review_markdown_edits(s: S, document_id: str, body: ReviewInput) -> Markdown
             f"This text was copied from another document, '{name}'. Open that document and "
             "paste it there"
         )
-    return review_markdown(body.text, record=record, current=s.store.resolve(body.document))
+    whole = body.document.model_copy(deep=True)
+    for section in whole.sections:
+        for item in section.items:
+            item.hidden_parts = []
+    return review_markdown(
+        body.text,
+        record=record,
+        current=s.store.resolve(body.document),
+        with_hidden=s.store.resolve(whole),
+    )
 
 
 @router.put("/snapshots/{snapshot_id}/score")

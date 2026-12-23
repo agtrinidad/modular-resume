@@ -2,15 +2,24 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from .. import markdown_grammar as g
-from ..schema import DateRange, EntryContent, ResolvedBullet, ResolvedDocument, ResolvedText
+from ..schema import (
+    DateRange,
+    EntryContent,
+    EntryStatus,
+    ResolvedBullet,
+    ResolvedDocument,
+    ResolvedText,
+    StudyPart,
+)
+from ._markdown_study import described
 
 Kind = Literal["s", "e", "b", "t", "k"]  # as in the markers
 Key = tuple[bool, str]  # (is a section, id): sections and items number themselves apart
-Value = str | list[str] | DateRange
+Value = str | list[str] | list[StudyPart] | DateRange
 
 ENTRY_FIELDS = {
     "Category": "category",
@@ -20,6 +29,9 @@ ENTRY_FIELDS = {
     "URL": "url",
     "Scope": "scope_line",
     "Detail": "details",
+    "Status": "status",
+    "Unfinished wording": "unfinished_wording",
+    **dict.fromkeys(g.STUDY_FIELDS, "study"),
 }
 
 
@@ -32,6 +44,9 @@ class Item:
     values: dict[str, Value]
     entry_id: str | None = None
     origin: str = ""
+    # Of an entry: its study parts with the ones this document hides, which `values` leaves out.
+    all_study: list[StudyPart] = field(default_factory=list)
+    hidden: set[str] = field(default_factory=set)
 
     @property
     def key(self) -> Key:
@@ -48,8 +63,7 @@ class Item:
         if self.kind == "e":
             return f"{v['title']} {v['organization']}"
         if self.kind == "k":
-            items = ", ".join(v["items"]) if isinstance(v["items"], list) else ""
-            return f"{v['label'] or g.SKILLS_FIELD}: {items}"
+            return f"{v['label'] or g.SKILLS_FIELD}: {show(v['items'])}"
         return str(v["section_title" if self.kind == "s" else "text"])
 
     @property
@@ -61,9 +75,16 @@ class Item:
         return f"{kinds[self.kind]} '{shorten(self.text)}' in '{self.label}'"
 
 
-def index(document: ResolvedDocument) -> dict[Key, Item]:
-    """Every item, in document order."""
+def index(
+    document: ResolvedDocument, with_hidden: ResolvedDocument | None = None
+) -> dict[Key, Item]:
+    """Every item, in document order. `with_hidden` is the same document with nothing hidden."""
     found: dict[Key, Item] = {}
+    whole = {
+        entry.item_id: entry.content.study
+        for section in (with_hidden or document).sections
+        for entry in section.entries
+    }
 
     def add(item: Item) -> None:
         found[item.key] = item
@@ -79,7 +100,12 @@ def index(document: ResolvedDocument) -> dict[Key, Item]:
         add(Item("s", section.id, section.id, title, {"section_title": section.title}))
         for entry in section.entries:
             label = entry_label(entry.content)
-            add(Item("e", entry.item_id, section.id, label, _entry_values(entry.content)))
+            shown = entry.content.study
+            study = whole.get(entry.item_id, shown)
+            item = Item("e", entry.item_id, section.id, label, _entry_values(entry.content))
+            item.all_study = study
+            item.hidden = {p.id for p in study} - {p.id for p in shown}
+            add(item)
             for bullet in entry.bullets:
                 words("b", bullet, label, entry.item_id)
         for bullet in section.bullets:
@@ -111,6 +137,9 @@ def _entry_values(c: EntryContent) -> dict[str, Value]:
         "url": c.url,
         "scope_line": c.scope_line,
         "details": list(c.details),
+        "status": "" if c.status is EntryStatus.not_stated else c.status.value,
+        "unfinished_wording": c.unfinished_wording,
+        "study": list(c.study),
     }
 
 
@@ -123,4 +152,6 @@ def show(value: Value, separator: str = ", ") -> str:
     """A value as people read it."""
     if isinstance(value, DateRange):
         return g.show_dates(value)
-    return value if isinstance(value, str) else separator.join(value)
+    if isinstance(value, str):
+        return value
+    return separator.join(described(x) if isinstance(x, StudyPart) else x for x in value)

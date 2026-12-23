@@ -63,6 +63,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Designed an idempotent ledger service that handles 900 transactions per second",
       "Reduced on-call pages from 30 a week to 4 by fixing the 6 noisiest alerts"
@@ -84,6 +86,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Moved 11 services from a shared database to separate schemas without downtime",
       "Mentored 3 interns who all returned as full-time engineers"
@@ -110,6 +114,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Wrote an offline bus schedule app used by 600 riders"
      ]
@@ -138,6 +144,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     }
    ],

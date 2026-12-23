@@ -12,12 +12,17 @@ from modular_resume.exporters.markdown import PLUGIN as EXPORTER
 from modular_resume.importers._structure import assigned_lines
 from modular_resume.importers.markdown import PLUGIN
 from modular_resume.interfaces import InvalidInputError
-from modular_resume.schema import ImportDraft, LetterBody, ProfileContent
+from modular_resume.schema import EntryContent, ImportDraft, LetterBody, ProfileContent
 from modular_resume.storage.sqlite_store import SqliteStore
 
 
 def read(text: str) -> ImportDraft:
     return PLUGIN.parse("resume.md", text.encode())
+
+
+def without_ids(content: EntryContent) -> dict:
+    """Ids of study parts stay inside the app, so each reading makes new ones."""
+    return content.model_dump(exclude={"study": {"__all__": {"id"}}})
 
 
 def carried(doc) -> tuple:
@@ -27,7 +32,7 @@ def carried(doc) -> tuple:
         [
             (
                 s.title,
-                [(e.content, [b.text for b in e.bullets]) for e in s.entries],
+                [(without_ids(e.content), [b.text for b in e.bullets]) for e in s.entries],
                 [x.text for x in (*s.bullets, *s.texts)],
                 [k.content for k in s.skills],
             )
@@ -40,7 +45,7 @@ def drafted(draft: ImportDraft) -> tuple:
     return (
         draft.profile,
         [
-            (s.title, [(e.content, e.bullets) for e in s.entries], s.texts, s.skills)
+            (s.title, [(without_ids(e.content), e.bullets) for e in s.entries], s.texts, s.skills)
             for s in draft.sections
         ],
     )
@@ -207,7 +212,24 @@ def test_files_that_cannot_be_read(data, said) -> None:
 @pytest.mark.parametrize("own", [True, False])
 @pytest.mark.parametrize(
     "piece",
-    ["[a](", "**a ", "*a", "`", "\\", "|", "-", "|-", "a, ", "<https://", "a@", "1.", "(5", " "],
+    [
+        "[a](",
+        "Minor: a; ",
+        "Coursework: a, ",
+        "**a ",
+        "*a",
+        "`",
+        "\\",
+        "|",
+        "-",
+        "|-",
+        "a, ",
+        "<https://",
+        "a@",
+        "1.",
+        "(5",
+        " ",
+    ],
 )
 def test_hostile_lines_are_quick(piece, own) -> None:
     front = "---\nformat: modular-resume/1\nexport: ab\n---\n" if own else ""

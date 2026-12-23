@@ -133,7 +133,7 @@ def test_single_date_on_education_is_the_end() -> None:
     )
     entry = draft.sections[0].entries[0]
     assert entry.content.dates.start is None and entry.content.dates.end
-    assert entry.content.details == ["GPA: 3.9"]
+    assert [p.text for p in entry.content.study] == ["3.9"] and not entry.content.details
 
 
 def test_text_that_reaches_no_field_is_listed() -> None:
@@ -173,8 +173,18 @@ def test_check_draft_rejects_a_lost_line() -> None:
 
 
 words = st.sampled_from(
-    "Experience EDUCATION Skills Analyst University 2020 May 2021 - | , • Present Boston, MA ana@example.com "
-    "Contact Python: SQL; (555) 555-0101 example.com/a at \ufb01rm data- GPA: 3.9 Remote".split(" ")
+    [
+        *"Experience EDUCATION Skills Analyst University 2020 May 2021 - | , • Present Boston, MA ana@example.com "
+        "Contact Python: SQL; (555) 555-0101 example.com/a at \ufb01rm data- GPA: 3.9 Remote".split(
+            " "
+        ),
+        "Minor in Music",
+        "Expected graduation: May 2027",
+        "Expected",
+        "in progress",
+        "magna cum laude",
+        "Track:",
+    ]
 )
 texts = st.lists(words, max_size=8).map(" ".join) | st.text(max_size=30)
 lines = st.builds(

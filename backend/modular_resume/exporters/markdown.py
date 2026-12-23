@@ -9,6 +9,7 @@ import secrets
 
 from .. import markdown_grammar as g
 from ..schema import (
+    EntryStatus,
     ExportedFile,
     ExportFormat,
     LetterBody,
@@ -94,12 +95,15 @@ class _Writer:
         values = [
             ("Category", c.category.value),
             ("Dates", g.show_dates(c.dates)),
+            ("Status", "" if c.status is EntryStatus.not_stated else g.show_status(c.status)),
+            ("Unfinished wording", c.unfinished_wording),
             ("Descriptor", c.descriptor),
             ("Location", c.location),
             ("URL", c.url),
             ("Scope", c.scope_line),
         ]
         lines = [g.field(name, g.escape(value)) for name, value in values if value]
+        lines += map(g.study_line, c.study)
         lines += [g.field("Detail", g.escape(detail)) for detail in c.details]
         blocks.append("\n".join(lines))
         if entry.bullets:
@@ -159,6 +163,7 @@ def _stray_contacts(document: ResolvedDocument) -> list[str]:
         for entry in section.entries:
             c = entry.content
             texts += [c.title, c.organization, c.descriptor, c.location, c.url, c.scope_line]
+            texts += [c.unfinished_wording, *(x for p in c.study for x in (p.label, p.text))]
             texts += [*c.details, *(b.text for b in entry.bullets)]
         places.append((f"the section '{section.title}'", texts))
     if document.letter:
