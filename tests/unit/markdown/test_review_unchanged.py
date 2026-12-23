@@ -85,7 +85,7 @@ HABITS = {
     "linked address": lambda t: t.replace("URL: https://example.com/moss", "URL: [example.com/moss](https://example.com/moss)"),
     "linked email": lambda t: t.replace("jo@example.com", "[jo@example.com](mailto:jo@example.com)"),
     "escaped markers": lambda t: t.replace("{#", "\\{#"),
-    "dash in dates": lambda t: t.replace("2023-06 to present", "2023-06 – Present"),
+    "dash in dates": lambda t: t.replace("2023-06 to present", "2023-06\u2013Present"),
     "trailing spaces": lambda t: t.replace("\n", "  \n"),
 }  # fmt: skip
 

@@ -324,7 +324,8 @@ def read_passages(lines: Iterable[tuple[int, str]], known: Collection[str] = ())
         is_open = not (
             _ENDS_IN_MARKER.search(line[-50:]) or first.startswith("#") or _RULE.fullmatch(first)
         ) or (first.startswith("#") and len(groups[-1][0]) == 1 and "{#" not in line)
-    return _attach([_passage("".join(parts), numbers, known) for parts, numbers in groups])
+    passages = [_passage("".join(parts), numbers, known) for parts, numbers in groups]
+    return _attach([p for p in passages if p.whole or p.markers])
 
 
 def _continues(line: str, groups: list[tuple[list[str], list[int]]]) -> bool:

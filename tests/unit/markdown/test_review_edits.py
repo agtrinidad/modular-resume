@@ -13,6 +13,8 @@ from modular_resume.documents.markdown_review import export_id_of, review_markdo
 from modular_resume.interfaces import InvalidInputError
 from modular_resume.schema import DateRange, LetterBody, PartialDate
 
+COUNT = 15  # items in the fictional resume
+
 
 def reviewed(edit, doc=None, current=None):
     doc = doc or resume()
@@ -36,7 +38,7 @@ def test_reworded_bullet_is_offered_and_ticked() -> None:
     assert change.after == change.value == "Coached new clerks to check intake forms"
     assert [p.text for p in change.parts if p.change == "added"] == ["Coached"]
     assert change.preselected and not change.highlights and not change.is_fact
-    assert review.unchanged == 14 - 1 and not review.unplaced and not review.not_returned
+    assert review.unchanged == COUNT - 1 and not review.unplaced and not review.not_returned
 
 
 @pytest.mark.parametrize(
@@ -67,7 +69,7 @@ def test_new_names_are_marked() -> None:
         ("### Analyst |", "### Senior analyst |", "title", "Senior analyst"),
         ("| Moss Agency {", "| Moss Group {", "organization", "Moss Group"),
         ("2023-06 to present", "2022-06 to present", "dates", since(2022, 6).model_dump(mode="json")),
-        ("2020 to 2022", "2019-05 – 2022", "dates",
+        ("2020 to 2022", "2019-05\u20132022", "dates",
          DateRange(start=PartialDate(year=2019, month=5), end=PartialDate(year=2022)).model_dump(mode="json")),
     ],
 )  # fmt: skip
@@ -81,7 +83,7 @@ def test_facts_are_marked_and_not_ticked(before, after, field, value) -> None:
     ("before", "after", "field", "value"),
     [
         ("Location: Dayton, OH\nURL", "Location: Remote\nURL", "location", "Remote"),
-        ("Category: work", "Category: Volunteering", "category", "volunteering"),
+        ("Category: work\nDates: 2020", "Category: Volunteering\nDates: 2020", "category", "volunteering"),
         ("Detail: Reports to the director", "Detail: Reports to the board\nDetail: Leads a team",
          "details", ["Reports to the board", "Leads a team"]),
         ("**Tools:**", "**Software:**", "label", "Software"),
@@ -230,7 +232,7 @@ def edited_since() -> object:
 def test_text_as_exported_does_not_undo_a_later_edit() -> None:
     text, record = exported(resume())
     review = review_markdown(text, record=record, current=edited_since())
-    assert not review.changes and not review.unplaced and review.unchanged == 14
+    assert not review.changes and not review.unplaced and review.unchanged == COUNT
 
 
 def test_both_sides_edited_is_a_conflict() -> None:
@@ -322,7 +324,7 @@ def test_renamed_heading_without_markers_keeps_unique_text() -> None:
 def test_text_without_a_resume(text) -> None:
     _, record = exported(resume())
     review = review_markdown(text, record=record, current=resume())
-    assert not review.changes and len(review.not_returned) == 14 and review.warnings
+    assert not review.changes and len(review.not_returned) == COUNT and review.warnings
 
 
 @pytest.mark.parametrize(
