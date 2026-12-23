@@ -11,6 +11,7 @@ from ..schema import (
     ResolvedDocument,
     ResolvedEntry,
     ResolvedSection,
+    with_status,
 )
 
 _MONTHS = (
@@ -54,9 +55,9 @@ def to_text(document: ResolvedDocument) -> str:
 def _section(section: ResolvedSection, style: Style) -> list[list[str]]:
     title = [section.title.upper()]
     if section.condensed:
-        return [title + [_condensed(e, style) for e in section.entries]]
+        return [title + [_condensed(e, section, style) for e in section.entries]]
     if section.entries:
-        first, *rest = [_entry(e, style) for e in section.entries]
+        first, *rest = [_entry(e, section, style) for e in section.entries]
         return [title + first, *rest]
     lines = [_bullet(b) for b in section.bullets]
     lines += [t.text for t in section.texts]
@@ -66,29 +67,30 @@ def _section(section: ResolvedSection, style: Style) -> list[list[str]]:
     return [title + lines]
 
 
-def _entry(entry: ResolvedEntry, style: Style) -> list[str]:
+def _entry(entry: ResolvedEntry, section: ResolvedSection, style: Style) -> list[str]:
     c = entry.content
-    role = _role(entry)
-    lead = ", ".join(x for x in (c.organization, c.location) if x)
-    heads = [lead, role] if c.organization else [", ".join(x for x in (role, c.location) if x)]
+    # The place belongs to the organization, on whichever line that is.
+    lead, *rest = [x for x in (c.organization, entry.printed.title) if x] or [""]
+    heads = [", ".join(x for x in (lead, c.location) if x), *rest]
     return [
-        *heads,
-        show_range(c.dates, style),
+        *(reversed(heads) if section.title_first else heads),
+        with_status(show_range(c.dates, style), entry.printed),
         c.url,
         c.scope_line,
+        *entry.printed.lines,
         *c.details,
         *map(_bullet, entry.bullets),
     ]
 
 
-def _role(entry: ResolvedEntry) -> str:
+def _condensed(entry: ResolvedEntry, section: ResolvedSection, style: Style) -> str:
     c = entry.content
-    return f"{c.title} ({c.descriptor})" if c.descriptor else c.title
-
-
-def _condensed(entry: ResolvedEntry, style: Style) -> str:
-    c = entry.content
-    return ", ".join(x for x in (c.organization, _role(entry), show_range(c.dates, style)) if x)
+    names = [c.organization, entry.printed.title]
+    if section.title_first:
+        names.reverse()
+    place = c.location if section.condensed_location else ""
+    dates = with_status(show_range(c.dates, style), entry.printed)
+    return ", ".join(x for x in (*names, place, dates) if x)
 
 
 def _bullet(bullet: ResolvedBullet) -> str:

@@ -1,10 +1,11 @@
 {
   "id": "classic",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "Classic",
   "description": "Single column with centered name, underlined capital headings and dates on the right. Matches the layout of a common university resume format.",
   "document_types": ["resume", "cv", "cover_letter"],
   "fonts": ["PT Serif"],
+  "supports": ["study", "location_right", "title_first"],
   "layout_minimums": {
     "font_size_pt": 8.5, "line_spacing": 0.95, "section_spacing_pt": 4,
     "entry_spacing_pt": 3, "margin_x_in": 0.4, "margin_y_in": 0.4
