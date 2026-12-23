@@ -8,11 +8,11 @@ export function AppStopped() {
   return (
     <div role="alert" className="notice app-stopped">
       <AlertIcon />
-      {state === "quit" && <p>Modular Resume has stopped. You can close this tab. If you start it again, this tab reconnects.</p>}
+      {state === "quit" && <p>Modular Resume has stopped. You can close this tab.</p>}
       {state === "stopped" && (
         <p>
-          Modular Resume has stopped, so nothing here is being saved. What you typed is still on this page. Keep this tab open and
-          start Modular Resume again: the tab then reconnects.
+          Modular Resume has stopped, so nothing here is being saved. Keep this tab open and
+          start Modular Resume again: the tab will reconnect.
         </p>
       )}
       {state === "updated" && (
