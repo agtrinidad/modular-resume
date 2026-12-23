@@ -988,7 +988,20 @@ land surveying
 diesel mechanics
 automotive repair
 landscaping
-food safety = ServSafe
+food safety
+ServSafe
+food cost control
+knife skills
+butchery
+baking
+pastry
+catering
+bartending
+mixology
+barista
+kitchen management
+allergen awareness
+HACCP
 food preparation
 menu planning
 recipe development
@@ -1055,7 +1068,289 @@ CompTIA Network+
 CCNA
 AWS Certified Solutions Architect
 
+[Engineering]
+mechanical engineering
+electrical engineering
+civil engineering
+structural engineering
+chemical engineering
+industrial engineering
+systems engineering
+process engineering
+finite element analysis = FEA
+ANSYS
+GD&T = geometric dimensioning and tolerancing
+FMEA = failure mode and effects analysis
+injection molding
+sheet metal
+fluid dynamics = CFD, computational fluid dynamics
+thermodynamics
+materials science
+materials selection
+structural analysis
+circuit design
+PCB design = PCB layout
+Altium
+LabVIEW
+Simulink
+Verilog
+VHDL
+FPGA
+control systems
+robotics
+value engineering
+statistical process control = SPC
+stormwater management
+geotechnical engineering
+HVAC design
+3D modeling = 3D models, 3D modelling
+ASME standards = ASME
+IEEE
+PE license = Professional Engineer
+EIT = Engineer in Training
+LEED = LEED certification
+
+[Environment, land and animals]
+water quality monitoring
+wetland delineation
+habitat restoration
+ecological restoration
+wildlife management
+forestry
+horticulture
+arboriculture
+irrigation
+greenhouse management
+pesticide application = pesticide applicator license
+integrated pest management
+crop scouting
+animal care = animal husbandry
+animal handling
+veterinary medicine
+Clean Water Act
+Clean Air Act
+NEPA = National Environmental Policy Act
+CERCLA
+RCRA
+HAZWOPER = HAZWOPER certification
+hazardous materials = hazmat, hazardous waste
+QA/QC
+chain of custody
+GPS
+remote sensing
+LiDAR
+environmental remediation
+environmental permitting
+air quality
+sustainability reporting
+climate adaptation
+renewable energy
+energy audits
+solar installation
+waste management
+recycling programs
+
+[Insurance and real estate]
+actuarial science
+loss reserving
+rate filings
+generalized linear models
+claims processing = claims adjustment
+claims investigation
+property and casualty insurance = property and casualty, P&C insurance
+life insurance
+property management
+lease administration = lease negotiation, leasing
+real estate appraisal = property appraisal
+title searches
+mortgage lending
+mortgage processing
+facilities maintenance
+tenant relations
+
+[Libraries, museums and arts]
+MLIS = Master of Library and Information Science
+collection development
+collections management
+reference services = reference desk
+readers' advisory
+story time = storytime
+integrated library systems = integrated library system
+early literacy
+archival processing
+archives management
+digital preservation
+exhibit design
+curation
+art handling
+stage management
+lighting design
+sound design
+set design
+costume design
+event production
+run of show
+audio engineering
+audio editing
+music production
+choreography
+screenwriting
+script writing
+creative writing
+grant reporting
+storyboarding
+3D animation
+Adobe Animate
+QLab
+Ableton Live
+color grading
+fashion design
+pattern making
+sewing
+
+[Customer support]
+CSAT = customer satisfaction scores
+NPS = Net Promoter Score
+first response time
+knowledge base
+help center
+ticketing systems = ticketing system
+call center
+live chat support
+de-escalation
+order processing
+visual merchandising = merchandising
+loss prevention
+retail management
+inventory counts
+sales floor
+
+[Care, safety and community]
+child care = childcare
+child development
+infant care
+elder care = senior care
+personal care
+activities of daily living = ADLs
+meal preparation
+respite care
+developmental disabilities
+autism support
+applied behavior analysis = ABA therapy
+positive behavior support
+youth development
+youth mentoring
+after-school programs
+homeless services
+housing navigation
+rapid rehousing
+victim advocacy
+peer support
+outreach events
+security patrol
+access control
+surveillance systems = CCTV
+report writing
+firefighting
+law enforcement
+crowd control
+crowd safety
+emergency response
+search and rescue
+lifeguarding
+fitness instruction
+personal training
+nutrition counseling
+massage therapy
+cosmetology
+
+[More health and dental]
+dental assisting
+dental hygiene
+radiography = X-ray imaging
+ultrasound = sonography
+MRI
+CT imaging = CT scans
+EKG = ECG
+surgical technology = surgical assisting
+sterile technique = aseptic technique
+sterilization
+pharmacy operations
+medication dispensing
+prescription processing
+compounding
+prior authorization = prior authorizations
+insurance verification
+patient scheduling
+patient registration
+respiratory therapy
+ventilator management
+dialysis
+oncology
+pediatrics
+geriatrics
+labor and delivery
+operating room
+rehabilitation
+nutrition assessment
+diabetes education
+telehealth
+chart review
+utilization review
+population health
+contact tracing
+community health
+immunizations = vaccinations
+Joint Commission standards = Joint Commission
+
+[Transport and aviation]
+aircraft maintenance
+FAA regulations = FAA
+A&P license = airframe and powerplant
+flight operations
+flight planning
+instrument rating
+air traffic control
+DOT regulations = DOT compliance
+hours of service
+truck driving = commercial driving
+last-mile delivery
+load securement
+freight forwarding
+transit operations
+traffic engineering
+vehicle inspections = vehicle inspection
+pallet jack
+
 [Law and compliance]
+civil litigation
+criminal defense
+discovery requests
+document review
+subpoenas
+pleadings
+deposition preparation = depositions
+cite checking = cite check
+trial preparation
+Federal Rules of Civil Procedure
+paralegal certificate
+e-filing
+docketing = docket management
+estate planning
+bankruptcy
+tax law
+patent law
+trademark law
+labor law
+environmental law
+housing law
+tenant rights
+notary public = notary
+court filings
+regulatory filings
+policy enforcement
+ethics compliance
+export controls
 legal research
 legal writing
 contract drafting

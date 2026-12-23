@@ -1,6 +1,6 @@
 """Terms from a direction, terms the user added and terms the user hid."""
 
-from matching_helpers import match
+from matching_helpers import document, match, places
 
 
 def test_order_and_sources() -> None:
@@ -36,3 +36,9 @@ def test_names_that_differ_only_in_capitals_stay_apart() -> None:
 def test_ignoring_wins_over_adding() -> None:
     report = match("", added=["Glazing"], ignored=["glazing"])
     assert (report.terms, report.ignored) == ([], ["glazing"])
+
+
+def test_unlisted_acronyms_keep_their_capitals() -> None:
+    assert places("CART", document("Pushed a cart daily")) == []
+    assert places("CART", document("Modeled churn with CART")) == [("b0", "CART", "exact")]
+    assert places("ZQP", document("Filed ZQPs weekly")) == [("b0", "ZQPs", "inflected")]

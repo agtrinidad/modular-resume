@@ -1,0 +1,495 @@
+Fictional postings that measure the extractor. Written and labelled after the rules and the skill
+list were frozen. Never tune on them.
+
+=== airport operations supervisor, transport, mid level
+Airport Operations Supervisor
+Saltgrass Regional Airport Authority
+
+JOB SUMMARY
+Supervises the night crew that keeps runways, taxiways and gates open and safe.
+
+DUTIES AND RESPONSIBILITIES
+• Conducts airfield inspections and issues NOTAMs
+• Directs snow removal and wildlife hazard management
+• Leads emergency response drills with police and fire crews
+• Checks compliance with FAA Part 139 and TSA security rules
+• Writes shift reports and assigns overtime
+
+MINIMUM REQUIREMENTS
+• Associate degree in aviation management or related field
+• Three years of airfield or ramp experience
+• Knowledge of radio communications and airport signage
+• AAAE Certified Member credential a plus
+• Must pass a ten-year background check
+
+WORKING CONDITIONS
+Outdoors in heat, cold and jet noise.
+
+BENEFITS
+Health plan, uniform allowance, and flight planning courses at the local college.
+--- terms
+airfield inspections
+NOTAMs
+snow removal
+wildlife hazard management
+emergency response
+FAA Part 139 | FAA
+TSA security rules | TSA
+radio communications
+AAAE Certified Member | AAAE
+staff supervision
+--- resume
+Ran emergency response for a runway closure
+Passed four FAA audits in a row
+Answered phones at the gate
+--- matches
+emergency response: 1
+faa: 2
+
+=== product manager, technology, senior, chatty
+Senior Product Manager, Payments
+
+Hey, we're Tallowtree. We help small shops get paid.
+
+What you'll own
+
+You'll own the product roadmap for our checkout. You'll talk to merchants every week, write clear specs, and use A/B testing to decide what ships. You'll work with engineers on API integrations and keep an eye on fraud detection and PCI DSS.
+
+You might be a fit if
+
+- You've shipped payments or fintech products for 5+ years
+- You're comfortable with SQL and tools like Amplitude or Mixpanel
+- You've led pricing experiments and customer interviews
+- You know agile, but you don't worship it
+- You go deep, react calmly, and excel when plans change
+
+Pay and perks
+
+$160k to $190k, equity, and a yearly offsite. We'll cover design thinking or Python courses.
+
+Tallowtree is proud to be an equal opportunity workplace.
+--- terms
+product roadmap
+A/B testing
+API integrations | API integration
+fraud detection
+PCI DSS
+payments
+fintech
+SQL
+Amplitude
+Mixpanel
+customer interviews
+agile
+product specs
+pricing experiments
+--- resume
+Set the product roadmap for a loyalty app
+Ran 14 A/B tests on the sign-up page
+Integrated three shipping APIs
+Tools: SQL, Jira, Mixpanel
+--- matches
+product roadmap: 1
+a/b testing: 2
+sql: 4
+mixpanel: 4
+
+=== childcare center director, education, mid level, one block
+Center Director, Little Acorn Early Learning. We are looking for a director to run a licensed child care center with 14 staff and 90 children. Responsibilities: Oversee daily operations, staff scheduling, and state licensing compliance. Coach teachers on classroom management and lesson planning. Lead family engagement and enrollment tours. Manage the center budget, tuition billing and payroll. Qualifications: Bachelor's degree in early childhood education or child development. CPR and First Aid certification. Two years in a supervisory role. Knowledge of NAEYC accreditation and Creative Curriculum. Experience with Brightwheel or similar software. Spanish speakers encouraged to apply. Benefits: Free child care, medical plan, paid holidays, and CDA scholarships. Little Acorn does not discriminate on the basis of sex, religion or national origin.
+--- terms
+child care
+staff scheduling
+state licensing compliance | licensing compliance
+classroom management
+lesson planning
+family engagement
+payroll
+CPR
+First Aid | First Aid certification
+NAEYC accreditation | NAEYC
+Creative Curriculum
+Brightwheel
+Spanish
+budget management
+tuition billing
+coaching
+enrollment
+--- resume
+Directed a child care center with 60 children
+Coached six teachers and scheduled staff
+Renewed First Aid and CPR cards every two years
+--- matches
+child care: 1
+cpr: 3
+first aid: 3
+
+=== cnc machinist, trades, entry level, terse
+CNC Machinist, 2nd shift
+Gantry & Reed Tool Co.
+
+DO
+Set up and run CNC mills and lathes.
+Read blueprints and check parts with calipers and micrometers.
+Edit G-code when needed.
+Clean up. Log scrap.
+
+HAVE
+1 year in a machine shop
+Basic Mastercam or Fusion 360
+Shop math
+GD&T a plus
+Steel toe boots
+
+GET
+$24 an hour
+OT after 8
+Welding lessons
+--- terms
+CNC | CNC mills | CNC machining
+lathes
+blueprints | blueprint reading
+calipers
+micrometers
+G-code
+Mastercam
+Fusion 360
+Shop math
+GD&T
+--- resume
+Programmed CNC lathes for bicycle parts
+Read blueprints and held tolerances of two thousandths
+Modeled fixtures in Fusion 360
+--- matches
+cnc: 1
+blueprints: 2
+fusion 360: 3
+
+=== university research coordinator, health research, headings in markdown
+# Clinical Research Coordinator
+
+**Department:** Sleep Medicine, Ashgrove University
+
+### The position
+Coordinate three clinical trials on sleep and memory. Recruit and consent participants, schedule visits, and keep regulatory binders ready for audits.
+
+### Key duties
+1. Informed consent and participant recruitment
+2. Data collection and entry in REDCap
+3. IRB submissions and adverse event reporting
+4. Phlebotomy, vital signs and ECG
+
+### Required
+- Bachelor's degree in psychology, biology or public health
+- One year of human subjects research
+- Good Clinical Practice (GCP) training
+- Skill with Excel and scheduling software
+
+### Preferred
+- Experience with SPSS, R or SAS
+- CCRC certification
+- Background in cognitive testing
+
+### What Ashgrove gives you
+- Tuition help for graduate study in biostatistics
+- Retirement match
+
+### Accessibility
+Contact hr@example.edu for help with this form.
+--- terms
+clinical trials
+Informed consent
+participant recruitment
+Data collection
+REDCap
+IRB submissions | IRB
+adverse event reporting
+Phlebotomy
+vital signs
+ECG
+human subjects research
+Good Clinical Practice
+Excel
+SPSS
+R
+SAS
+CCRC certification | CCRC
+cognitive testing
+data entry
+clinical research
+--- resume
+Drew blood and recorded vital signs for 120 visits
+Entered survey data in REDCap and cleaned it in R
+Learned good clinical practice before a heart study
+Excel at calming nervous visitors
+Skills: SPSS, phlebotomy
+--- matches
+vital signs: 1
+redcap: 2
+r: 2
+good clinical practice: 3
+spss: 5
+phlebotomy: 5
+
+=== city planner, public sector, senior, long paragraphs
+Principal Planner
+
+The City of Marlow Bend seeks a principal planner for its Community Development Department. The planner leads the comprehensive plan update, reviews subdivision and site plan applications, and presents to the planning commission twice a month. The work calls for patience with maps, neighbors and elected officials.
+
+A strong candidate has eight years in land use planning and zoning, and has led public engagement for a long-range plan. The candidate knows ArcGIS and Adobe InDesign, understands environmental review under state law, and has managed consultants. AICP certification is required within a year. Experience with form-based codes, historic preservation or transit-oriented development will set you apart.
+
+Marlow Bend offers a pension, a 37.5 hour week and a short commute. Women, veterans and people of color are urged to apply. Apply online with a writing sample by June 30.
+--- terms
+comprehensive plan | comprehensive planning
+site plan review | site plan applications
+land use planning
+zoning
+public engagement
+ArcGIS
+Adobe InDesign | InDesign
+environmental review
+AICP certification | AICP
+form-based codes
+historic preservation
+transit-oriented development
+consultant management
+community development
+long-range planning
+--- resume
+Rewrote the zoning code for a town of 9,000
+Led land use planning for a river trail
+Laid out plans in InDesign
+Tracked permits in ArcGIS Online
+--- matches
+zoning: 1
+land use planning: 2
+adobe indesign: 3
+arcgis: 4
+
+=== salon manager, services, short
+Salon manager, Fern & Foil
+
+We need someone who can run the front of the house and still pick up a pair of shears.
+
+You will schedule stylists, handle inventory, order color and run payroll in Gusto. You will grow retail sales and keep our Instagram lively.
+
+You need a state cosmetology license, two years of management experience, and good people sense. Knowledge of Vagaro or Square is nice to have.
+
+$22 an hour plus tips. Free cuts!
+--- terms
+payroll
+Gusto
+retail sales
+Instagram
+cosmetology license | cosmetology
+Vagaro
+Square
+staff scheduling
+inventory | inventory management
+--- resume
+Ran payroll in Gusto for nine stylists
+Doubled retail sales in a year
+Moved to a square on Main Street
+--- matches
+payroll: 1
+gusto: 1
+retail sales: 2
+
+=== intelligence analyst, government, structured
+INTELLIGENCE RESEARCH SPECIALIST
+OPEN TO: U.S. citizens
+
+SUMMARY
+You will study cargo theft rings and brief field offices.
+
+RESPONSIBILITIES
+- Conduct link analysis and open source intelligence (OSINT) research
+- Write threat assessments and intelligence reports
+- Maintain case files in Palantir and i2 Analyst's Notebook
+- Brief senior leaders in person
+
+QUALIFICATIONS
+- One year of specialized experience at the GS-11 level
+- Knowledge of criminal law and information security
+- Active Top Secret clearance
+- Arabic or Russian language skills desired
+
+HOW TO APPLY
+Upload a resume, SF-50 and DD-214. Do not include photographs or SQL files.
+
+EQUAL OPPORTUNITY POLICY
+The agency offers accommodation to disabled applicants.
+--- terms
+link analysis
+open source intelligence
+OSINT
+threat assessments | threat assessment
+intelligence reports
+Palantir
+i2 Analyst's Notebook
+criminal law
+information security
+Top Secret clearance
+Arabic
+Russian
+briefings
+--- resume
+Wrote 30 threat assessments on ransomware crews
+Used Palantir and Excel to chart shell companies
+Reads Russian and some Arabic
+--- matches
+arabic: 3
+russian: 3
+threat assessments: 1
+palantir: 2
+
+=== funeral director, services, mid level, sentence headings
+Funeral director and embalmer
+
+Larkmoor Family Funeral Home
+
+The work
+
+You will meet with families, plan services, and guide them through each choice. You will handle embalming, restorative art and dressing. You will file death certificates and burial permits, drive the coach, and share an on-call week each month.
+
+What you need
+
+- State funeral director and embalmer license
+- Knowledge of the FTC Funeral Rule and preneed contracts
+- Grief support training
+- Experience with cremation arrangements and cemetery staff
+- A calm voice and a clean driving record
+
+What we offer
+
+Housing near the chapel, a clothing allowance, and business management classes.
+--- terms
+embalming
+restorative art
+death certificates
+burial permits
+funeral director and embalmer license | funeral director license | embalmer license
+FTC Funeral Rule | FTC
+preneed contracts
+Grief support
+cremation arrangements | cremation
+funeral service planning
+--- resume
+Directed 90 services a year and completed the embalming for most
+Led a grief support circle at the library
+Filed death certificates with three counties
+--- matches
+embalming: 1
+grief support: 2
+death certificates: 3
+
+=== brewer, food production, entry level, casual
+Assistant Brewer @ Hollow Stave
+
+DUTIES:
+Mill grain, mash in, and move beer from kettle to tank. Clean kegs and tanks (CIP). Take gravity and pH readings, pitch yeast, and log every batch in Ekos. Help on the canning line when we package.
+
+REQUIREMENTS:
+Six months in a brewery or on a bottling line. Cicerone or IBD certificate is nice. Good grasp of sanitation and fermentation. Forklift license or willingness to get one. Ability to lift a 55 lb sack all day.
+
+PERKS:
+Shift beers, $19/hr, yoga on Sundays, free homebrewing gear.
+--- terms
+CIP
+yeast handling | yeast
+Ekos
+canning line | canning
+Cicerone
+IBD certificate | IBD
+sanitation
+fermentation
+Forklift license | forklift
+pH readings
+brewing
+--- resume
+Cleaned tanks with CIP loops and kept sanitation logs
+Drove a forklift in a bottling plant
+Tracked fermentation of 200 batches
+--- matches
+cip: 1
+sanitation: 1
+forklift: 2
+fermentation: 3
+
+=== staff sign language interpreter, community services, contract
+ASL Interpreter, Rivermouth School District
+
+About the position: Interpret between American Sign Language and spoken English in classrooms, IEP meetings and sports events. Work alongside a deaf mentor and prepare for lessons in science and math.
+
+Minimum qualifications: RID certification or an EIPA score of 4.0. Two years of educational interpreting. Knowledge of Deaf culture and the RID Code of Professional Conduct. Experience with transliteration and team interpreting.
+
+Preferred qualifications: Tactile interpreting, CART captioning, or a second spoken language.
+
+Pay: $41 an hour for 32 hours a week.
+
+Nondiscrimination: The district follows Title IX and Section 504 and welcomes everyone.
+--- terms
+ASL | American Sign Language
+IEP
+RID certification | RID
+EIPA
+educational interpreting
+Deaf culture
+Code of Professional Conduct | RID Code of Professional Conduct
+transliteration
+team interpreting
+Tactile interpreting
+CART captioning | CART
+--- resume
+Interpreted ASL for 400 school meetings
+Joined IEP meetings for 30 students
+Pushed a cart at the farmers market
+--- matches
+asl: 1
+iep: 2
+
+=== field archaeologist, science, seasonal, wrapped lines
+Archaeological Field Technician (seasonal)
+
+Sandpiper Heritage Consulting needs four technicians for a pipeline survey from
+April to July.
+
+Tasks
+- Pedestrian survey and shovel testing in brush and farm fields
+- Excavate test units, screen soil, and bag and label artifacts
+- Record site forms and take notes with a Trimble GPS unit
+- Help with artifact analysis and lab washing on rain days
+
+Qualifications
+- BA in anthropology or archaeology
+- A completed field school
+- Familiarity with Section 106 and NHPA
+- Skill in stratigraphy, mapping and photography
+- HAZWOPER 40 is a plus
+
+Logistics
+Per diem and shared motel rooms. Trucks leave at 6 a.m. Email crew@example.com
+with two references.
+--- terms
+Pedestrian survey
+shovel testing
+excavation
+site forms
+Trimble GPS | Trimble
+GPS
+artifact analysis
+field school
+Section 106
+NHPA
+stratigraphy
+mapping
+photography
+HAZWOPER 40 | HAZWOPER
+--- resume
+Finished a field school and dug 60 shovel tests
+Mapped a mill site with a Trimble unit
+Shot photography for a museum catalog
+--- matches
+field school: 1
+shovel testing: 1
+photography: 3
+trimble gps: 2

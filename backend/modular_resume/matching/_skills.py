@@ -60,8 +60,8 @@ def make_name(text: str, *, typed: bool = False) -> Name:
             words.append(NameWord(word.lower, stem=stem(word.lower)))
         else:
             words.append(NameWord(word.lower))
-    if typed and len(words) == 1 and len(text) <= 2 and text.isupper():
-        mark = "^"  # "IT" and "OR" must not match "it" and "or".
+    if typed and len(words) == 1 and len(text) <= 4 and text.isupper():
+        mark = "^"  # "IT", "OR" and "CART" must not match "it", "or" and "cart".
     return Name(text, tuple(words), mark)
 
 

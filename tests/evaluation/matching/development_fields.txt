@@ -1,5 +1,6 @@
-Fictional postings from fields the skill list was not planned around. Written after the
-extractor, scored once, and never used to change it.
+Fictional postings from fields the first skill list was not planned around. Written as a
+held-out set after the first extractor and scored once: term precision 41/47, recall 41/109.
+That was below the gate, so this set became tuning data and held_out_fresh.txt replaced it.
 
 === paralegal, legal, mid level
 Litigation Paralegal

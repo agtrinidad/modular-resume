@@ -37,13 +37,17 @@ function FoundTerm({ term }: { term: JobTerm }) {
           const note = MATCHES[place.match] && `Written as "${place.written}", ${MATCHES[place.match]}`;
           return (
             <li key={index}>
-              <button
-                type="button"
-                className="finding-link"
-                onClick={() => goTo({ item_id: place.item_id, section_id: place.section_id, field: null })}
-              >
-                {place.excerpt}
-              </button>
+              {place.item_id || place.section_id ? (
+                <button
+                  type="button"
+                  className="finding-link"
+                  onClick={() => goTo({ item_id: place.item_id, section_id: place.section_id, field: null })}
+                >
+                  {place.excerpt}
+                </button>
+              ) : (
+                <p>{place.excerpt}</p>
+              )}
               {note && <p className="hint">{note}</p>}
             </li>
           );

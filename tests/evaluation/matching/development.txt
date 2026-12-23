@@ -1,4 +1,4 @@
-Fictional postings used to tune the extractor. scoring.py explains the format.
+Fictional postings used to tune the extractor. term_scoring.py explains the format.
 
 === county policy analyst, mid level, markdown headings
 ## Policy Analyst II
