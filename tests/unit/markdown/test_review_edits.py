@@ -6,7 +6,7 @@ import re
 import time
 
 import pytest
-from markdown_samples import bullet, exported, paragraph, resume, since
+from markdown_samples import bullet, exported, paragraph, resume, since, skill
 
 from modular_resume.documents._markdown_facts import changed_facts
 from modular_resume.documents.markdown_review import export_id_of, review_markdown
@@ -60,7 +60,34 @@ def test_changed_numbers_are_marked_and_not_ticked(before, after, marks) -> None
 
 def test_new_names_are_marked() -> None:
     (change,) = reviewed(lambda t: t.replace("using Python", "using Tableau and SQL")).changes
-    assert change.highlights == ["Python", "Tableau", "SQL"] and change.preselected
+    assert change.highlights == ["Python", "Tableau", "SQL"] and not change.preselected
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "marks"),
+    [
+        (
+            "Ran it for Moss Agency with SQL",
+            "Ran it for Google with SQL",
+            {"Moss", "Agency", "Google"},
+        ),
+        ("Ran it for Moss Agency with SQL", "Managed it for Moss Agency with SQL", set()),
+        ("Ran it for Moss Agency with SQL", "Using SQL, ran it for Moss Agency", set()),
+    ],
+)
+def test_changed_names_are_not_ticked_and_rewording_is(before, after, marks) -> None:
+    doc = resume()
+    doc.sections[1].entries[0].bullets[1] = bullet("b2", before)
+    (change,) = reviewed(lambda t: t.replace(before, after), doc).changes
+    assert set(change.highlights) == marks and change.preselected is not bool(marks)
+
+
+def test_added_skills_are_not_ticked() -> None:
+    doc = resume()
+    doc.sections[3].skills = [skill("k1", "Tools", "SQL")]
+    (change,) = reviewed(lambda t: t.replace(" SQL {", " SQL, Kubernetes, Tableau {"), doc).changes
+    assert change.value == ["SQL", "Kubernetes", "Tableau"]
+    assert change.highlights == ["Kubernetes", "Tableau"] and not change.preselected
 
 
 @pytest.mark.parametrize(
@@ -307,6 +334,14 @@ def test_long_remarks_are_unplaced_and_short_ones_reported() -> None:
     review = reviewed(lambda t: f"Sure!\n\n```\n{t}\n```\n\n{remark}")
     assert [w for w in review.warnings if "Sure!" in w]
     assert review.unplaced[0].text == remark.strip()
+
+
+def test_spacing_alone_does_not_match_an_empty_item() -> None:
+    doc = resume()
+    doc.sections[1].entries[0].bullets = [bullet("n1", "&#10;"), bullet("n2", "")]
+    text, _ = exported(doc, markers=False)
+    review = review_markdown(text, record=None, current=doc)
+    assert not review.changes and not review.unplaced and not review.not_returned
 
 
 def test_renamed_heading_without_markers_keeps_unique_text() -> None:

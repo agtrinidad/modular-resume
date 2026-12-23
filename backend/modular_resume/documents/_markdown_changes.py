@@ -105,6 +105,12 @@ def compare_entry(returned: Returned, current: Item, original: Item | None) -> C
     return found
 
 
+def is_same_heading(raw: str, current: Item, original: Item | None) -> bool:
+    found = Comparison()
+    _compare_heading(raw, [x for x in (current, original) if x is not None], found)
+    return not (found.edits or found.missing)
+
+
 def _compare_heading(value: str, known: list[Item], found: Comparison) -> None:
     parts = [x.strip() for x in g.split_unescaped(value, "|")]
     pairs = [(str(x.values["title"]), str(x.values["organization"])) for x in known]
@@ -177,7 +183,11 @@ def _compare_details(raws: list[str], known: list[Item], found: Comparison) -> N
         assert isinstance(texts, list)  # noqa: S101  details are always a list
         if len(raws) == len(texts) and all(map(reads_as, raws, texts)):
             return
-    found.edits.append(("details", [g.plain(x) for x in raws if g.plain(x)]))
+    details = [text for text in map(g.plain, raws) if text]
+    if details:
+        found.edits.append(("details", details))
+    elif all(map(any, lists)):
+        found.missing.append(f"Details of '{known[0].label}'")
 
 
 def _read_dates(text: str) -> DateRange | None:
@@ -269,7 +279,7 @@ def to_change(
         changed_since_export=stale,
         exported=show(exported, separator) if stale else "",
         suspicious=suspicious,
-        preselected=not (is_fact or numbers or stale or suspicious),
+        preselected=not (is_fact or numbers or highlights or stale or suspicious),
     )
 
 

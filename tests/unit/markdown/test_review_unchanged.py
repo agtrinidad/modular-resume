@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import pytest
-from hypothesis import given, settings
-from markdown_samples import documents, exported, resume
+from hypothesis import example, given, settings
+from markdown_samples import document, documents, entry, exported, resume, since
 
 from modular_resume.documents.markdown_review import export_id_of, review_markdown
+from modular_resume.schema import ResolvedSection, SectionKind
 
 
 def item_count(doc) -> int:
@@ -28,8 +29,26 @@ def test_marked_export_has_no_changes(doc) -> None:
     assert export_id_of(text) == record.export_id
 
 
+def untitled(*titles: str):
+    kind = SectionKind.entries
+    return document(
+        sections=[ResolvedSection(id=f"s{i}", kind=kind, title=t) for i, t in enumerate(titles)]
+    )
+
+
+def with_entry(doc, at=0, **content):
+    doc.sections[at].entries = [entry(f"e{at}", [], dates=since(2020, 1), **content)]
+    return doc
+
+
+# A title that spells out an entity also reads as a blank one, which another section may have.
 @settings(max_examples=300, deadline=None)
 @given(documents())
+@example(untitled("&#10;", ""))
+@example(untitled("", "&#10;", ""))
+@example(untitled("", "\u00a0"))
+@example(with_entry(untitled("", "", "\u00a0")))
+@example(with_entry(with_entry(untitled("", ""), 0, details=[""]), 1))
 def test_unmarked_export_never_invents_a_change(doc) -> None:
     text, _ = exported(doc, markers=False)
     review = review_markdown(text, record=None, current=doc)
@@ -86,6 +105,7 @@ HABITS = {
     "linked email": lambda t: t.replace("jo@example.com", "[jo@example.com](mailto:jo@example.com)"),
     "escaped markers": lambda t: t.replace("{#", "\\{#"),
     "dash in dates": lambda t: t.replace("2023-06 to present", "2023-06\u2013Present"),
+    "quoted": lambda t: "\n".join(f"> {x}".rstrip() for x in t.split("\n")),
     "trailing spaces": lambda t: t.replace("\n", "  \n"),
 }  # fmt: skip
 

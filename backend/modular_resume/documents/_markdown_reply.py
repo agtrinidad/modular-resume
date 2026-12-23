@@ -28,10 +28,18 @@ def read_reply(text: str) -> Reply:
     text = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
     lines = text.split("\n")
     lines, around = _unfenced(lines)
+    lines = _unquoted(lines)
     export_id, skip = g.front_matter(lines)
     # Skipped lines stay as blanks, so the text on either side is not joined.
     kept = [(i, "" if i in skip else line) for i, line in enumerate(lines)]
     return Reply(export_id, kept, around)
+
+
+def _unquoted(lines: list[str]) -> list[str]:
+    """Some replies quote the whole document, which puts '>' before every line."""
+    if not any(re.match(r"\s*>\s*#{1,6}\s", line) for line in lines):
+        return lines
+    return [re.sub(r"^\s*> ?", "", line) for line in lines]
 
 
 def _unfenced(lines: list[str]) -> tuple[list[str], list[str]]:
