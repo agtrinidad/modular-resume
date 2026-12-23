@@ -26,6 +26,7 @@ def test_importers_are_discovered() -> None:
     assert [p.format for p in discover("modular_resume.importers")] == [
         "docx",
         "json_resume",
+        "markdown",
         "pdf",
     ]
 

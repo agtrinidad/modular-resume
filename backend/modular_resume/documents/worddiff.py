@@ -8,7 +8,7 @@ from difflib import SequenceMatcher
 from ..schema import DiffPart
 
 # A number keeps its currency sign and percent sign, so '$1,200' changes as one word.
-_WORD = re.compile(r"\s+|[$€£¥₱]?\w+(?:[.,:/'’-]\w+)*%?|[^\w\s]")
+_WORD = re.compile(r"\s+|[$€£¥₱]?\w+(?:[.,:/'\u2019-]\w+)*%?|[^\w\s]")
 _SENTENCE = re.compile(r"[^.!?\n]*(?:[.!?\n]+\s*|$)")
 # Comparing takes time in proportion to the product of both lengths.
 _MOST_PAIRS = 1_000_000

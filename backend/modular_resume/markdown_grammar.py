@@ -23,8 +23,8 @@ Rules that keep it unambiguous:
 
 from __future__ import annotations
 
-import html
 import re
+from collections.abc import Collection, Iterable
 from typing import Literal, NamedTuple
 
 from .schema import DateRange, PartialDate
@@ -151,7 +151,15 @@ class Block(NamedTuple):
 
 def unescape(text: str) -> str:
     text = re.sub(r"\\\n *", "\n", text)
-    return _ESCAPE.sub(lambda m: m[1] or html.unescape(chr(int(m[2]))), text)
+    return _ESCAPE.sub(lambda m: m[1] or _character(m), text)
+
+
+def _character(entity: re.Match[str]) -> str:
+    """Numbers that name no character, or half of one, stay as they were typed."""
+    code = int(entity[2]) if len(entity[2]) < 9 else -1
+    if not 0 <= code <= 0x10FFFF or 0xD800 <= code <= 0xDFFF:
+        return entity.group()
+    return chr(code)
 
 
 def read_block(line: str) -> Block:
@@ -189,18 +197,22 @@ _LEADS: tuple[tuple[str, Literal["h1", "h2", "h3", "bullet"]], ...] = (
 
 def logical_lines(body: str) -> list[str]:
     """Lines of the text after the front matter, with escaped line breaks kept inside."""
-    found: list[str] = []
+    found: list[list[str]] = []
     joined = False
     for line in body.split("\n"):
         if joined:
-            found[-1] += "\n" + line
+            found[-1].append(line)
         elif line.strip():
-            found.append(line)
+            found.append([line])
         else:
             continue
-        slashes = len(line) - len(line.rstrip("\\"))
-        joined = slashes % 2 == 1
-    return found
+        joined = _breaks(line)
+    return ["\n".join(lines) for lines in found]
+
+
+def _breaks(line: str) -> bool:
+    """Ends in an unescaped backslash, which is a line break inside the text."""
+    return (len(line) - len(line.rstrip("\\"))) % 2 == 1
 
 
 def split_unescaped(text: str, mark: str) -> list[str]:
@@ -251,3 +263,226 @@ def _read(text: str) -> PartialDate:
     if found is None:
         raise ValueError(f"'{text}' is not a date such as 2024-06 or 2024")
     return PartialDate(year=int(found[1]), month=int(found[2]) if found[2] else None)
+
+
+# Reading text that people or language models have changed
+
+
+class Passage(NamedTuple):
+    """One logical line of a changed text. The text is still escaped, without its markers."""
+
+    kind: Literal["heading", "bullet", "skill", "field", "quote", "rule", "text"]
+    value: str  # without the mark in front
+    whole: str  # with it, for text that only looks like grammar because it lost an escape
+    raw: str  # with the markers too
+    level: int = 0
+    name: str = ""  # the field name, or the escaped skill label
+    markers: tuple[str, ...] = ()
+    lines: tuple[int, ...] = ()
+
+
+_ANY_MARKER = re.compile(r" ?(\\?)\{#([^\s{}\\]{1,40})\\?\} ?")
+_ONLY_MARKER = re.compile(r"\\?\{#[^\s{}\\]{1,40}\}")
+_ENDS_IN_MARKER = re.compile(r"(?<!\\)\{#[^\s{}\\]{1,40}\}$")
+_LOOSE_SKILL = re.compile(r"\*\*((?:[^\\*]|\\.)+?)(?::\*\*|\*\*:)(?:\s+(.*))?", re.DOTALL)
+_RULE = re.compile(r"([-*_])(?: ?\1){2,}")
+_HEADING = re.compile(r"(#{1,6})(?:\s+(.*))?", re.DOTALL)
+_GLYPH = re.compile(r"[\u2022\u25e6\u25aa\u2023]\s+")  # the writer leaves these unescaped
+_BULLET = re.compile(r"(?:[-*+]|\d{1,3}[.)])(?:\s+(.*))?", re.DOTALL)
+_STARTS = re.compile(
+    rf"#{{1,6}}(?:\s|$)|[-*+\u2022\u25e6\u25aa\u2023](?:\s|$)|\d{{1,3}}[.)]\s|>|\{{#"
+    rf"|\*\*(?:[^\\*]|\\.)+?(?::\*\*|\*\*:)|(?:{'|'.join(sorted(FIELDS))}):(?:\s|$)"
+)
+# After an escaped line break only these end the text: the writer escapes them there.
+_STARTS_ANYWAY = re.compile(r"#{1,6}(?:\s|$)|[-*+](?:\s|$)|>")
+_STRONG = re.compile(r"\\.|\*\*|__", re.DOTALL)
+
+
+def read_passages(lines: Iterable[tuple[int, str]], known: Collection[str] = ()) -> list[Passage]:
+    """Groups numbered lines, rejoining wrapped text and accepting other Markdown styles.
+
+    Reads what `escape` and its relatives wrote without loss. `known` holds markers to accept
+    even when their braces were escaped.
+    """
+    groups: list[tuple[list[str], list[int]]] = []
+    is_open = joined = False
+    for number, line in lines:
+        line = line.strip()
+        if not line:
+            is_open = joined = False
+            continue
+        if joined and not _STARTS_ANYWAY.match(line):
+            groups[-1][0].append("\n" + line)
+            groups[-1][1].append(number)
+        elif is_open and _continues(line, groups):
+            groups[-1][0].append(" " + line.removeprefix(">").lstrip())
+            groups[-1][1].append(number)
+        else:
+            groups.append(([line], [number]))
+        joined = _breaks(line)
+        first = groups[-1][0][0]
+        is_open = not (
+            _ENDS_IN_MARKER.search(line[-50:]) or first.startswith("#") or _RULE.fullmatch(first)
+        ) or (first.startswith("#") and len(groups[-1][0]) == 1 and "{#" not in line)
+    passages = [_passage("".join(parts), numbers, known) for parts, numbers in groups]
+    return _attach([p for p in passages if p.whole or p.markers])
+
+
+def _continues(line: str, groups: list[tuple[list[str], list[int]]]) -> bool:
+    if _ONLY_MARKER.fullmatch(line):
+        # A marker above a line belongs to that line, so the next marker starts another one.
+        return len(groups) < 2 or not _ONLY_MARKER.fullmatch("".join(groups[-2][0][:2]))
+    if groups[-1][0][0].startswith(("#", ">")):
+        return line.startswith(">") and groups[-1][0][0].startswith(">")
+    return not (_STARTS.match(line) or _RULE.fullmatch(line))
+
+
+def _passage(raw: str, numbers: list[int], known: Collection[str]) -> Passage:
+    markers: list[str] = []
+
+    def take(m: re.Match[str]) -> str:
+        if m[1] and m[2] not in known:
+            return m.group()
+        markers.append(m[2])
+        return " "
+
+    whole = _ANY_MARKER.sub(take, raw).strip()
+    if _breaks(whole):
+        whole = whole[:-1].rstrip()
+    found = tuple(dict.fromkeys(markers))
+    lines = tuple(numbers)
+
+    def make(kind: _PassageKind, value: str | None, level: int = 0, name: str = "") -> Passage:
+        value = (value or "").strip()
+        # In a skill line the same comment is one empty item, not an empty list.
+        value = "" if value == EMPTY and kind != "skill" else value
+        return Passage(kind, value, whole, raw, level, name, found, lines)
+
+    if whole.startswith(">"):
+        return make("quote", whole[1:])
+    if _RULE.fullmatch(whole):
+        return make("rule", "")
+    if m := _HEADING.fullmatch(whole):
+        return make("heading", m[2], level=len(m[1]))
+    if m := _LOOSE_SKILL.fullmatch(whole):
+        return make("skill", m[2], name=m[1])
+    if m := _BULLET.fullmatch(whole):
+        return make("bullet", m[1])
+    if found and found[0].startswith("b") and _GLYPH.match(whole):
+        return make("bullet", _GLYPH.sub("", whole))
+    if m := _FIELD.fullmatch(whole):
+        return make("skill", m[2]) if m[1] == SKILLS_FIELD else make("field", m[2], name=m[1])
+    return make("text", whole)
+
+
+_PassageKind = Literal["heading", "bullet", "skill", "field", "quote", "rule", "text"]
+
+
+def _attach(passages: list[Passage]) -> list[Passage]:
+    """Gives a marker on a line of its own to the line above it, or else to the one below."""
+    found: list[Passage] = []
+    waiting: Passage | None = None
+    for p in passages:
+        if waiting is not None:
+            if _fits(waiting, p):
+                p = _joined(waiting, p)
+            else:
+                found.append(waiting)
+            waiting = None
+        if p.markers and not p.whole:
+            if found and _fits(p, found[-1]):
+                found[-1] = _joined(found[-1], p)
+            else:
+                waiting = p
+            continue
+        found.append(p)
+    return [*found, waiting] if waiting else found
+
+
+def _fits(marker: Passage, p: Passage) -> bool:
+    if p.markers:
+        return False
+    if marker.markers[0][:1] in ("s", "e"):
+        return p.kind == "heading" and p.level > 1
+    return p.kind in ("bullet", "skill", "text")
+
+
+def _joined(first: Passage, second: Passage) -> Passage:
+    text = first if first.whole else second
+    return text._replace(
+        markers=first.markers + second.markers,
+        raw=f"{first.raw} {second.raw}",
+        lines=first.lines + second.lines,
+    )
+
+
+def without_glyph(text: str) -> str:
+    """'\u2022 text' may be a restyled bullet or a paragraph that starts that way."""
+    return _GLYPH.sub("", text, count=1) if _GLYPH.match(text) else text
+
+
+def as_field(p: Passage) -> Passage | None:
+    """The field in '**Dates:** 2021' or '- Dates: 2021', which are common restylings."""
+    if p.kind == "bullet":
+        p = _passage(p.value, list(p.lines), ())
+    if p.kind == "skill" and unescape(p.name) in FIELDS:
+        return p._replace(kind="field", name=unescape(p.name))
+    return p if p.kind == "field" else None
+
+
+def drop_strong(text: str) -> str:
+    """Removes ** and __ around emphasized words, from text that is still escaped."""
+    cut: list[int] = []
+    opened: dict[str, int] = {}
+    for m in _STRONG.finditer(text):
+        mark = m.group()
+        if mark.startswith("\\"):
+            continue
+        before, after = text[m.start() - 1 : m.start()], text[m.end() : m.end() + 1]
+        inside = mark == "__"  # snake__case is a name, not emphasis
+        closes = bool(before) and not before.isspace() and not (inside and after.isalnum())
+        opens = bool(after) and not after.isspace() and not (inside and before.isalnum())
+        if closes and mark in opened and opened[mark] + 2 < m.start():
+            cut += [opened.pop(mark), m.start()]
+        elif opens:
+            opened[mark] = m.start()
+    if not cut:
+        return text
+    pieces, last = [], 0
+    for at in sorted(cut):
+        pieces.append(text[last:at])
+        last = at + 2
+    return "".join([*pieces, text[last:]])
+
+
+def plain(text: str) -> str:
+    """The words of a passage, without escapes and added emphasis."""
+    return unescape(drop_strong(text))
+
+
+_SCHEME = re.compile(r"([A-Za-z][A-Za-z0-9+.-]*):(?!\d)")  # 'localhost:8000' has a port
+
+
+def has_safe_scheme(address: str) -> bool:
+    """Links may use http, https or mailto, or leave the scheme out."""
+    scheme = _SCHEME.match(address.strip())
+    return scheme is None or scheme[1].casefold() in ("http", "https", "mailto")
+
+
+def front_matter(lines: list[str]) -> tuple[str | None, set[int]]:
+    """(export id, indexes of the lines to skip). Models often lose part of these lines."""
+    export_id, skip = None, set()
+    for i, line in enumerate(lines):
+        line = line.strip()
+        if _HEADING.match(line):
+            break
+        named = re.fullmatch(r"export:\s*[\"']?([\w-]{1,64})[\"']?", line)
+        if named or re.fullmatch(r"format:\s*[\"']?modular-resume/\S{1,10}", line):
+            export_id = named[1] if named and export_id is None else export_id
+            skip.add(i)
+            skip |= {j for j in (i - 1, i + 1) if 0 <= j < len(lines) and _is_fence(lines[j])}
+    return export_id, skip
+
+
+def _is_fence(line: str) -> bool:
+    return bool(_RULE.fullmatch(line.strip()))

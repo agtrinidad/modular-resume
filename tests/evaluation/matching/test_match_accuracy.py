@@ -6,7 +6,7 @@ show how the matcher does on real postings, where recall will be lower.
 """
 
 import pytest
-from scoring import read_cases, score
+from term_scoring import read_cases, score
 
 
 @pytest.mark.parametrize("name", ["development.txt", "held_out.txt"])
