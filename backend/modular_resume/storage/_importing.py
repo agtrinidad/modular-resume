@@ -53,12 +53,10 @@ def _sections(section: ImportSection, add: AddItem) -> list[DocSection]:
     ]
 
 
-def build_document(
-    draft: ImportDraft, title: str, add: AddItem, find_profile: Callable[[ProfileContent], str]
-) -> DocumentInput:
+def build_document(draft: ImportDraft, title: str, add: AddItem) -> DocumentInput:
     has_profile = draft.profile != ProfileContent(name="")
     return DocumentInput(
         title=title,
-        profile=_placed(find_profile(draft.profile)) if has_profile else None,
+        profile=_placed(add(draft.profile, None)) if has_profile else None,
         sections=[made for section in draft.sections for made in _sections(section, add)],
     )

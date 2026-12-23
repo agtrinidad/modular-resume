@@ -69,7 +69,11 @@ it("holds edits made during an exclusive request, then saves on its version", as
   const save = vi.fn(async (_: string, version: number) => version + 1);
   const { queue } = setup(save);
   let finish: (version: number) => void = () => {};
-  const work = queue.exclusive(() => new Promise((resolve) => (finish = resolve)));
+  const sent: number[] = [];
+  const work = queue.exclusive((version) => {
+    sent.push(version);
+    return new Promise((resolve) => (finish = resolve));
+  });
   await vi.advanceTimersByTimeAsync(0);
   queue.change("typed meanwhile");
   expect(queue.dirty).toBe(true);
@@ -77,6 +81,7 @@ it("holds edits made during an exclusive request, then saves on its version", as
   expect(save).not.toHaveBeenCalled();
   finish(9);
   expect(await work).toBe(true);
+  expect(sent).toEqual([1]);
   await vi.advanceTimersByTimeAsync(800);
   expect(save).toHaveBeenCalledWith("typed meanwhile", 9);
 });

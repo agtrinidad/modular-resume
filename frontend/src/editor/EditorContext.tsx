@@ -2,6 +2,8 @@ import { createContext, useContext } from "react";
 import type { Schema } from "../api/client";
 import type { Content, DocItem, Draft, Library, LibraryItem } from "../document/types";
 
+export type FieldTarget = Pick<Schema["Finding"], "item_id" | "section_id" | "field">;
+
 export interface EditorApi {
   documentId: string;
   draft: Draft;
@@ -12,7 +14,12 @@ export interface EditorApi {
   /** Edits an item for this document only. */
   editContent: (item: DocItem, content: Content, field: string, factsConfirmed?: boolean) => void;
   reset: (item: DocItem) => void;
-  updateEverywhere: (item: DocItem) => Promise<void>;
+  /** `agreed` skips the question when the user has already answered it. */
+  updateEverywhere: (item: DocItem, agreed?: boolean) => Promise<void>;
+  /** Registers typing that is not in the draft yet, so leaving applies it first. Null when done. */
+  hold: (id: string, apply: (() => Promise<void>) | null) => void;
+  /** Opens the field and puts the cursor in it. */
+  goTo: (target: FieldTarget) => void;
   /** Saves new text to the library first and returns the item to place here. */
   create: (content: Content, parentId?: string | null) => Promise<LibraryItem>;
   refreshLibrary: () => Promise<void>;

@@ -18,6 +18,7 @@ from ..interfaces import InvalidInputError, repo_or_package_dir
 from ..schema import (
     FitResult,
     LayoutSettings,
+    PageSpot,
     Preview,
     RenderInput,
     ResolvedDocument,
@@ -41,6 +42,7 @@ class _Layout:
     pages: list[bytes]
     end_page: int
     end_y: float
+    spots: list[dict[str, Any]]
 
 
 class _Engine:
@@ -108,7 +110,7 @@ class _Engine:
                 "See docs/templates.md."
             )
         end = found[-1]["value"]
-        return _Layout(pages, int(end["page"]), float(end["y"]))
+        return _Layout(pages, int(end["page"]), float(end["y"]), end.get("spots", []))
 
 
 class TypstRenderer:
@@ -163,6 +165,7 @@ class TypstRenderer:
             page_limit=layout.page_limit,
             overflow_lines=overflow,
             fill_percent=round(100 * used / room, 1),
+            spots=_spots(found.spots, document, _line_height(layout)),
         )
 
     def pdf(self, document: ResolvedDocument, *, timestamp: int) -> bytes:
@@ -196,6 +199,27 @@ class TypstRenderer:
             folder = Path(name)
             unpack(template_archive, folder)
             return _Engine(folder).pdf(document, timestamp)
+
+
+def _spots(marks: list[dict[str, Any]], document: ResolvedDocument, line: float) -> list[PageSpot]:
+    """A mark reports the top of its line at the start of one, and the baseline further along."""
+    found: list[PageSpot] = []
+    for mark in marks:
+        page, x, y = int(mark["page"]), float(mark["x"]), float(mark["y"])
+        last = found[-1] if found else None
+        if last and last.page == page and x > last.x and 0 < y - last.y < line:
+            y = last.y
+        found.append(
+            PageSpot(
+                page=page,
+                x=round(x, 1),
+                y=round(y, 1),
+                item_id=mark["item"],
+                section_id=mark["section"],
+                field=mark["field"],
+            )
+        )
+    return found
 
 
 def _line_height(layout: LayoutSettings) -> float:

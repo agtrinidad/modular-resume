@@ -89,12 +89,15 @@ def test_text(document) -> None:
 
 def test_text_condensed_origin_and_letter(document) -> None:
     document.sections[1].condensed = True
+    document.sections[1].entries[0].content.descriptor = "Contract"
     document.sections[2] = ResolvedSection(
         id="x", kind=SectionKind.bullets, title="Highlights", bullets=[bullet("Did it", "at Moss")]
     )
     document.letter = LetterBody(salutation="Dear Sam,", paragraphs=["One.", "Two."])
     text = to_text(document)
-    assert "Fernhill Housing Trust, Program Analyst, June 2024 - Present\nMarlowe" in text
+    assert (
+        "Fernhill Housing Trust, Program Analyst (Contract), June 2024 - Present\nMarlowe" in text
+    )
     assert "HIGHLIGHTS\n- Did it (at Moss)" in text
     assert text.endswith("Dear Sam,\n\nOne.\n\nTwo.\n\nSincerely,\nRowan Okafor-Lind\n")
 
@@ -102,7 +105,8 @@ def test_text_condensed_origin_and_letter(document) -> None:
 def test_json_is_lossless(document) -> None:
     document.letter = LetterBody(paragraphs=["One."])
     file = JSON.export(document, "Rowan")
-    assert from_json(file.data.decode()) == document
+    assert from_json(file.data.decode()) == document.model_copy(update={"title": ""})
+    assert b"Private title" not in file.data
     whole = json.loads(file.data)
     assert (whole["format"], whole["version"]) == ("modular-resume-document", 1)
     whole["version"] = 2

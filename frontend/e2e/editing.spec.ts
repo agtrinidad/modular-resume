@@ -101,9 +101,10 @@ test("undo and redo cover typing, and a second document sees shared updates", as
   await page.getByRole("button", { name: "More for bullet 1" }).first().click();
   await page.getByRole("button", { name: "Update everywhere (used in 2)" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("This changes 2 documents");
-  await dialog.getByRole("button", { name: "Update 2 documents" }).click();
-  await expect(page.getByText("Updated in 2 documents")).toBeVisible();
+  await expect(dialog).toContainText("This changes 1 document:");
+  await expect(dialog).toContainText("keep their own text:Sample resume (copy)");
+  await dialog.getByRole("button", { name: "Update 1 document" }).click();
+  await expect(page.getByText("Updated in 1 document. 1 other keeps its own text")).toBeVisible();
   await expect(page.getByText("Edited here")).toHaveCount(0);
   await expect(bullet).toHaveValue(`${FIRST} weekly`);
 
@@ -130,6 +131,112 @@ test("asks before changing a fact", async ({ page }) => {
   await dialog.getByRole("button", { name: "Yes, change it here" }).click();
   await expect(entry.getByRole("heading", { level: 3 })).toHaveText("Fernhill Housing Trust, Senior Analyst");
   await expect(savedStatus(page)).toHaveText("Saved");
+});
+
+test("a correction can go to every document in one step", async ({ page }) => {
+  await openSample(page);
+  const entry = page.locator(".entry-card", { hasText: "Fernhill Housing Trust" });
+  await entry.getByRole("button", { name: /^Change dates/ }).click();
+  await expect(entry.getByLabel("Start year")).toBeFocused();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("2023");
+  await entry.getByLabel("Location").focus();
+  await page.getByRole("dialog").getByRole("button", { name: "Change it everywhere" }).click();
+  await expect(page.getByText("Updated in 1 document")).toBeVisible();
+  await expect(entry.getByText("Shared").first()).toBeVisible();
+  const years = await mock(page, (s) =>
+    [...s.library.values()].flatMap((i) => (i.content.kind === "entry" && i.content.organization.startsWith("Fernhill") ? [i.content.dates?.start?.year] : [])),
+  );
+  expect(years).toEqual([2023]);
+});
+
+test("a fact still being typed is not lost by leaving", async ({ page }) => {
+  await openSample(page);
+  const entry = page.locator(".entry-card", { hasText: "Fernhill Housing Trust" });
+  await entry.getByText("Edit entry details").click();
+  await entry.getByLabel("Title").fill("Senior Analyst");
+  await expect(savedStatus(page)).toHaveText("Unsaved changes");
+  const asked = page.waitForEvent("dialog").then(async (d) => (await d.dismiss(), d.type()));
+  // Dismissing keeps the page open, which Playwright reports as a failed reload.
+  await page.reload({ timeout: 1500 }).catch(() => undefined);
+  expect(await asked).toBe("beforeunload");
+  // The Back button moves no focus, so only the leave guard can catch it.
+  await page.evaluate(() => { globalThis.location.hash = "/library"; });
+  await page.getByRole("dialog").getByRole("button", { name: "Yes, change it here" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Library" })).toBeVisible();
+  await page.getByRole("link", { name: "Documents" }).click();
+  await page.getByRole("link", { name: "Sample resume", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Fernhill Housing Trust, Senior Analyst" })).toBeVisible();
+});
+
+test("update everywhere refuses when another window saved first", async ({ page }) => {
+  await openSample(page);
+  await line(page, "Bullet 1").first().fill("Mine with 1 number");
+  await expect(savedStatus(page)).toHaveText("Saved");
+  await mock(page, (s) => s.editElsewhere([...s.documents.keys()][0]!));
+  await page.getByRole("button", { name: "More for bullet 1" }).first().click();
+  await page.getByRole("button", { name: "Update everywhere (used in 1)" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Update 1 document" }).click();
+  await expect(page.getByText(/^Not updated: This was changed somewhere else/)).toBeVisible();
+  expect(await mock(page, (s) => [...s.library.values()].some((i) => i.content.kind === "bullet" && i.content.text.startsWith("Mine")))).toBe(false);
+});
+
+test("clicking the page opens the field that printed the text", async ({ page }) => {
+  await openSample(page);
+  const click = async (text: string) => {
+    const spot = await page.evaluate(async (wanted) => {
+      const image = document.querySelector<HTMLImageElement>("img.paper")!;
+      const svg = new DOMParser().parseFromString(await (await fetch(image.src)).text(), "image/svg+xml").documentElement;
+      const found = [...svg.querySelectorAll("text")].find((t) => t.textContent!.startsWith(wanted))!;
+      const scale = image.getBoundingClientRect().width / Number(svg.getAttribute("width"));
+      return { x: (Number(found.getAttribute("x")) + (found.getAttribute("text-anchor") === "end" ? -20 : 10)) * scale, y: (Number(found.getAttribute("y")) - 3) * scale };
+    }, text);
+    await page.locator("img.paper").first().click({ position: spot });
+  };
+  await click("Built a weekly");
+  await expect(line(page, "Bullet 1").first()).toBeFocused();
+  await click("June 2024");
+  await expect(page.locator("input:focus")).toHaveAttribute("data-field", "dates");
+  await page.getByRole("button", { name: "Skills", exact: true }).first().click();
+  await click("Rowan Okafor");
+  await expect(page.locator("input:focus")).toHaveValue("Rowan Okafor-Lind");
+  await click("EXPERIENCE");
+  await expect(page.locator(".section-head button:focus")).toHaveText("Experience");
+});
+
+test("Enter adds a bullet below, and Backspace removes an empty one", async ({ page }) => {
+  await openSample(page);
+  const entry = page.locator(".entry-card", { hasText: "Fernhill Housing Trust" });
+  await line(entry, "Bullet 1").press("Enter");
+  await page.keyboard.type("Second of 4");
+  await page.keyboard.press("Enter");
+  await expect(line(entry, "Bullet 2")).toHaveValue("Second of 4");
+  await page.keyboard.type("Third of 5");
+  await page.keyboard.press("Enter");
+  await expect(line(entry, "Bullet 3")).toHaveValue("Third of 5");
+  await page.keyboard.press("Escape");
+  await expect(line(entry, "Bullet 3")).toBeFocused();
+  await line(entry, "Bullet 3").fill("");
+  await expect(entry.getByText("Empty, so it is not printed")).toBeVisible();
+  await page.keyboard.press("Backspace");
+  await expect(line(entry, "Bullet 5")).toHaveCount(0);
+  await expect(line(entry, "Bullet 2")).toBeFocused();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(line(entry, "Bullet 5")).toHaveCount(1);
+});
+
+test("small windows keep the view buttons in reach and each view's place", async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 450 });
+  await openSample(page);
+  const views = page.getByRole("group", { name: "Show" });
+  await line(page, "Bullet 2").first().focus();
+  await page.waitForTimeout(100);
+  const before = await page.evaluate(() => scrollY);
+  expect(before).toBeGreaterThan(300);
+  await views.getByRole("button", { name: "Page" }).click();
+  await expect(page.locator("img.paper").first()).toBeInViewport();
+  await views.getByRole("button", { name: "Edit" }).click();
+  expect(await page.evaluate(() => scrollY)).toBe(before);
 });
 
 test("recovers from a failed save and from a conflict", async ({ page }) => {
@@ -252,7 +359,7 @@ test("lays out, fits and keeps the last page when the preview fails", async ({ p
 test("a check leads to its field, and can be dismissed and restored", async ({ page }) => {
   await openSample(page);
   const checks = page.getByRole("region", { name: "Checks" });
-  await page.getByRole("button", { name: "Experience", exact: true }).click();
+  await page.locator(".section-head").getByRole("button", { name: "Experience", exact: true }).click();
   await checks.getByRole("button", { name: "This bullet has no number", exact: true }).click();
   await expect(page.locator("textarea:focus")).toHaveValue(/^Wrote the grant application/);
   await checks.getByRole("button", { name: "Three Rivers University has no start date", exact: true }).click();

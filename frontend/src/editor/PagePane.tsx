@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, unwrap, type Schema } from "../api/client";
 import { updateItem } from "../document/edit";
+import { spotAt } from "../document/spots";
 import type { Layout } from "../document/types";
 import { SelectField } from "../ui/fields";
 import { AlertIcon } from "../ui/Icons";
@@ -23,7 +24,15 @@ const ZOOMS = [
 type Zoom = (typeof ZOOMS)[number][0];
 
 /** An image, never injected markup, so nothing in the page can run or restyle the app. */
-function PageImage({ svg, number, count, zoom, paper }: { svg: string; number: number; count: number; zoom: Zoom; paper: Layout["paper"] }) {
+function PageImage({ svg, number, count, zoom, paper, onPick }: {
+  svg: string;
+  number: number;
+  count: number;
+  zoom: Zoom;
+  paper: Layout["paper"];
+  /** Where the click landed, in points. */
+  onPick?: (x: number, y: number) => void;
+}) {
   const [url, setUrl] = useState<string>();
   useEffect(() => {
     const next = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
@@ -33,7 +42,13 @@ function PageImage({ svg, number, count, zoom, paper }: { svg: string; number: n
   const [width, height] = PAPER_PT[paper].map((pt) => Math.round(pt * PX_PER_PT)) as [number, number];
   return (
     <img
-      className="paper"
+      className={onPick ? "paper paper-live" : "paper"}
+      // A shortcut for the mouse. The outline reaches every field by keyboard.
+      onClick={(event) => {
+        const box = event.currentTarget.getBoundingClientRect();
+        const [wide, high] = PAPER_PT[paper];
+        onPick?.(((event.clientX - box.left) / box.width) * wide, ((event.clientY - box.top) / box.height) * high);
+      }}
       src={url}
       width={width}
       height={height}
@@ -49,11 +64,12 @@ function pageSummary(preview: Schema["Preview"]): string {
 }
 
 function FitReport({ result, onClose }: { result: Schema["FitResult"]; onClose: () => void }) {
-  const { draft, change, say } = useEditor();
+  const { draft, change, say, goTo } = useEditor();
   const hidden = new Set(
     draft.sections.flatMap((s) => s.items.flatMap((i) => [i, ...i.children])).filter((i) => !i.visible).map((i) => i.id),
   );
-  const suggestions = result.suggestions ?? [];
+  const cuts = (result.suggestions ?? []).filter((s) => s.cut_words > 0);
+  const suggestions = (result.suggestions ?? []).filter((s) => s.cut_words === 0);
   return (
     <div className="notice fit-report">
       <div className="stack-small">
@@ -68,9 +84,31 @@ function FitReport({ result, onClose }: { result: Schema["FitResult"]; onClose: 
             ))}
           </ul>
         )}
+        {cuts.length > 0 && (
+          <>
+            <p>These run just past a line, so a small cut saves a whole one:</p>
+            <ul className="plain">
+              {cuts.map((s) => (
+                <li key={s.item_id} className="pick-row">
+                  <p>
+                    {s.text} (about {s.cut_words === 1 ? "1 word" : `${s.cut_words} words`} too long)
+                  </p>
+                  <button
+                    type="button"
+                    className="btn"
+                    aria-label={`Edit bullet: ${s.text}`}
+                    onClick={() => goTo({ item_id: s.item_id, section_id: null, field: "text" })}
+                  >
+                    Edit
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {suggestions.length > 0 && (
           <>
-            <p>Hiding a bullet would save space. Nothing is hidden unless you choose it.</p>
+            <p>Hiding a bullet also saves space. Later bullets without a figure come first. Nothing is hidden unless you choose it.</p>
             <ul className="plain">
               {suggestions.map((s) => (
                 <li key={s.item_id} className="pick-row">
@@ -103,7 +141,7 @@ function FitReport({ result, onClose }: { result: Schema["FitResult"]; onClose: 
 }
 
 export function PagePane() {
-  const { draft, change } = useEditor();
+  const { draft, change, goTo } = useEditor();
   const [zoom, setZoom] = useState<Zoom>("fit");
   const [report, setReport] = useState<Schema["FitResult"] | null>(null);
   const fit = useAction();
@@ -115,6 +153,14 @@ export function PagePane() {
   const { data } = preview;
   const over = data?.overflow_lines ?? 0;
   const tooLong = !!data?.page_limit && data.page_count > data.page_limit;
+  const spots = data?.spots ?? [];
+  const pick = (page: number) => (x: number, y: number) => {
+    const spot = spotAt(spots, page, x, y);
+    if (!spot) return;
+    // The page has no id for the contact details; a document has only one set.
+    const item_id = spot.item_id === "profile" ? draft.profile?.id : spot.item_id;
+    goTo({ item_id: item_id ?? null, section_id: spot.section_id ?? null, field: spot.field });
+  };
   const runFit = () =>
     fit.run(async () => {
       const result = await unwrap(api.POST("/api/drafts/fit", { body: draft }));
@@ -127,6 +173,7 @@ export function PagePane() {
         <SelectField label="Zoom" value={zoom} onChange={setZoom} options={ZOOMS} />
         <div className="page-facts" aria-live="polite">
           {data && <p>{pageSummary(data)}</p>}
+          {spots.length > 0 && <p className="hint">Click the page to edit that text</p>}
           {(over > 0 || tooLong) && (
             <p className="over">
               <AlertIcon /> {over > 0 ? `Over by ${over === 1 ? "1 line" : `${over} lines`}` : "Over the page limit"}
@@ -150,7 +197,7 @@ export function PagePane() {
       {data && (
         <div className="papers" tabIndex={0} role="group" aria-label="Page preview" aria-busy={preview.pending}>
           {data.pages.map((svg, index) => (
-            <PageImage key={index} svg={svg} number={index + 1} count={data.pages.length} zoom={zoom} paper={draft.layout.paper} />
+            <PageImage key={index} svg={svg} number={index + 1} count={data.pages.length} zoom={zoom} paper={draft.layout.paper} onPick={spots.length > 0 ? pick(index + 1) : undefined} />
           ))}
         </div>
       )}

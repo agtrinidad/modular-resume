@@ -84,6 +84,10 @@ Finish the file with this line. The app uses it to measure how full the page is:
 #context [#metadata((page: here().page(), y: here().position().y / 1pt)) <document-end>]
 ```
 
+## Let people click the page
+
+Optional. In the preview, a click opens the field that printed the text. Classic does this with `mark(item_id, field)` just before each piece of text, and lists the marks in the last line of the file. Copy both. Leave no space before `<spot>`: it would print in the middle of a line. A template without marks works, but clicks do nothing.
+
 ## Details that are easy to miss
 
 - **Spacing.** Use the numbers in `lay`. "Fit to page" works by changing them, so a fixed size in the template cannot be reduced.

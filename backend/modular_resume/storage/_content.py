@@ -66,19 +66,9 @@ def library_item(library: Library, item: DocItem, kind: str) -> LibraryItem:
     return found
 
 
-def shown_text(item: DocItem, content: BulletContent | TextContent, library: Library) -> str:
+def shown_text(item: DocItem, content: BulletContent | TextContent) -> str:
     picked = next((p for p in content.phrasings if p.id == item.phrasing_id), None)
-    if picked is None:
-        return content.text
-    if item.mode == "edited" and item.override is not None:
-        # An editor may type into `text` while an alternate wording is selected. The wording that
-        # differs from the source is the one the user edited, so that is the one to show.
-        source = library.content_at(item.library_id, item.source_revision)
-        if isinstance(source, BulletContent | TextContent):
-            before = next((p for p in source.phrasings if p.id == picked.id), None)
-            if before is not None and before.text == picked.text and source.text != content.text:
-                return content.text
-    return picked.text
+    return content.text if picked is None else picked.text
 
 
 def _content(library: Library, item: DocItem, kind: str) -> LibraryContent:
@@ -93,7 +83,7 @@ def _content(library: Library, item: DocItem, kind: str) -> LibraryContent:
 def _bullet(library: Library, item: DocItem) -> ResolvedBullet:
     content = _content(library, item, "bullet")
     assert isinstance(content, BulletContent)  # noqa: S101
-    text = shown_text(item, content, library)
+    text = shown_text(item, content)
     origin = ""
     if item.show_origin:
         bullet = library.find(item.library_id)
@@ -110,6 +100,12 @@ def _bullet(library: Library, item: DocItem) -> ResolvedBullet:
     )
 
 
+def _bullets(library: Library, items: list[DocItem]) -> list[ResolvedBullet]:
+    """A cleared bullet would otherwise print as a lone bullet mark."""
+    shown = (_bullet(library, item) for item in items if item.visible)
+    return [bullet for bullet in shown if bullet.text.strip()]
+
+
 def _section(library: Library, section: DocSection) -> ResolvedSection:
     result = ResolvedSection(
         id=section.id, kind=section.kind, title=section.title, condensed=section.condensed
@@ -118,16 +114,17 @@ def _section(library: Library, section: DocSection) -> ResolvedSection:
         if not item.visible:
             continue
         if section.kind is SectionKind.bullets:
-            result.bullets.append(_bullet(library, item))
+            result.bullets.extend(_bullets(library, [item]))
             continue
         content = _content(library, item, ITEM_KIND[section.kind])
         ids = {"item_id": item.id, "library_id": item.library_id}
         if isinstance(content, EntryContent):
-            bullets = [_bullet(library, child) for child in item.children if child.visible]
+            bullets = _bullets(library, item.children)
             result.entries.append(ResolvedEntry(**ids, content=content, bullets=bullets))
         elif isinstance(content, TextContent):
-            text = shown_text(item, content, library)
-            result.texts.append(ResolvedText(**ids, content=TextContent(text=text), text=text))
+            text = shown_text(item, content)
+            if text.strip():
+                result.texts.append(ResolvedText(**ids, content=TextContent(text=text), text=text))
         elif isinstance(content, SkillContent):
             result.skills.append(ResolvedSkill(**ids, content=content))
     return result
@@ -161,6 +158,13 @@ def printed_content(document: ResolvedDocument) -> Any:
         return [strip(v) for v in value] if isinstance(value, list) else value
 
     return strip(document.model_dump(mode="json", exclude={"title"}))
+
+
+def printed_key(content: LibraryContent) -> str:
+    """Equal for two library items that print the same. Alternate wordings do not count."""
+    if isinstance(content, BulletContent | TextContent):
+        return f"{content.kind}:{content.text}"
+    return content.model_dump_json()
 
 
 def validate(document: DocumentInput, library: Library) -> None:
@@ -209,14 +213,13 @@ def promoted(item: DocItem, latest: LibraryContent, library: Library) -> Library
         return override
     source = library.content_at(item.library_id, item.source_revision)
     base = source if isinstance(source, BulletContent | TextContent) else latest
-    shown = shown_text(item, override, library)
     before = {p.id: p for p in base.phrasings}
     merged = {p.id: p for p in latest.phrasings}
     merged.update({p.id: p for p in override.phrasings if before.get(p.id) != p})
-    picked = merged.get(item.phrasing_id or "")
-    text = shown
+    picked = next((p for p in override.phrasings if p.id == item.phrasing_id), None)
+    text = override.text
     if picked is not None:
-        merged[picked.id] = picked.model_copy(update={"text": shown})
-        main_edited = override.text not in {base.text, shown}
-        text = override.text if main_edited else latest.text
+        # The user looked at the selected wording, so a main text left alone stays the library's.
+        merged[picked.id] = picked
+        text = override.text if override.text != base.text else latest.text
     return latest.model_copy(update={"text": text, "phrasings": list(merged.values())})

@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { contentLabel, contentOf, withWording, wordingOf } from "../document/content";
-import { updateItem } from "../document/edit";
+import { addItems, newItem, removeItem, updateItem } from "../document/edit";
 import type { DocItem } from "../document/types";
 import { SkillFields } from "../ui/ContentFields";
 import { AreaField, SelectField } from "../ui/fields";
+import { Composer } from "./AddContent";
 import { useEditor } from "./EditorContext";
 import { ItemActions, type PlacedProps } from "./ItemActions";
 import { ItemNotices, StateLabel } from "./ItemState";
+import { focusField } from "./reveal";
 import { SortableRow } from "./SortableList";
 
 const shorten = (text: string) => (text.length > 60 ? `${text.slice(0, 57)}...` : text);
@@ -27,12 +29,36 @@ function WordingSelect({ item }: { item: DocItem }) {
 }
 
 /** A bullet, paragraph or skill line, edited in place. */
-export function LineItem({ noun, canShowOrigin, ...placed }: PlacedProps & { noun: string; canShowOrigin?: boolean }) {
+export function LineItem({ noun, canShowOrigin, parentId, ...placed }: PlacedProps & {
+  noun: string;
+  canShowOrigin?: boolean;
+  /** The entry in the library that a bullet belongs to. */
+  parentId?: string;
+}) {
   const { item, index } = placed;
-  const { library, change, editContent } = useEditor();
+  const { library, change, create, editContent, say } = useEditor();
   const [actions, setActions] = useState(false);
   const content = contentOf(item, library);
   const name = `${noun} ${index + 1}`;
+  const [adding, setAdding] = useState(false);
+  const last = useRef(item.id);
+  const kind = content?.kind === "text" ? "text" : "bullet";
+  // A bullet in a mixed section names its entry, which only the full form asks for.
+  const canAdd = kind === "text" || !!parentId;
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>, text: string) => {
+    if (event.key === "Enter" && canAdd) {
+      last.current = item.id;
+      setAdding(true);
+    }
+    // Not while Backspace is held down, which is how a line gets cleared.
+    if (event.key !== "Backspace" || text !== "" || event.repeat) return;
+    event.preventDefault();
+    const row = event.currentTarget.closest("[data-item]");
+    const near = (row?.previousElementSibling ?? row?.nextElementSibling)?.getAttribute("data-item");
+    change((old) => removeItem(old, item.id));
+    say("Removed from this document. It is still in your library, and Undo brings it back.");
+    if (near) requestAnimationFrame(() => focusField({ item_id: near, section_id: null, field: "text" }));
+  };
   return (
     <SortableRow
       row={{ id: item.id, name: contentLabel(content, item.phrasing_id) }}
@@ -77,6 +103,8 @@ export function LineItem({ noun, canShowOrigin, ...placed }: PlacedProps & { nou
                 name="text"
                 singleParagraph
                 value={wordingOf(content, item.phrasing_id)}
+                hint={wordingOf(content, item.phrasing_id).trim() ? undefined : "Empty, so it is not printed"}
+                onKeyDown={(event) => onKeyDown(event, wordingOf(content, item.phrasing_id))}
                 onChange={(text) => editContent(item, withWording(content, item.phrasing_id, text), "text")}
               />
             )}
@@ -84,6 +112,21 @@ export function LineItem({ noun, canShowOrigin, ...placed }: PlacedProps & { nou
             <WordingSelect item={item} />
           </div>
           <ItemNotices item={item} />
+          {adding && (
+            <Composer
+              kind={kind}
+              onDone={() => {
+                setAdding(false);
+                focusField({ item_id: last.current, section_id: null, field: "text" });
+              }}
+              onAdd={async (text) => {
+                const placedItem = newItem(await create({ kind, text, phrasings: [] }, parentId ?? null));
+                const after = last.current;
+                change((old) => addItems(old, placed.listId, [placedItem], after));
+                last.current = placedItem.id;
+              }}
+            />
+          )}
           {actions && <ItemActions {...placed} canShowOrigin={canShowOrigin} />}
         </>
       )}

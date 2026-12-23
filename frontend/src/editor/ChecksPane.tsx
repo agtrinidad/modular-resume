@@ -21,13 +21,12 @@ const CATEGORIES: [Schema["CheckCategory"], string][] = [
 const SEVERITY: Record<Schema["Severity"], string> = { error: "Problem", suggestion: "Suggestion", note: "Note" };
 const ORDER: Schema["Severity"][] = ["error", "suggestion", "note"];
 
-function FindingRow({ finding, rule, onGo, onChanged }: {
+function FindingRow({ finding, rule, onChanged }: {
   finding: Finding;
   rule: Schema["RuleInfo"] | undefined;
-  onGo: (finding: Finding) => void;
   onChanged: () => void;
 }) {
-  const { documentId } = useEditor();
+  const { documentId, goTo } = useEditor();
   const [dismissing, setDismissing] = useState(false);
   const [reason, setReason] = useState("");
   const { busy, error, run } = useAction();
@@ -40,7 +39,7 @@ function FindingRow({ finding, rule, onGo, onChanged }: {
       <p className="severity">
         <SeverityIcon severity={finding.severity} /> {SEVERITY[finding.severity]}
       </p>
-      <button type="button" className="finding-link" onClick={() => onGo(finding)}>
+      <button type="button" className="finding-link" onClick={() => goTo(finding)}>
         {finding.message}
       </button>
       {finding.excerpt && <blockquote>{finding.excerpt}</blockquote>}
@@ -88,10 +87,9 @@ function FindingRow({ finding, rule, onGo, onChanged }: {
 interface Props {
   presetId: string | null;
   onPreset: (id: string | null) => void;
-  onGo: (finding: Finding) => void;
 }
 
-export function ChecksPane({ presetId, onPreset, onGo }: Props) {
+export function ChecksPane({ presetId, onPreset }: Props) {
   const { draft, documentId } = useEditor();
   const presets = usePresets();
   const rules = useQuery({ queryKey: ["rules"], queryFn: () => unwrap(api.GET("/api/rules")), staleTime: Infinity });
@@ -108,7 +106,6 @@ export function ChecksPane({ presetId, onPreset, onGo }: Props) {
           key={`${finding.rule_id}-${finding.item_id}-${finding.field}-${finding.excerpt}-${index}`}
           finding={finding}
           rule={byId.get(finding.rule_id)}
-          onGo={onGo}
           onChanged={report.refresh}
         />
       ))}

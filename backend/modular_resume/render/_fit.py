@@ -17,6 +17,9 @@ from ..schema import (
 )
 
 MAX_SUGGESTIONS = 5
+# Trimming more than this is a rewrite, not a small cut.
+MAX_CUT_WORDS = 4
+MAX_CUTS = 3
 # Long bullets have the most lines, so probing the longest ones is enough.
 MAX_PROBES = 40
 
@@ -113,13 +116,19 @@ def describe(before: LayoutSettings, after: LayoutSettings) -> list[str]:
 def suggestions(
     document: ResolvedDocument, height: Callable[[ResolvedDocument], float], line_height: float
 ) -> list[FitSuggestion]:
-    """Measures each bullet alone, which works for any template."""
-    bullets = [
-        bullet
+    """Small cuts first, then bullets to hide. Measures each alone, so any template works.
+
+    A resume lists what matters most first, and a figure is often the strongest part of it, so
+    bullets without one, from the last entries, are offered before the others.
+    """
+    groups = [
+        group
         for section in document.sections
         if not section.condensed
-        for bullet in (*section.bullets, *(b for e in section.entries for b in e.bullets))
+        for group in (section.bullets, *(e.bullets for e in section.entries))
     ]
+    place = {bullet.item_id: index for index, group in enumerate(groups) for bullet in group}
+    bullets = [bullet for group in groups for bullet in group]
 
     def alone(bullet: ResolvedBullet) -> float:
         section = ResolvedSection(id="probe", kind=SectionKind.bullets, title="", bullets=[bullet])
@@ -131,15 +140,41 @@ def suggestions(
     if not longest:
         return []
     one_line = alone(longest[0].model_copy(update={"text": "x", "origin": ""}))
-    found = [
-        FitSuggestion(
-            item_id=bullet.item_id,
-            text=bullet.text,
-            lines_saved=1 + round((alone(bullet) - one_line) / line_height),
-        )
-        for bullet in longest
+
+    def lines(bullet: ResolvedBullet) -> int:
+        return 1 + round((alone(bullet) - one_line) / line_height)
+
+    def least_cut(bullet: ResolvedBullet, whole: int) -> int:
+        """The fewest words off the end that save a line, or 0."""
+        words = bullet.text.split()
+
+        def saves(count: int) -> bool:
+            return lines(bullet.model_copy(update={"text": " ".join(words[:-count])})) < whole
+
+        if whole < 2 or len(words) <= MAX_CUT_WORDS or not saves(MAX_CUT_WORDS):
+            return 0
+        return next(count for count in range(1, MAX_CUT_WORDS + 1) if saves(count))
+
+    sizes = {bullet.item_id: lines(bullet) for bullet in longest}
+    hides = [
+        FitSuggestion(item_id=b.item_id, text=b.text, lines_saved=sizes[b.item_id]) for b in longest
     ]
-    return sorted(found, key=lambda s: s.lines_saved, reverse=True)[:MAX_SUGGESTIONS]
+    hides.sort(key=lambda s: (_has_figure(s.text), -place[s.item_id], -s.lines_saved))
+    cuts: list[FitSuggestion] = []
+    for bullet in longest:
+        count = least_cut(bullet, sizes[bullet.item_id])
+        if count:
+            cuts.append(
+                FitSuggestion(
+                    item_id=bullet.item_id, text=bullet.text, lines_saved=1, cut_words=count
+                )
+            )
+    cuts.sort(key=lambda s: s.cut_words)
+    return [*cuts[:MAX_CUTS], *hides[:MAX_SUGGESTIONS]]
+
+
+def _has_figure(text: str) -> bool:
+    return any(character.isdigit() for character in text)
 
 
 def fit(

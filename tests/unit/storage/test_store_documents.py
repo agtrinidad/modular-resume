@@ -160,7 +160,7 @@ def test_update_everywhere_updates_other_documents(store: Store) -> None:
     other = store.create_document(bullets_document(use(item)))
     placed = use(item, mode="edited", override=BulletContent(text="Better"))
     document = store.create_document(bullets_document(placed))
-    result = store.update_everywhere(document.id, placed.id)
+    result = store.update_everywhere(document.id, placed.id, 1)
     after = result.sections[0].items[0]
     assert (after.mode, after.override, after.source_revision, result.version) == (
         "shared",
@@ -170,9 +170,38 @@ def test_update_everywhere_updates_other_documents(store: Store) -> None:
     )
     assert texts(store, store.get_document(other.id)) == ["Better"]
     with pytest.raises(InvalidInputError):
-        store.update_everywhere(document.id, placed.id)
+        store.update_everywhere(document.id, placed.id, 2)
     with pytest.raises(NotFoundError):
-        store.update_everywhere(document.id, "missing")
+        store.update_everywhere(document.id, "missing", 2)
+
+
+def test_update_everywhere_refuses_a_stale_tab(store: Store) -> None:
+    item = bullet(store, "Old")
+    placed = use(item, mode="edited", override=BulletContent(text="First tab"))
+    document = store.create_document(bullets_document(placed))
+    document.sections[0].items[0].override = BulletContent(text="Second tab")
+    store.save_document(document)
+    with pytest.raises(ConflictError):
+        store.update_everywhere(document.id, placed.id, 1)
+    assert store.get_item(item.id).content == BulletContent(text="Old")
+
+
+def test_usage_says_which_documents_keep_their_own_text(store: Store) -> None:
+    item = bullet(store)
+    own = use(item, mode="edited", override=BulletContent(text="Mine"))
+    edited = store.create_document(bullets_document(own))
+    shared = store.create_document(bullets_document(use(item)))
+    both = store.create_document(
+        bullets_document(use(item), own.model_copy(update={"id": "another"}))
+    )
+    kept = {use.id: use.keeps_own_text for use in store.usage(item.id)}
+    assert kept == {edited.id: True, shared.id: False, both.id: False}
+
+
+def test_blank_lines_are_not_printed(store: Store) -> None:
+    blank = use(bullet(store), mode="edited", override=BulletContent(text=" "))
+    document = store.create_document(bullets_document(blank, use(bullet(store, "Kept"))))
+    assert texts(store, document) == ["Kept"]
 
 
 def test_update_everywhere_keeps_other_phrasings(store: Store) -> None:
@@ -183,28 +212,35 @@ def test_update_everywhere_keeps_other_phrasings(store: Store) -> None:
     # Added to the library after this copy was edited.
     three = Phrasing(text="Three")
     edit(store, item, BulletContent(text="Main", phrasings=[one, two, three]))
-    store.update_everywhere(document.id, placed.id)
+    store.update_everywhere(document.id, placed.id, 1)
     assert store.get_item(item.id).content == BulletContent(
         text="New main", phrasings=[one, two, three]
     )
 
 
-@pytest.mark.parametrize("typed_into", ["text", "phrasing"])
-def test_editing_a_selected_phrasing_changes_only_that_one(store: Store, typed_into: str) -> None:
+def test_editing_a_selected_phrasing_changes_only_that_one(store: Store) -> None:
     one, two = Phrasing(text="One"), Phrasing(text="Two")
     item = add(store, BulletContent(text="Main", phrasings=[one, two]))
     changed = one.model_copy(update={"text": "One, better"})
-    override = (
-        BulletContent(text="One, better", phrasings=[one, two])
-        if typed_into == "text"
-        else BulletContent(text="Main", phrasings=[changed, two])
-    )
+    override = BulletContent(text="Main", phrasings=[changed, two])
     placed = use(item, mode="edited", override=override, phrasing_id=one.id)
     document = store.create_document(bullets_document(placed))
     assert texts(store, document) == ["One, better"]
-    after = store.update_everywhere(document.id, placed.id)
+    after = store.update_everywhere(document.id, placed.id, 1)
     assert texts(store, after) == ["One, better"]
     assert store.get_item(item.id).content == BulletContent(text="Main", phrasings=[changed, two])
+
+
+def test_a_selected_phrasing_prints_after_the_main_text_was_edited(store: Store) -> None:
+    one = Phrasing(text="One")
+    item = add(store, BulletContent(text="Main", phrasings=[one]))
+    override = BulletContent(text="New main", phrasings=[one])
+    placed = use(item, mode="edited", override=override, phrasing_id=one.id)
+    document = store.create_document(bullets_document(placed))
+    assert texts(store, document) == ["One"]
+    after = store.update_everywhere(document.id, placed.id, 1)
+    assert texts(store, after) == ["One"]
+    assert store.get_item(item.id).content == override
 
 
 def test_changed_since_export(store: Store) -> None:

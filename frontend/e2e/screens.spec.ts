@@ -53,6 +53,22 @@ for (const theme of ["dark", "light"] as const) {
   }
 }
 
+test("library: a save elsewhere is never overwritten without asking", async ({ page }) => {
+  await openSample(page);
+  await page.getByRole("link", { name: "Library" }).click();
+  await page.getByRole("button", { name: /Built a weekly dashboard/ }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Text", { exact: true }).fill("From this form");
+  await mock(page, (s) => s.editItemElsewhere("Built a weekly", "From another window"));
+  const save = dialog.getByRole("button", { name: "Save everywhere" });
+  await save.click();
+  await expect(dialog.getByText("It now says: From another window")).toBeVisible();
+  await expect(save).toBeDisabled();
+  await dialog.getByRole("button", { name: "Keep what is in this form" }).click();
+  await save.click();
+  await expect(page.getByRole("button", { name: /From this form/ })).toBeVisible();
+});
+
 test("start: refuses unknown files, archives, duplicates and deletes", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Resume file").setInputFiles(file("photo.png"));

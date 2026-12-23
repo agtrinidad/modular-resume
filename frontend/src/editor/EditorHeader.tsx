@@ -34,12 +34,16 @@ function SaveStatus({ status }: { status: SaveState["status"] }) {
 
 interface Props {
   state: ReturnType<typeof useDocumentState>;
+  /** Typing that waits for its group of fields to be left. */
+  holding: boolean;
+  /** Applies that typing and saves. True when nothing is left unsaved. */
+  save: () => Promise<boolean>;
   message: string;
   onReload: () => Promise<unknown>;
   onKeepMine: () => Promise<void>;
 }
 
-export function EditorHeader({ state, message, onReload, onKeepMine }: Props) {
+export function EditorHeader({ state, holding, save, message, onReload, onKeepMine }: Props) {
   const { draft, change } = useEditor();
   const { saveState, queue, canUndo, canRedo, undo, redo } = state;
   const [dialog, setDialog] = useState<"export" | "copy" | null>(null);
@@ -61,7 +65,7 @@ export function EditorHeader({ state, message, onReload, onKeepMine }: Props) {
           />
         </div>
         <div className="row">
-          <SaveStatus status={saveState.status} />
+          <SaveStatus status={holding && saveState.status === "saved" ? "waiting" : saveState.status} />
           <button type="button" className="btn" disabled={!canUndo} onClick={undo}>
             Undo
           </button>
@@ -103,7 +107,7 @@ export function EditorHeader({ state, message, onReload, onKeepMine }: Props) {
       <p className="editor-message" role="status">
         {message}
       </p>
-      {dialog === "export" && <ExportDialog flush={() => queue.flush()} onClose={() => setDialog(null)} />}
+      {dialog === "export" && <ExportDialog flush={save} onClose={() => setDialog(null)} />}
       {dialog === "copy" && <CopyForAiDialog onClose={() => setDialog(null)} />}
     </div>
   );

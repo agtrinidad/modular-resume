@@ -68,7 +68,7 @@ def _section(section: ResolvedSection, style: Style) -> list[list[str]]:
 
 def _entry(entry: ResolvedEntry, style: Style) -> list[str]:
     c = entry.content
-    role = f"{c.title} ({c.descriptor})" if c.descriptor else c.title
+    role = _role(entry)
     lead = ", ".join(x for x in (c.organization, c.location) if x)
     heads = [lead, role] if c.organization else [", ".join(x for x in (role, c.location) if x)]
     return [
@@ -81,9 +81,14 @@ def _entry(entry: ResolvedEntry, style: Style) -> list[str]:
     ]
 
 
+def _role(entry: ResolvedEntry) -> str:
+    c = entry.content
+    return f"{c.title} ({c.descriptor})" if c.descriptor else c.title
+
+
 def _condensed(entry: ResolvedEntry, style: Style) -> str:
     c = entry.content
-    return ", ".join(x for x in (c.organization, c.title, show_range(c.dates, style)) if x)
+    return ", ".join(x for x in (c.organization, _role(entry), show_range(c.dates, style)) if x)
 
 
 def _bullet(bullet: ResolvedBullet) -> str:

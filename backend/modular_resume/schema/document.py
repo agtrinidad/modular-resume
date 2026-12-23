@@ -122,6 +122,14 @@ class DocumentSummary(Model):
     changed_since_export: bool = False
 
 
+class ItemUse(DocumentSummary):
+    """A document that contains one library item."""
+
+    keeps_own_text: bool = Field(
+        description="True when a library edit does not reach this document: every copy is edited"
+    )
+
+
 # Resolved form: what renderers, exporters and checks consume. No library access needed.
 
 

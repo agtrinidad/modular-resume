@@ -15,6 +15,8 @@ interface Line {
   indent?: number;
   rule?: boolean;
   gap?: number;
+  /** What a click on this line opens. */
+  spot?: [item: string | null, section: string | null, field: string];
 }
 
 export const PAPER = { "us-letter": [612, 792], a4: [595.28, 841.89] } as const;
@@ -60,19 +62,19 @@ function linesOf(doc: Doc): Line[] {
     const text = item.text + (item.origin ? ` (${item.origin})` : "");
     wrap(text, width - 18, size).forEach((part, index) => {
       if (index === 0) lines.push({ text: "\u2022", size, indent: 2, gap: -size * 1.325 * layout.line_spacing });
-      lines.push({ text: part, size, indent: 18 });
+      lines.push({ text: part, size, indent: 18, spot: index === 0 ? [item.item_id, null, "text"] : undefined });
     });
   };
   if (doc.profile) {
     const p = doc.profile;
-    lines.push({ text: p.name, size: size * 2, bold: true, align: "center" });
+    lines.push({ text: p.name, size: size * 2, bold: true, align: "center", spot: ["profile", null, "name"] });
     if (p.headline) lines.push({ text: p.headline, size, align: "center" });
     const contact = [p.location, p.email, p.phone, ...(p.links ?? []).map((l) => l.label || l.url)];
     lines.push({ text: contact.filter(Boolean).join(" | "), size, align: "center", rule: true });
   }
   for (const section of doc.sections ?? []) {
     lines.push({ text: "", size: layout.section_spacing_pt });
-    if (section.title) lines.push({ text: section.title.toUpperCase(), size: size + 1, bold: true });
+    if (section.title) lines.push({ text: section.title.toUpperCase(), size: size + 1, bold: true, spot: [null, section.id, "title"] });
     (section.entries ?? []).forEach((entry, index) => {
       const c = entry.content;
       const right = dates(c.dates, layout.date_format);
@@ -82,8 +84,8 @@ function linesOf(doc: Doc): Line[] {
         lines.push({ text: [c.organization, c.title].filter(Boolean).join(", "), size, right });
         return;
       }
-      lines.push({ text: place || c.title, size, bold: true, right });
-      if (c.organization && c.title) lines.push({ text: c.title, size });
+      lines.push({ text: place || c.title, size, bold: true, right, spot: [entry.item_id, null, "organization"] });
+      if (c.organization && c.title) lines.push({ text: c.title, size, spot: [entry.item_id, null, "title"] });
       if (c.scope_line) paragraph(c.scope_line, { italic: true });
       for (const detail of c.details ?? []) paragraph(detail);
       for (const item of entry.bullets ?? []) bullet(item);
@@ -109,6 +111,7 @@ export function renderPreview(doc: Doc): Schema["Preview"] {
   const pages: string[][] = [[]];
   let y = top;
   let overflow = 0;
+  const spots: Schema["PageSpot"][] = [];
   for (const line of linesOf(doc)) {
     const step = line.size * 1.325 * layout.line_spacing;
     if (y + step > bottom) {
@@ -119,6 +122,11 @@ export function renderPreview(doc: Doc): Schema["Preview"] {
     const base = y + line.size * 1.05;
     const style = `font-size="${line.size}"${line.bold ? ' font-weight="bold"' : ""}${line.italic ? ' font-style="italic"' : ""}`;
     const page = pages.at(-1)!;
+    if (line.spot) {
+      const [item_id, section_id, field] = line.spot;
+      spots.push({ page: pages.length, x: left, y, item_id, section_id, field });
+      if (line.right) spots.push({ page: pages.length, x: width - left - 100, y, item_id, section_id, field: "dates" });
+    }
     const x = line.align === "center" ? width / 2 : left + (line.indent ?? 0);
     const anchor = line.align === "center" ? ' text-anchor="middle"' : "";
     page.push(`<text x="${x}" y="${base}" ${style}${anchor}>${escape(line.text)}</text>`);
@@ -137,6 +145,7 @@ export function renderPreview(doc: Doc): Schema["Preview"] {
     ),
     page_count: pages.length,
     page_limit: layout.page_limit,
+    spots,
     overflow_lines: overflow,
     fill_percent: Math.round(((y - top) / (bottom - top)) * 100),
   };
@@ -173,6 +182,6 @@ export function fitDocument(doc: Doc): Schema["FitResult"] {
     changes,
     suggestions: done
       ? []
-      : bullets.slice(-3).map((b) => ({ item_id: b.item_id, text: b.text, lines_saved: b.text.length > 110 ? 2 : 1 })),
+      : bullets.slice(-3).map((b) => ({ item_id: b.item_id, text: b.text, lines_saved: b.text.length > 110 ? 2 : 1, cut_words: 0 })),
   };
 }

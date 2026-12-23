@@ -11,6 +11,7 @@ import docx
 import pypdf
 import pytest
 import typst
+from docx.oxml.ns import qn
 
 from modular_resume.importers.docx import PLUGIN as WORD
 from modular_resume.importers.json_resume import PLUGIN as JSON
@@ -135,6 +136,21 @@ def test_empty_word_file() -> None:
         WORD.parse("x.docx", out.getvalue())
 
 
+def test_alignment_tabs_split_a_line_like_tabs() -> None:
+    def parse(tag: str) -> list[str]:
+        document = docx.Document()
+        document.add_paragraph("Experience")
+        run = document.add_paragraph().add_run("Fernhill Trust")
+        run._r.append(run._r.makeelement(qn(tag), {}))
+        run._r.append(run._r.makeelement(qn("w:t"), {}))
+        run._r[-1].text = "June 2020 - May 2021"
+        out = io.BytesIO()
+        document.save(out)
+        return [line.text for line in WORD.parse("x.docx", out.getvalue()).source]
+
+    assert parse("w:ptab") == parse("w:tab")
+
+
 def test_text_boxes_and_footers_are_listed_with_a_warning() -> None:
     document = docx.Document(str(FILES / "docx-page-header-ines.docx"))
     document.sections[0].footer.paragraphs[0].add_run("References on request")
@@ -203,3 +219,11 @@ def test_json_open_ended_work_is_current() -> None:
         draft = parse_json({"work": [{"name": "Moss", "startDate": "2020", **end}]})
         assert draft.sections[0].entries[0].content.dates.present
         assert not draft.warnings[1:]
+
+
+@pytest.mark.parametrize("section", ["education", "projects", "volunteer"])
+def test_json_open_ended_dates_elsewhere_are_for_the_user_to_check(section) -> None:
+    draft = parse_json({section: [{"name": "Moss", "institution": "Moss", "startDate": "2020"}]})
+    entry = draft.sections[0].entries[0]
+    assert not entry.content.dates.present
+    assert entry.uncertain_fields == ["dates"]

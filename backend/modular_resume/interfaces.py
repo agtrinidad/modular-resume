@@ -10,6 +10,7 @@ from .schema.document import (
     DocumentInput,
     DocumentSummary,
     ItemStatus,
+    ItemUse,
     ResolvedDocument,
 )
 from .schema.library import LibraryItem, LibraryItemInput, LibraryRevision
@@ -53,7 +54,7 @@ class Store(Protocol):
         """Permanent. InvalidInputError while any document still uses it."""
 
     def revisions(self, item_id: str) -> list[LibraryRevision]: ...
-    def usage(self, item_id: str) -> list[DocumentSummary]: ...
+    def usage(self, item_id: str) -> list[ItemUse]: ...
 
     # Documents
     def list_documents(self, *, include_archived: bool = False) -> list[DocumentSummary]: ...
@@ -71,14 +72,20 @@ class Store(Protocol):
         """Works on unsaved drafts. Drops hidden content."""
 
     def item_statuses(self, document: DocumentInput) -> list[ItemStatus]: ...
-    def update_everywhere(self, document_id: str, item_id: str) -> Document:
-        """Promotes an edited item's text to the library and returns the item to shared."""
+    def update_everywhere(self, document_id: str, item_id: str, base_version: int) -> Document:
+        """Promotes an edited item's text to the library and returns the item to shared.
+
+        ConflictError when the document has moved past `base_version`.
+        """
 
     # Import, presets, dismissals
     def save_import(self, draft: ImportDraft) -> ImportDraft: ...
     def get_import(self, import_id: str) -> ImportDraft: ...
     def commit_import(self, draft: ImportDraft, title: str) -> Document:
-        """One transaction: creates library items and a document, then removes the draft."""
+        """One transaction: creates library items and a document, then removes the draft.
+
+        NotFoundError when the draft is not saved, so the same import cannot be added twice.
+        """
 
     def discard_import(self, import_id: str) -> None: ...
     def list_presets(self) -> list[FormatPreset]: ...

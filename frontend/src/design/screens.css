@@ -27,7 +27,7 @@ main > .state { padding: var(--space-6) var(--space-4); }
 .doc-row { display: grid; gap: var(--space-2); padding: var(--space-4) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .doc-row:first-child { padding-top: 0; }
 .doc-row h3 { font-size: 18px; }
-.doc-row h3 a { display: inline-block; padding: var(--space-2) 0; }
+.doc-row h3 a { display: inline-block; min-height: var(--tap); padding: var(--space-2) 0; }
 
 .confirm-bar { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); }
 .confirm-bar .field { max-width: 28rem; }

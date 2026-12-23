@@ -7,9 +7,19 @@ import { SectionCard } from "./SectionCard";
 import { SortableList } from "./SortableList";
 
 export function Outline() {
-  const { draft } = useEditor();
+  const { draft, goTo } = useEditor();
   return (
     <div className="outline">
+      {draft.sections.length > 2 && (
+        <nav aria-label="Sections in this document" className="jump">
+          <span>Jump to</span>
+          {draft.sections.map((s) => (
+            <button key={s.id} type="button" className="btn btn-plain" onClick={() => goTo({ item_id: null, section_id: s.id, field: "" })}>
+              {s.title || "Untitled section"}
+            </button>
+          ))}
+        </nav>
+      )}
       <ProfileCard />
       {draft.sections.length === 0 ? (
         <Empty>

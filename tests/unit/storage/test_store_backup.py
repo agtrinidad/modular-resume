@@ -116,6 +116,15 @@ BAD: dict[str, Callable[[Path, bytes], bytes]] = {
     ),
     "missing table": lambda tmp, good: altered(tmp, good, "DROP TABLE presets"),
     "unreadable document": lambda tmp, good: altered(tmp, good, "UPDATE documents SET body = '{}'"),
+    "tags of the wrong type": lambda tmp, good: altered(tmp, good, "UPDATE items SET tags = '5'"),
+    "tags that are not JSON": lambda tmp, good: altered(tmp, good, "UPDATE items SET tags = '['"),
+    "bad date": lambda tmp, good: altered(tmp, good, "UPDATE items SET created_at = 'soon'"),
+    "bad document version": lambda tmp, good: altered(tmp, good, "UPDATE documents SET version=0"),
+    "document without its items": lambda tmp, good: altered(
+        tmp,
+        good,
+        'UPDATE documents SET body = replace(body, \'"library_id":"\', \'"library_id":"x\')',
+    ),
     "lost revisions": lambda tmp, good: altered(tmp, good, "DELETE FROM revisions"),
 }
 

@@ -1,4 +1,4 @@
-import { contentLabel, contentOf } from "../document/content";
+import { contentLabel } from "../document/content";
 import { acknowledgeShared, updateItem } from "../document/edit";
 import type { DocItem } from "../document/types";
 import { AlertIcon } from "../ui/Icons";
@@ -10,9 +10,9 @@ export function StateLabel({ item }: { item: DocItem }) {
   );
 }
 
-/** What an edited item needs next to it: news about the shared text, or the offer to update it. */
+/** Tells the user of an edited item that the shared text has moved on. */
 export function ItemNotices({ item }: { item: DocItem }) {
-  const { statuses, library, change, reset, updateEverywhere } = useEditor();
+  const { statuses, library, change, reset } = useEditor();
   const status = statuses.get(item.id);
   const source = library.get(item.library_id);
   if (item.mode !== "edited" || !source) return null;
@@ -34,18 +34,5 @@ export function ItemNotices({ item }: { item: DocItem }) {
       </div>
     );
   }
-  if (status?.used_in !== 1) return null;
-  return (
-    <div className="row item-offer">
-      <p>Only this document uses it.</p>
-      <button
-        type="button"
-        className="btn"
-        aria-label={`Update everywhere (used in 1): ${contentLabel(contentOf(item, library), item.phrasing_id)}`}
-        onClick={() => void updateEverywhere(item)}
-      >
-        Update everywhere (used in 1)
-      </button>
-    </div>
-  );
+  return null;
 }

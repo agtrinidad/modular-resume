@@ -297,7 +297,7 @@
         "schema": {
          "type": "array",
          "items": {
-          "$ref": "#/components/schemas/DocumentSummary"
+          "$ref": "#/components/schemas/ItemUse"
          },
          "title": "Response Library Usage Api Library  Item Id  Usage Get"
         }
@@ -628,6 +628,16 @@
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VersionInput"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -2636,6 +2646,12 @@
      "lines_saved": {
       "type": "integer",
       "title": "Lines Saved"
+     },
+     "cut_words": {
+      "type": "integer",
+      "title": "Cut Words",
+      "description": "Cutting this many words saves the lines; 0 means hide the bullet",
+      "default": 0
      }
     },
     "additionalProperties": false,
@@ -2900,6 +2916,64 @@
     ],
     "title": "ItemStatus",
     "description": "Drives the Shared / Edited here labels."
+   },
+   "ItemUse": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "type": {
+      "$ref": "#/components/schemas/DocumentType"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "last_exported_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Exported At"
+     },
+     "changed_since_export": {
+      "type": "boolean",
+      "title": "Changed Since Export",
+      "default": false
+     },
+     "keeps_own_text": {
+      "type": "boolean",
+      "title": "Keeps Own Text",
+      "description": "True when a library edit does not reach this document: every copy is edited"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "title",
+     "version",
+     "updated_at",
+     "keeps_own_text"
+    ],
+    "title": "ItemUse",
+    "description": "A document that contains one library item."
    },
    "LayoutSettings": {
     "properties": {
@@ -3398,6 +3472,59 @@
     ],
     "title": "MarkdownInput"
    },
+   "PageSpot": {
+    "properties": {
+     "page": {
+      "type": "integer",
+      "title": "Page",
+      "description": "Counted from 1"
+     },
+     "x": {
+      "type": "number",
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "title": "Y"
+     },
+     "item_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Id"
+     },
+     "section_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Section Id"
+     },
+     "field": {
+      "type": "string",
+      "title": "Field"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "page",
+     "x",
+     "y",
+     "field"
+    ],
+    "title": "PageSpot",
+    "description": "Where one field starts on the page, in points from the top left corner."
+   },
    "PartialDate": {
     "properties": {
      "year": {
@@ -3492,6 +3619,14 @@
       "type": "number",
       "title": "Fill Percent",
       "description": "How full the last page is"
+     },
+     "spots": {
+      "items": {
+       "$ref": "#/components/schemas/PageSpot"
+      },
+      "type": "array",
+      "title": "Spots",
+      "description": "In reading order. Empty when the template marks none"
      }
     },
     "additionalProperties": false,
@@ -4155,6 +4290,22 @@
      "message"
     ],
     "title": "VerifyResult"
+   },
+   "VersionInput": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Version",
+      "description": "The document version the user was looking at"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "version"
+    ],
+    "title": "VersionInput"
    }
   }
  }

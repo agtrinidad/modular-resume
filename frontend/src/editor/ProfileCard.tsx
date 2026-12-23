@@ -70,7 +70,7 @@ export function ProfileCard() {
           <div className="row">
             {item.mode === "edited" && (
               <>
-                {used !== undefined && used > 1 && (
+                {used !== undefined && (
                   <button type="button" className="btn" onClick={() => void updateEverywhere(item)}>
                     Update everywhere (used in {used})
                   </button>

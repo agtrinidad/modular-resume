@@ -26,7 +26,7 @@ interface Props {
 }
 
 /** Writes one line after another without leaving the outline. */
-function Composer({ kind, onAdd, onDone }: { kind: ContentKind; onAdd: (text: string) => Promise<void>; onDone: () => void }) {
+export function Composer({ kind, onAdd, onDone }: { kind: ContentKind; onAdd: (text: string) => Promise<void>; onDone: () => void }) {
   const [text, setText] = useState("");
   const { busy, error, run } = useAction();
   const save = async () => {

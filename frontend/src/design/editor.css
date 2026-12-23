@@ -8,16 +8,16 @@
 .editor-message:empty { display: none; }
 
 .pane { min-width: 0; padding: var(--space-4); }
-.view-tabs { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-4); }
+.view-tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--bg); border-bottom: 1px solid var(--line); }
 .view-tabs .btn { flex: 1; }
 .panel-switch { margin-bottom: var(--space-4); }
 .field-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); align-items: start; }
 
-/* Narrow screens show one pane at a time. */
-@media (max-width: 719.98px) {
+/* Small screens show one pane at a time. Short ones count too: a window zoomed to 200% is about 450px high. */
+@media (max-width: 719.98px), (max-height: 539.98px) {
   .panes[data-view="edit"] > :not(.pane-edit), .panes[data-view="page"] > :not(.pane-page), .panes[data-view="checks"] > :not(.pane-checks) { display: none; }
 }
-@media (min-width: 720px) {
+@media (min-width: 720px) and (min-height: 540px) {
   .view-tabs { display: none; }
   #root:has(.editor) { height: 100dvh; }
   .editor { height: 100%; }
@@ -26,7 +26,7 @@
   .pane-page { border-left: 1px solid var(--line); }
   .pane-checks { grid-column: 1 / -1; border-top: 1px solid var(--line); }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1100px) and (min-height: 540px) {
   .panes { grid-template-columns: minmax(24rem, 5fr) minmax(0, 7fr) 19rem; grid-template-rows: minmax(0, 1fr); }
   .pane-checks { grid-column: auto; border-top: 0; border-left: 1px solid var(--line); }
 }
@@ -56,12 +56,14 @@
 .entry-meta { flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
 .entry-meta .btn, .line-item .item-head .btn { font-size: 14px; }
 .item-name { white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.item-head .entry-dates { margin-left: calc(-1 * var(--space-2)); color: var(--text-2); }
 .line-item { padding: var(--space-1) 0 var(--space-3); }
 /* Hidden items keep full contrast, so a dashed edge and the word "Hidden" carry the state. */
 .is-hidden { border: 1px dashed var(--edge); padding-left: var(--space-2); padding-right: var(--space-2); }
 .actions { margin: var(--space-2) 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
-.item-notice, .item-offer { margin-top: var(--space-2); }
-.item-offer { align-items: center; }
+.item-notice { margin-top: var(--space-2); }
+.jump { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); font-size: 14px; color: var(--text-2); }
+.jump .btn { padding-left: 0; padding-right: 0; font-size: 14px; }
 .add-content .btn-plain { padding-left: 0; }
 .add-content { margin-top: var(--space-1); }
 .add-section h2 { font-size: 18px; }
@@ -72,6 +74,7 @@
 .page-facts { flex: 1 1 8rem; }
 .over { color: var(--accent); font-weight: 700; }
 .papers { display: grid; gap: var(--space-4); justify-items: start; margin-top: var(--space-3); overflow-x: auto; }
+.paper-live { cursor: pointer; }
 .paper { display: block; background: var(--paper); border: 1px solid var(--line); }
 .pane-page > .notice { margin-bottom: var(--space-3); }
 

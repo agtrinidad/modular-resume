@@ -1100,6 +1100,12 @@ export interface components {
             text: string;
             /** Lines Saved */
             lines_saved: number;
+            /**
+             * Cut Words
+             * @description Cutting this many words saves the lines; 0 means hide the bullet
+             * @default 0
+             */
+            cut_words: number;
         };
         /** FormatPreset */
         FormatPreset: {
@@ -1208,6 +1214,36 @@ export interface components {
              * @description Library text changed since this copy was edited
              */
             shared_changed: boolean;
+        };
+        /**
+         * ItemUse
+         * @description A document that contains one library item.
+         */
+        ItemUse: {
+            /** Id */
+            id: string;
+            type: components["schemas"]["DocumentType"];
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Last Exported At */
+            last_exported_at?: string | null;
+            /**
+             * Changed Since Export
+             * @default false
+             */
+            changed_since_export: boolean;
+            /**
+             * Keeps Own Text
+             * @description True when a library edit does not reach this document: every copy is edited
+             */
+            keeps_own_text: boolean;
         };
         /** LayoutSettings */
         LayoutSettings: {
@@ -1422,6 +1458,27 @@ export interface components {
             include_contact: boolean;
         };
         /**
+         * PageSpot
+         * @description Where one field starts on the page, in points from the top left corner.
+         */
+        PageSpot: {
+            /**
+             * Page
+             * @description Counted from 1
+             */
+            page: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Item Id */
+            item_id?: string | null;
+            /** Section Id */
+            section_id?: string | null;
+            /** Field */
+            field: string;
+        };
+        /**
          * PartialDate
          * @description A date that keeps the precision the user gave. Never invent a month.
          */
@@ -1464,6 +1521,11 @@ export interface components {
              * @description How full the last page is
              */
             fill_percent: number;
+            /**
+             * Spots
+             * @description In reading order. Empty when the template marks none
+             */
+            spots?: components["schemas"]["PageSpot"][];
         };
         /** ProfileContent */
         ProfileContent: {
@@ -1740,6 +1802,14 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** VersionInput */
+        VersionInput: {
+            /**
+             * Version
+             * @description The document version the user was looking at
+             */
+            version: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1980,7 +2050,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DocumentSummary"][];
+                    "application/json": components["schemas"]["ItemUse"][];
                 };
             };
             /** @description Validation Error */
@@ -2231,7 +2301,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionInput"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

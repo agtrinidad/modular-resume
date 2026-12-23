@@ -8,11 +8,11 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from render_samples import PROFILE, document, entry, section, work
+from render_samples import PROFILE, dates, document, entry, section, skill, work
 
 from modular_resume.render._svg import safe_page
 from modular_resume.render.typst_renderer import TypstRenderer
-from modular_resume.schema import LayoutSettings, Link
+from modular_resume.schema import LayoutSettings, Link, ProfileContent
 
 
 def test_pdf_is_identical_for_identical_input(renderer):
@@ -130,6 +130,47 @@ def test_fit_respects_the_minimums(renderer):
     assert renderer.fit(tight).layout.font_size_pt == 8
 
 
+def test_fit_suggests_small_cuts_then_bullets_without_figures(renderer):
+    spill = "Mapped the walking distance to every stop"
+    while _fill(renderer, spill) == _fill(renderer, "x"):
+        spill += " again"
+    doc = document(work(20), section("More", entry(spill, "Cut costs by 12%", "Short")))
+    result = renderer.fit(doc)
+    ids = [b.item_id for b in doc.sections[1].entries[0].bullets]
+    cut, hide = result.suggestions[0], [s for s in result.suggestions if not s.cut_words]
+    assert not result.fits
+    assert (cut.item_id, cut.cut_words, cut.lines_saved) == (ids[0], 1, 1)
+    assert hide[0].item_id == ids[0]
+
+
+def _fill(renderer, value: str) -> float:
+    return renderer.preview(document(section("A", entry(value)))).fill_percent
+
+
+def test_spots_point_at_each_field(renderer):
+    doc = document(
+        section("Work", entry("One", organization="Moss", title="Analyst", dates=dates((2020, 1)))),
+        section("Skills", skill("Tools", "SQL")),
+        profile=ProfileContent(name="Rowan Lind", email="rowan@example.com", phone="555-0100"),
+    )
+    spots = renderer.preview(doc).spots
+    job = doc.sections[0].entries[0]
+    assert [s.field for s in spots] == [
+        "name", "email", "phone", "title", "organization", "dates", "title", "text", "title", "items",
+    ]  # fmt: skip
+    assert spots[1].y == spots[2].y and spots[1].x < spots[2].x
+    assert spots[3].section_id == doc.sections[0].id and spots[3].item_id is None
+    assert spots[4].item_id == job.item_id and spots[4].y == spots[5].y
+    assert spots[7].item_id == job.bullets[0].item_id
+    assert [s.y for s in spots] == sorted(s.y for s in spots)
+
+
+def test_spots_follow_the_page(renderer):
+    preview = renderer.preview(document(work(30)))
+    pages = [s.page for s in preview.spots]
+    assert pages == sorted(pages) and set(pages) == set(range(1, preview.page_count + 1))
+
+
 def test_fit_suggests_the_longest_bullets_when_nothing_fits(renderer):
     long = "Mapped the walking distance to every stop in the county " * 5
     doc = document(work(20), section("More", entry(long, "Short", organization="Marlowe")))
@@ -137,7 +178,7 @@ def test_fit_suggests_the_longest_bullets_when_nothing_fits(renderer):
     assert not result.fits
     assert result.layout == doc.layout
     assert not result.changes
-    best = result.suggestions[0]
+    best = next(s for s in result.suggestions if not s.cut_words)
     assert (best.text, best.lines_saved) == (long, 3)
     assert best.item_id == doc.sections[1].entries[0].bullets[0].item_id
 

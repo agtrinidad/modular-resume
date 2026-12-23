@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { contentLabel, contentOf, dateText, entryName, factsDiffer, sameValue } from "../document/content";
 import { updateItem } from "../document/edit";
 import type { DocItem, EntryContent } from "../document/types";
-import { useConfirm } from "../ui/Confirm";
+import { useChoice } from "../ui/Confirm";
 import { EntryDetailFields, EntryFactFields } from "../ui/ContentFields";
 import { AddContent } from "./AddContent";
 import { useEditor } from "./EditorContext";
@@ -18,36 +18,65 @@ const describe = (entry: EntryContent) => [entryName(entry), dateText(entry.date
  * after a confirmation the first time they stop matching the library.
  */
 function FactEditor({ item, content }: { item: DocItem; content: EntryContent }) {
-  const { library, editContent } = useEditor();
-  const confirm = useConfirm();
+  const { library, editContent, hold, statuses, updateEverywhere } = useEditor();
+  const choose = useChoice();
   const [local, setLocal] = useState<EntryContent | null>(null);
   const [version, setVersion] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const shown = local ? { ...content, organization: local.organization, title: local.title, dates: local.dates } : content;
-  const apply = async () => {
+  const applyOnce = async () => {
     if (!local) return;
     if (!sameValue(shown, content)) {
       const source = library.get(item.library_id)?.content;
       const needsConfirm = !item.facts_confirmed && factsDiffer(shown, source);
-      const yes =
-        !needsConfirm ||
-        (await confirm({
+      const used = statuses.get(item.id)?.used_in ?? 1;
+      // Edits already made only here must not slip into the library along with the fact.
+      const canShare = item.mode === "shared";
+      const answer = needsConfirm
+        ? await choose({
           title: "Change a fact in this document?",
           body: (
             <>
               <p>Your library says: {source?.kind === "entry" ? describe(source) : ""}</p>
               <p>This document will say: {describe(shown)}</p>
               <p>Documents with different employers, titles or dates can raise questions, so check that this is right.</p>
+              {canShare && (
+                <p>
+                  To correct a mistake, change it everywhere. That updates your library
+                  {used > 1 && ` and the ${used} documents that use this entry, except where it was edited separately`}.
+                </p>
+              )}
             </>
           ),
           confirm: "Yes, change it here",
+          other: canShare ? "Change it everywhere" : undefined,
           cancel: "Go back to the library version",
-        }));
-      if (yes) editContent(item, shown, "facts", true);
-      else setVersion((n) => n + 1);
+        })
+        : "yes";
+      if (answer === "no") setVersion((n) => n + 1);
+      else editContent(item, shown, "facts", true);
+      if (answer === "other") await updateEverywhere(item, true);
     }
     setLocal(null);
   };
+  // Leaving the page and leaving the fields can both ask; one question answers both.
+  const running = useRef<Promise<void> | null>(null);
+  const apply = () => (running.current ??= applyOnce().finally(() => (running.current = null)));
+  const latest = useRef(apply);
+  useEffect(() => {
+    latest.current = apply;
+  });
+  useEffect(() => {
+    hold(item.id, local ? () => latest.current() : null);
+  }, [hold, item.id, local]);
+  // Collapsing a section removes these fields without a blur.
+  useEffect(
+    () => () => {
+      hold(item.id, null);
+      void latest.current();
+    },
+    [hold, item.id],
+  );
   return (
     <div
       ref={box}
@@ -65,7 +94,7 @@ function FactEditor({ item, content }: { item: DocItem; content: EntryContent })
 
 export function EntryCard(placed: PlacedProps) {
   const { item } = placed;
-  const { library, change, editContent, collapsed, draft } = useEditor();
+  const { library, change, editContent, collapsed, draft, goTo } = useEditor();
   const [actions, setActions] = useState(false);
   const content = contentOf(item, library);
   const name = contentLabel(content);
@@ -85,7 +114,16 @@ export function EntryCard(placed: PlacedProps) {
             <h3>{name}</h3>
           </div>
           <div className="item-head entry-meta">
-            {dateText(content.dates) && <span>{dateText(content.dates)}</span>}
+            {dateText(content.dates) && (
+              <button
+                type="button"
+                className="btn btn-plain entry-dates"
+                aria-label={`Change dates: ${dateText(content.dates)}, ${name}`}
+                onClick={() => goTo({ item_id: item.id, section_id: null, field: "dates" })}
+              >
+                {dateText(content.dates)}
+              </button>
+            )}
             <StateLabel item={item} />
             {!item.visible && <span className="tag">Hidden</span>}
             <span className="spacer" />
@@ -123,7 +161,7 @@ export function EntryCard(placed: PlacedProps) {
             <>
               <SortableList listId={item.id} rows={rows}>
                 {item.children.map((bullet, index) => (
-                  <LineItem key={bullet.id} item={bullet} index={index} count={item.children.length} listId={item.id} noun="Bullet" />
+                  <LineItem key={bullet.id} item={bullet} index={index} count={item.children.length} listId={item.id} noun="Bullet" parentId={item.library_id} />
                 ))}
               </SortableList>
               <AddContent listId={item.id} kind="bullet" place={name} parentId={item.library_id} />

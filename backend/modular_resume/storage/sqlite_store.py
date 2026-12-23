@@ -20,23 +20,34 @@ from ..schema import (
     FormatPreset,
     ImportDraft,
     ItemStatus,
+    ItemUse,
     LibraryContent,
     LibraryItem,
     LibraryItemInput,
     LibraryRevision,
-    ProfileContent,
     RenderInput,
     ResolvedDocument,
     SnapshotInfo,
     new_id,
 )
 from . import _archive
-from ._content import all_items, library_item, printed_content, promoted, resolve, validate
+from ._content import (
+    all_items,
+    library_item,
+    printed_content,
+    printed_key,
+    promoted,
+    resolve,
+    validate,
+)
 from ._database import Database, now
 from ._importing import build_document
 
 CONTENT: TypeAdapter[LibraryContent] = TypeAdapter(LibraryContent)
 STALE = "This was changed somewhere else since you opened it. Reload to get the latest version"
+IMPORT_GONE = (
+    "That import was already added or discarded. Look in Documents, or import the file again"
+)
 ITEM_QUERY = (
     "SELECT i.*, r.content FROM items i "
     "JOIN revisions r ON r.item_id = i.id AND r.revision = i.revision"
@@ -54,6 +65,24 @@ def _item(row: sqlite3.Row) -> LibraryItem:
         archived=bool(row["archived"]),
         created_at=row["created_at"],
         updated_at=row["updated_at"],
+    )
+
+
+def _revision(row: sqlite3.Row) -> LibraryRevision:
+    return LibraryRevision(
+        item_id=row["item_id"],
+        revision=row["revision"],
+        content=CONTENT.validate_json(row["content"]),
+        created_at=row["created_at"],
+    )
+
+
+def _dismissal(row: sqlite3.Row) -> Dismissal:
+    return Dismissal(
+        document_id=row["document_id"],
+        rule_id=row["rule_id"],
+        item_id=row["item_id"] or None,
+        reason=row["reason"],
     )
 
 
@@ -228,6 +257,26 @@ def _drop_unused_archives(connection: sqlite3.Connection) -> None:
     )
 
 
+def _check_usable(connection: sqlite3.Connection) -> None:
+    """Reads a restored library the way the app will, while the current one is still in place."""
+    try:
+        library = _Library(connection)
+        for row in connection.execute(ITEM_QUERY):
+            item = _item(row)
+            _check_parent(library, LibraryItemInput(content=item.content, parent_id=item.parent_id))
+        for row in connection.execute("SELECT * FROM revisions"):
+            _revision(row)
+        for row in connection.execute("SELECT * FROM dismissals"):
+            _dismissal(row)
+        for row in connection.execute("SELECT * FROM documents"):
+            document = _document(row, library)
+            validate(document, library)
+            resolve(document, library)
+            _summary(connection, row, library)
+    except (ValueError, TypeError, RecursionError, InvalidInputError) as error:
+        raise InvalidInputError(_archive.DAMAGED) from error
+
+
 class SqliteStore:
     def __init__(self, path: Path | str) -> None:
         self._db = Database(Path(path))
@@ -314,17 +363,9 @@ class SqliteStore:
             rows = c.execute(
                 "SELECT * FROM revisions WHERE item_id = ? ORDER BY revision", (item_id,)
             ).fetchall()
-        return [
-            LibraryRevision(
-                item_id=row["item_id"],
-                revision=row["revision"],
-                content=CONTENT.validate_json(row["content"]),
-                created_at=row["created_at"],
-            )
-            for row in rows
-        ]
+        return [_revision(row) for row in rows]
 
-    def usage(self, item_id: str) -> list[DocumentSummary]:
+    def usage(self, item_id: str) -> list[ItemUse]:
         with self._db.transaction() as c:
             library = _Library(c)
             library.get(item_id)
@@ -333,7 +374,17 @@ class SqliteStore:
                 "WHERE i.library_id = ? ORDER BY d.updated_at DESC",
                 (item_id,),
             ).fetchall()
-            return [_summary(c, row, library) for row in rows]
+            return [
+                ItemUse(
+                    **dict(_summary(c, row, library)),
+                    keeps_own_text=all(
+                        item.mode == "edited"
+                        for item, _ in all_items(_document(row, library))
+                        if item.library_id == item_id
+                    ),
+                )
+                for row in rows
+            ]
 
     # Documents
 
@@ -399,10 +450,12 @@ class SqliteStore:
                 for item, kind in all_items(document)
             ]
 
-    def update_everywhere(self, document_id: str, item_id: str) -> Document:
+    def update_everywhere(self, document_id: str, item_id: str, base_version: int) -> Document:
         with self._db.transaction(write=True) as c:
             library = _Library(c)
             row = _document_row(c, document_id)
+            if row["version"] != base_version:
+                raise ConflictError(STALE)
             document = _document(row, library)
             placed: DocItem | None = next(
                 (i for i, _ in all_items(document) if i.id == item_id), None
@@ -422,7 +475,7 @@ class SqliteStore:
                     (current.revision + 1, now(), current.id),
                 )
             placed.mode = "shared"
-            _replace_document(c, document_id, row["version"], document)
+            _replace_document(c, document_id, base_version, document)
             return _document(_document_row(c, document_id), _Library(c))
 
     # Import, presets, dismissals
@@ -440,22 +493,28 @@ class SqliteStore:
         with self._db.transaction() as c:
             row = c.execute("SELECT body FROM imports WHERE id = ?", (import_id,)).fetchone()
         if row is None:
-            raise NotFoundError("That import no longer exists. Import the file again")
+            raise NotFoundError(IMPORT_GONE)
         return ImportDraft.model_validate_json(row["body"])
 
     def commit_import(self, draft: ImportDraft, title: str) -> Document:
         with self._db.transaction(write=True) as c:
+            # Inside the transaction, so a double click cannot import the same file twice.
+            if not c.execute("DELETE FROM imports WHERE id = ?", (draft.id,)).rowcount:
+                raise NotFoundError(IMPORT_GONE)
+
+            # Importing a file again would otherwise fill the library with copies, and a later
+            # correction would reach only one of them.
+            known: dict[tuple[str | None, str], str] = {}
+            for row in c.execute(f"{ITEM_QUERY} WHERE i.archived = 0 ORDER BY i.rowid"):
+                key = row["parent_id"], printed_key(CONTENT.validate_json(row["content"]))
+                known.setdefault(key, row["id"])
 
             def add(content: LibraryContent, parent_id: str | None) -> str:
-                return _insert_item(c, LibraryItemInput(content=content, parent_id=parent_id))
+                return known.get((parent_id, printed_key(content))) or _insert_item(
+                    c, LibraryItemInput(content=content, parent_id=parent_id)
+                )
 
-            def find_profile(profile: ProfileContent) -> str:
-                rows = c.execute(f"{ITEM_QUERY} WHERE i.kind = 'profile' AND i.archived = 0")
-                same = (r["id"] for r in rows if CONTENT.validate_json(r["content"]) == profile)
-                return next(same, None) or add(profile, None)
-
-            document_id = _insert_document(c, build_document(draft, title, add, find_profile))
-            c.execute("DELETE FROM imports WHERE id = ?", (draft.id,))
+            document_id = _insert_document(c, build_document(draft, title, add))
             return _document(_document_row(c, document_id), _Library(c))
 
     def discard_import(self, import_id: str) -> None:
@@ -488,15 +547,7 @@ class SqliteStore:
             rows = c.execute(
                 "SELECT * FROM dismissals WHERE document_id = ? ORDER BY rowid", (document_id,)
             ).fetchall()
-        return [
-            Dismissal(
-                document_id=row["document_id"],
-                rule_id=row["rule_id"],
-                item_id=row["item_id"] or None,
-                reason=row["reason"],
-            )
-            for row in rows
-        ]
+        return [_dismissal(row) for row in rows]
 
     def add_dismissal(self, dismissal: Dismissal) -> None:
         with self._db.transaction(write=True) as c:
@@ -590,6 +641,7 @@ class SqliteStore:
 
     def restore(self, archive: bytes) -> None:
         with _archive.opened(archive, self._db.path.parent) as staged, self._db.lock:
+            _check_usable(staged)
             # SQLite writes the copy as one transaction: a failure midway keeps the old data.
             staged.backup(self._db.connection)
             self._db.purge()

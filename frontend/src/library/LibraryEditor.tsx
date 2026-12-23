@@ -9,6 +9,7 @@ import { useConfirm } from "../ui/Confirm";
 import { ContentFields } from "../ui/ContentFields";
 import { Dialog } from "../ui/Dialog";
 import { AreaField, ListField } from "../ui/fields";
+import { AlertIcon } from "../ui/Icons";
 import { ErrorNote, Loading } from "../ui/States";
 import { showDate } from "../ui/showDate";
 import { useAction } from "../ui/useAction";
@@ -74,13 +75,16 @@ const LOSE_CHANGES = {
 };
 
 export function LibraryEditor({ item, onClose }: { item: LibraryItem; onClose: () => void }) {
+  // What the form started from. `item` follows the library, so a save elsewhere shows up as a difference.
+  const [base, setBase] = useState(item);
   const [content, setContent] = useState(item.content);
   const [tags, setTags] = useState(item.tags ?? []);
   const [note, setNote] = useState(item.evidence_note);
   const client = useQueryClient();
   const confirm = useConfirm();
   const { busy, error, run } = useAction();
-  const changed = !sameValue([content, tags, note], [item.content, item.tags ?? [], item.evidence_note]);
+  const changed = !sameValue([content, tags, note], [base.content, base.tags ?? [], base.evidence_note]);
+  const newer = item.revision !== base.revision;
   const params = { path: { item_id: item.id } };
   const finish = async (work: () => Promise<unknown>) => {
     const done = await run(async () => {
@@ -88,7 +92,7 @@ export function LibraryEditor({ item, onClose }: { item: LibraryItem; onClose: (
       await client.invalidateQueries();
     });
     if (done) onClose();
-    // After a conflict this loads the newer revision, so saving again keeps what is in the form.
+    // After a conflict this loads the newer version, and the notice below asks which to keep.
     else await client.invalidateQueries({ queryKey: ["library"] });
   };
   useEffect(() => {
@@ -132,15 +136,40 @@ export function LibraryEditor({ item, onClose }: { item: LibraryItem; onClose: (
           <button
             type="button"
             className="btn btn-primary"
-            disabled={busy || !changed}
-            onClick={() => void finish(() => updateLibraryItem(item, { content, tags, evidence_note: note }))}
+            disabled={busy || !changed || newer}
+            onClick={() => void finish(() => updateLibraryItem(base, { content, tags, evidence_note: note }))}
           >
             Save everywhere
           </button>
         </>
       }
     >
-      {error && <ErrorNote error={error} />}
+      {error && !newer && <ErrorNote error={error} />}
+      {newer && (
+        <div role="alert" className="notice">
+          <AlertIcon />
+          <div className="stack-small">
+            <p>This was changed somewhere else while the form was open. It now says: {contentLabel(item.content)}</p>
+            <div className="row">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setBase(item);
+                  setContent(item.content);
+                  setTags(item.tags ?? []);
+                  setNote(item.evidence_note);
+                }}
+              >
+                Load the newer version
+              </button>
+              <button type="button" className="btn" onClick={() => setBase(item)}>
+                Keep what is in this form
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <UsedIn item={item} />
       <ContentFields content={content} onChange={setContent} />
       <ListField label="Tags, separated by commas" as="commas" value={tags} onChange={setTags} />

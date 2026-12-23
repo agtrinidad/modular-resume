@@ -12,18 +12,35 @@ from .document import LayoutSettings, ResolvedDocument, SectionKind
 from .library import EntryContent, Model, ProfileContent, SkillContent, new_id
 
 
+class PageSpot(Model):
+    """Where one field starts on the page, in points from the top left corner."""
+
+    page: int = Field(description="Counted from 1")
+    x: float
+    y: float
+    item_id: str | None = None
+    section_id: str | None = None
+    field: str
+
+
 class Preview(Model):
     pages: list[str] = Field(description="One SVG string per page")
     page_count: int
     page_limit: int | None
     overflow_lines: int = Field(description="Approximate lines past the limit; 0 when it fits")
     fill_percent: float = Field(description="How full the last page is")
+    spots: list[PageSpot] = Field(
+        default_factory=list, description="In reading order. Empty when the template marks none"
+    )
 
 
 class FitSuggestion(Model):
     item_id: str
     text: str
     lines_saved: int
+    cut_words: int = Field(
+        default=0, description="Cutting this many words saves the lines; 0 means hide the bullet"
+    )
 
 
 class FitResult(Model):

@@ -33,6 +33,7 @@ from ..schema import (
     FormatPreset,
     ImportDraft,
     ItemStatus,
+    ItemUse,
     LibraryItem,
     LibraryItemInput,
     LibraryRevision,
@@ -44,7 +45,9 @@ from ..schema import (
     SnapshotInfo,
     TemplateInfo,
     VerifyResult,
+    new_id,
 )
+from .limits import BodyLimit
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 MAX_RESTORE_BYTES = 500 * 1024 * 1024
@@ -71,6 +74,10 @@ router = APIRouter(prefix="/api")
 
 class LibraryUpdate(LibraryItemInput):
     base_revision: int = Field(ge=1)
+
+
+class VersionInput(Model):
+    version: int = Field(ge=1, description="The document version the user was looking at")
 
 
 class TitleInput(Model):
@@ -160,7 +167,7 @@ def library_revisions(s: S, item_id: str) -> list[LibraryRevision]:
 
 
 @router.get("/library/{item_id}/usage")
-def library_usage(s: S, item_id: str) -> list[DocumentSummary]:
+def library_usage(s: S, item_id: str) -> list[ItemUse]:
     return s.store.usage(item_id)
 
 
@@ -205,8 +212,8 @@ def delete_document(s: S, document_id: str) -> None:
 
 
 @router.post("/documents/{document_id}/items/{item_id}/update-everywhere")
-def update_everywhere(s: S, document_id: str, item_id: str) -> Document:
-    return s.store.update_everywhere(document_id, item_id)
+def update_everywhere(s: S, document_id: str, item_id: str, body: VersionInput) -> Document:
+    return s.store.update_everywhere(document_id, item_id, body.version)
 
 
 # Drafts: these accept unsaved documents so the interface can call them while typing
@@ -327,7 +334,6 @@ def get_import(s: S, import_id: str) -> ImportDraft:
 def commit_import(s: S, import_id: str, body: CommitImportInput) -> Document:
     if body.draft.id != import_id:
         raise InvalidInputError("The import id does not match the address")
-    s.store.get_import(import_id)
     return s.store.commit_import(body.draft, body.title)
 
 
@@ -343,7 +349,9 @@ def create_sample(s: S) -> Document:
 
     path = repo_or_package_dir("fixtures/sample", "_sample") / "import-draft.json"
     draft = ImportDraft.model_validate_json(path.read_text(encoding="utf-8"))
-    return s.store.commit_import(draft, "Sample resume")
+    # A new id each time, so the sample can be added again.
+    saved = s.store.save_import(draft.model_copy(update={"id": new_id()}))
+    return s.store.commit_import(saved, "Sample resume")
 
 
 # Export and snapshots
@@ -427,10 +435,25 @@ def erase(s: S, body: EraseInput) -> None:
     s.store.erase_all()
 
 
+def _host_of(origin: str) -> str | None:
+    try:
+        return urlsplit(origin).netloc
+    except ValueError:
+        return None
+
+
 def create_app(found: Services | None = None, web_dir: Path | None = None) -> FastAPI:
     app = FastAPI(title="Modular Resume", docs_url=None, redoc_url=None)
     if found is not None:
         app.state.services = found
+
+    # Added before `local_only`, which therefore runs first and turns strangers away unread.
+    app.add_middleware(
+        BodyLimit,
+        limit=MAX_UPLOAD_BYTES,
+        message="That is larger than 15 MB, the most this app accepts",
+        larger={"/api/restore": (MAX_RESTORE_BYTES, "That backup is larger than 500 MB")},
+    )
 
     @app.middleware("http")
     async def local_only(
@@ -440,7 +463,7 @@ def create_app(found: Services | None = None, web_dir: Path | None = None) -> Fa
         host = request.headers.get("host", "")
         name = host if host.endswith("]") else host.rsplit(":", 1)[0]
         origin = request.headers.get("origin")
-        if name not in LOCAL_HOSTS or (origin is not None and urlsplit(origin).netloc != host):
+        if name not in LOCAL_HOSTS or (origin is not None and _host_of(origin) != host):
             return JSONResponse({"detail": "This app only accepts local requests"}, 403)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"

@@ -31,7 +31,9 @@ class JsonExporter:
 
 
 def to_json(document: ResolvedDocument) -> str:
-    whole = {"format": FORMAT, "version": VERSION, "document": document.model_dump(mode="json")}
+    # The title is the user's private name for the document, such as "Second choice, Acme".
+    body = document.model_dump(mode="json", exclude={"title"})
+    whole = {"format": FORMAT, "version": VERSION, "document": body}
     return json.dumps(whole, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -42,7 +44,7 @@ def from_json(text: str) -> ResolvedDocument:
         raise ValueError("Not a Modular Resume document")
     if whole.get("version") != VERSION:
         raise ValueError(f"Written by another version of the format: {whole.get('version')}")
-    return ResolvedDocument.model_validate(whole["document"])
+    return ResolvedDocument.model_validate({"title": "", **whole["document"]})
 
 
 def to_json_resume(document: ResolvedDocument) -> dict[str, Any]:

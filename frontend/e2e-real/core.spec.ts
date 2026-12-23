@@ -77,6 +77,19 @@ test("shared edits reach other documents and edited copies are kept", async ({ p
   await expect(bullet(page)).toHaveValue("Reworded for this copy only, serving 14 caseworkers");
 });
 
+test("a click on the page opens the field under it", async ({ page }) => {
+  await page.goto("/");
+  await button(page, "Try the sample").click();
+  const paper = page.locator("img.paper").first();
+  await expect(paper).toBeVisible();
+  const box = (await paper.boundingBox())!;
+  // The first line of the page is the name, centered under a half inch margin.
+  await paper.click({ position: { x: box.width / 2, y: (box.width / 612) * 46 } });
+  await expect(page.locator("input:focus")).toHaveValue("Rowan Okafor-Lind");
+  await paper.click({ position: { x: box.width / 2, y: 5 } });
+  await expect(page.locator("input:focus")).toHaveValue("Rowan Okafor-Lind");
+});
+
 test("zoom, condensed sections, Fit and Copy for AI", async ({ page }) => {
   await page.goto("/");
   await button(page, "Try the sample").click();

@@ -128,8 +128,12 @@ export function reorder(draft: Draft, listId: string, from: number, to: number):
   return updateList(draft, listId, (items) => shifted(items, from, to));
 }
 
-export function addItems(draft: Draft, listId: string, items: DocItem[]): Draft {
-  return updateList(draft, listId, (existing) => [...existing, ...items]);
+/** At the end of the list, or right after the item named by `after`. */
+export function addItems(draft: Draft, listId: string, items: DocItem[], after?: string): Draft {
+  return updateList(draft, listId, (existing) => {
+    const place = existing.findIndex((item) => item.id === after) + 1 || existing.length;
+    return [...existing.slice(0, place), ...items, ...existing.slice(place)];
+  });
 }
 
 export function removeItem(draft: Draft, id: string): Draft {

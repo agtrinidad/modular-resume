@@ -195,16 +195,20 @@ class _Mapper:
         self._take(where)
         return PartialDate(year=int(found[1]), month=month)
 
-    def _dates(self, row: dict[str, Any], path: str) -> DateRange:
+    def _dates(self, row: dict[str, Any], path: str, *, open_means_now: bool = False) -> DateRange:
         start, end = self._date(row, "startDate", path), self._date(row, "endDate", path)
-        # The format has no word for a current role: it leaves the end date out.
         given = row.get("endDate")
         now = isinstance(given, str) and given.strip().lower() in ("present", "current", "now")
         if now:
             self.uncertain = [x for x in self.uncertain if x != "dates"]
             self.warnings = [w for w in self.warnings if f"{path}.endDate" not in w]
             self._take(f"{path}.endDate")
-        return DateRange(start=start, end=end, present=now or (start is not None and not given))
+        # The format has no word for a current job: it leaves the end date out. A degree or
+        # project with one date is more often finished, so there the user decides.
+        open_ended = start is not None and not given
+        if open_ended and not open_means_now:
+            self.uncertain.append("dates")
+        return DateRange(start=start, end=end, present=now or (open_ended and open_means_now))
 
     # Sections
 
@@ -274,7 +278,7 @@ class _Mapper:
             organization=organization,
             title=self._text(row, "position", path),
             location=self._text(row, "location", path),
-            dates=self._dates(row, path),
+            dates=self._dates(row, path, open_means_now=True),
             url=self._text(row, "url", path),
             details=self._labelled(row, "description", path, "")
             + self._labelled(row, "summary", path, ""),

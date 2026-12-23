@@ -67,6 +67,14 @@ export class MockServer {
     this.failures.push({ match: new RegExp(match), status, detail });
   }
 
+  /** Stands in for a second window saving the same library item. */
+  editItemElsewhere(match: string, text: string) {
+    const old = [...this.library.values()].find((i) => i.content.kind === "bullet" && i.content.text.startsWith(match))!;
+    this.updateItem(old.id, {
+      ...old, content: { kind: "bullet", text, phrasings: [] }, parent_id: old.parent_id ?? null, base_revision: old.revision,
+    });
+  }
+
   /** Stands in for a second window saving the same document. */
   editElsewhere(documentId: string) {
     const document = this.document(documentId);
@@ -106,7 +114,12 @@ export class MockServer {
         return { version: "0.1.0", renderer: "mock", has_documents: this.documents.size > 0 };
       case "GET library":
         if (action === "revisions") return [...(this.revisions.get(key) ?? [])].reverse();
-        if (action === "usage") return this.usage(key).map((d) => this.summary(d));
+        if (action === "usage") {
+          return this.usage(key).map((d) => ({
+            ...this.summary(d),
+            keeps_own_text: this.placed(d).every((i) => i.library_id !== key || i.mode === "edited"),
+          }));
+        }
         return [...this.library.values()].filter((i) => archived || !i.archived);
       case "POST library":
         if (action === "archive") return this.putItem({ ...this.item(key), archived: body.archived });
@@ -131,7 +144,7 @@ export class MockServer {
           return undefined;
         }
         if (action === "export") return this.exportDocument(key, body);
-        if (action === "items" && last === "update-everywhere") return this.updateEverywhere(key, sub);
+        if (action === "items" && last === "update-everywhere") return this.updateEverywhere(key, sub, body.version);
         break;
       case "PUT documents":
         return this.saveDocument(key, body);
@@ -167,7 +180,7 @@ export class MockServer {
         return undefined;
       case "POST imports":
         if (action === "commit") {
-          this.imports.delete(key);
+          if (!this.imports.delete(key)) throw new Refusal(404, "That import was already added or discarded");
           return this.commit(body.draft, body.title);
         }
         return this.parseImport(request);
@@ -275,8 +288,9 @@ export class MockServer {
     return saved;
   }
 
-  private updateEverywhere(documentId: string, itemId: string): Doc {
+  private updateEverywhere(documentId: string, itemId: string, version: number): Doc {
     const document = structuredClone(this.document(documentId));
+    if (document.version !== version) throw new Refusal(409, "This was changed somewhere else since you opened it");
     const item = this.placed(document).find((i) => i.id === itemId);
     if (!item?.override) throw new Refusal(422, "That item has no edits to share");
     const old = this.item(item.library_id);

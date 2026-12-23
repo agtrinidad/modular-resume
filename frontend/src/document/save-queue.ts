@@ -45,10 +45,10 @@ export class SaveQueue<T> {
   }
 
   /** Runs a request that changes the saved version, with no save before it is done. */
-  async exclusive(change: () => Promise<number>): Promise<boolean> {
+  async exclusive(change: (version: number) => Promise<number>): Promise<boolean> {
     if (!(await this.flush())) return false;
     await this.track(
-      change().then((version) => {
+      change(this.version).then((version) => {
         this.version = version;
       }),
     );

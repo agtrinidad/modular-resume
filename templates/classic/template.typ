@@ -76,6 +76,9 @@
 
 #let bullet-text(b) = b.text + if b.origin != "" { " (at " + b.origin + ")" }
 
+// Records where a field starts, so a click on the preview can find it. Prints nothing.
+#let mark(item, field, section: none) = [#metadata((item: item, section: section, field: field))<spot>]
+
 // Text on the left, dates on the right.
 #let dated(body, dates) = context grid(columns: (1fr, auto), column-gutter: 12pt,
   break-long(column - measure(dates).width - 12pt, body), dates)
@@ -87,7 +90,8 @@
   let named = c.organization != ""
   if condensed {
     let parts = (if named { strong(c.organization) }, role)
-    dated(live(c.url, filled(parts).join(", ")), dates)
+    dated(mark(e.item_id, "organization") + live(c.url, filled(parts).join(", ")),
+      mark(e.item_id, "dates") + dates)
   } else {
     let main = if named { c.organization } else { role }
     let place = if c.location != "" { if main != "" { ", " } + c.location }
@@ -96,22 +100,26 @@
     let more = c.scope_line != "" or c.details.len() > 0 or e.bullets.len() > 0
     let second = named and role != ""
     if main + place + dates != "" {
-      block(sticky: more or second, dated(live(c.url, strong(main) + place), dates))
+      block(sticky: more or second, dated(
+        mark(e.item_id, if named { "organization" } else { "title" }) + live(c.url, strong(main) + place),
+        if dates != "" { mark(e.item_id, "dates") + dates }))
     }
-    if second { block(sticky: more, role) }
-    if c.scope_line != "" { block(emph(c.scope_line)) }
-    for d in c.details { block(d) }
-    for b in e.bullets { bullet(bullet-text(b)) }
+    if second { block(sticky: more, mark(e.item_id, "title") + role) }
+    if c.scope_line != "" { block(mark(e.item_id, "scope_line") + emph(c.scope_line)) }
+    for d in c.details { block(mark(e.item_id, "details") + d) }
+    for b in e.bullets { bullet(mark(b.item_id, "text") + bullet-text(b)) }
   }
 }
 
 #let header(p) = {
   align(center, {
-    if p.name != "" { block(text(size: base * 2, weight: "bold", p.name)) }
-    if p.headline != "" { block(p.headline) }
-    let parts = filled((p.location, p.email, p.phone)).map(x =>
-      if x == p.email { link("mailto:" + x, x) } else { x })
-    let links = p.links.map(l => live(l.url, if l.label != "" { l.label } else { short(l.url) }))
+    let at(field) = mark("profile", field)
+    if p.name != "" { block(text(size: base * 2, weight: "bold", at("name") + p.name)) }
+    if p.headline != "" { block(at("headline") + p.headline) }
+    let parts = ("location", "email", "phone").filter(f => p.at(f) != "").map(f =>
+      at(f) + if f == "email" { link("mailto:" + p.email, p.email) } else { p.at(f) })
+    let links = p.links.map(l =>
+      at("links") + live(l.url, if l.label != "" { l.label } else { short(l.url) }))
     let all = parts + links
     if all.len() > 0 { block(all.join(" | ")) }
   })
@@ -136,18 +144,24 @@
 #if doc.profile != none { header(doc.profile) }
 #for s in doc.sections {
   gap(lay.section_spacing_pt)
-  if s.title != "" { heading(level: 1, s.title) }
+  if s.title != "" { heading(level: 1, mark(none, "title", section: s.id) + s.title) }
   for (i, e) in s.entries.enumerate() {
     if i > 0 and not s.condensed { gap(lay.entry_spacing_pt) }
     entry(e, s.condensed)
   }
-  for b in s.bullets { bullet(bullet-text(b)) }
-  for t in s.texts { block(t.text) }
+  for b in s.bullets { bullet(mark(b.item_id, "text") + bullet-text(b)) }
+  for t in s.texts { block(mark(t.item_id, "text") + t.text) }
   // The reference layout leaves room for a rule after plain-text sections.
   if s.texts.len() > 0 or s.skills.len() > 0 { v(0.75pt) }
   for k in s.skills {
-    block(if k.content.label != "" { strong(k.content.label + ": ") } + k.content.items.join(", "))
+    block(mark(k.item_id, "items") + if k.content.label != "" { strong(k.content.label + ": ") } + k.content.items.join(", "))
   }
 }
 #if doc.letter != none { gap(lay.section_spacing_pt); letter(doc.letter) }
-#context [#metadata((page: here().page(), y: here().position().y / 1pt)) <document-end>]
+#context {
+  let spots = query(<spot>).map(m => {
+    let at = m.location().position()
+    (..m.value, page: at.page, x: at.x / 1pt, y: at.y / 1pt)
+  })
+  [#metadata((page: here().page(), y: here().position().y / 1pt, spots: spots)) <document-end>]
+}

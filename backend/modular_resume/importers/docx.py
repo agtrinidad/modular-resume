@@ -226,7 +226,7 @@ class _Reader:
                 tag = child.tag
                 if tag == qn("w:t"):
                     add(child.text or "", run)
-                elif tag == qn("w:tab"):
+                elif tag in (qn("w:tab"), qn("w:ptab")):
                     rows[-1].append([])
                 elif tag in (qn("w:br"), qn("w:cr")):
                     rows.append([[]])
