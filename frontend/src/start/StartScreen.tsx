@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { createDocument, startImport } from "../api/calls";
 import { api, unwrap, type Schema } from "../api/client";
+import { QuitSection } from "../app/QuitSection";
 import { go } from "../app/router";
 import { usePageTitle } from "../app/usePageTitle";
 import { DEFAULT_LAYOUT } from "../document/types";
@@ -99,6 +100,7 @@ export function StartScreen() {
             </div>
             <p className="hint">All samples fictional.</p>
           </section>
+          <QuitSection />
         </div>
       </div>
     </div>

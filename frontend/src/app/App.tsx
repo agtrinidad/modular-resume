@@ -9,6 +9,7 @@ import { SettingsScreen } from "../settings/SettingsScreen";
 import { StartScreen } from "../start/StartScreen";
 import { ConfirmProvider } from "../ui/Confirm";
 import { useKeepFocus } from "../ui/keepFocus";
+import { AppStopped } from "./AppStopped";
 import { usePath } from "./router";
 
 const NAV = [
@@ -66,6 +67,7 @@ export function App() {
           ))}
         </nav>
       </header>
+      <AppStopped />
       <main ref={main} tabIndex={-1}>
         <Screen path={path} />
       </main>

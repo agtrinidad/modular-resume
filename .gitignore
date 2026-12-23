@@ -10,6 +10,8 @@ build/
 node_modules/
 frontend/dist/
 backend/modular_resume/web/
+backend/modular_resume/web.new/
+backend/modular_resume/web.old/
 frontend/test-results/
 frontend/playwright-report/
 *.sqlite3*

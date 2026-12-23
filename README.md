@@ -6,6 +6,19 @@ Modular Resume runs on your own computer. You write each job, project and bullet
 
 ## Start it
 
+### On Windows: double-click
+
+1. Install [Node](https://nodejs.org/) 22 or later. It prepares the screens the first time and after an update.
+2. Double-click **Modular Resume.exe** in this folder. The first start needs the internet and sets everything up. If something is missing, the window says what to do.
+
+Your browser then opens on your documents. You can copy the program to your Desktop: it remembers where this folder is.
+
+- **Stopping.** Close the browser tab. Modular Resume stops by itself 10 minutes after its last tab closes. "Quit Modular Resume" on the start screen or in Settings stops it at once.
+- **If a tab says that Modular Resume has stopped**, keep the tab open and double-click again. The tab reconnects and unsaved changes to a document are then saved.
+- **"Windows protected your PC".** The program is not signed, so Windows may show this message if you downloaded it. If you trust where you got it, choose "More info", then "Run anyway". Its source is in [launcher](launcher).
+
+### On a Mac, on Linux, or from a terminal
+
 You need [uv](https://docs.astral.sh/uv/) and, to build the interface once, [Node](https://nodejs.org/) 22 or later.
 
 ```sh
@@ -14,7 +27,11 @@ npm --prefix frontend run build
 uv run modular-resume
 ```
 
-Your browser opens on the start screen. Import a resume you already have (PDF, DOCX or JSON Resume), load the made-up sample, or start blank.
+The app runs until you press Ctrl+C or choose Quit. Starting it again while it runs opens the running app; `--data-dir` keeps a separate library, which can run beside it.
+
+### First steps
+
+Import a resume you already have (PDF, DOCX or JSON Resume), load the made-up sample, or start blank.
 
 ## What it does today
 

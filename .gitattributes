@@ -3,3 +3,5 @@
 *.docx binary
 *.otf binary
 *.ttf binary
+*.exe binary
+*.ico binary

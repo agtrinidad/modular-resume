@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { downloadBackup, restoreBackup } from "../api/calls";
 import { api, unwrap } from "../api/client";
 import { useTheme, type Theme } from "../app/theme";
+import { QuitSection } from "../app/QuitSection";
 import { usePageTitle } from "../app/usePageTitle";
 import { useConfirm } from "../ui/Confirm";
 import { TextField } from "../ui/fields";
@@ -149,6 +150,7 @@ export function SettingsScreen() {
       <JargonSetting />
       <BackupSetting />
       <EraseSetting />
+      <QuitSection />
     </div>
   );
 }
