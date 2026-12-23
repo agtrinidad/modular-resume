@@ -94,17 +94,20 @@ class Skills:
     def concept_for(self, term: str) -> Concept | None:
         """None when the term has no letters or digits to look for."""
         text = Text(term.strip())
-        size = len(text.words)
-        if not size:
+        # A lone "&" is a word only between spaces, so at either end it would vanish or come back
+        # depending on where the term is cut.
+        solid = [n for n, word in enumerate(text.words) if word.text != "&"]
+        if not solid:
             return None
+        start, end = solid[0], solid[-1] + 1
         known = (
-            self._by_spelling.get(text.span(0, size))
-            or self._by_words.get(text.lowers(0, size))
-            or self._by_stems.get(text.stems(0, size))
+            self._by_spelling.get(text.span(start, end))
+            or self._by_words.get(text.lowers(start, end))
+            or self._by_stems.get(text.stems(start, end))
         )
         if known:
             return known
-        name = make_name(text.span(0, size), typed=True)
+        name = make_name(text.span(start, end), typed=True)
         return Concept(("typed", *(word.key for word in name.words)), (name,))
 
 

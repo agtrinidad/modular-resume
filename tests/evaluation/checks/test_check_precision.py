@@ -10,8 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from education_cases import CASES as EDUCATION
 from fact_cases import CONTACTS, DATES, DUPLICATES, HELD_OUT, LINKS
+from study_rule_cases import CASES as EDUCATION
 
 from modular_resume.checks.engine import rule_infos, run_checks
 from modular_resume.checks.rules import dates as date_rules

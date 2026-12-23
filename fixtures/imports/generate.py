@@ -28,6 +28,8 @@ from people import PEOPLE, Data
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DecodedStreamObject, NameObject
 
+from modular_resume.schema import ResolvedDocument
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUT = HERE / "files"
@@ -198,24 +200,29 @@ def classic_pdf(person: Data, style: str) -> bytes:
                 found[key] = {"year": found[key][0], "month": found[key][1]}
         return found
 
+    ids = {"item_id": "i", "library_id": "l"}
+
+    def bullet(text: str) -> Data:
+        return {**ids, "content": {"text": text}, "text": text}
+
     sections = [
         {
-            "title": s["title"], "condensed": False,
+            "id": "s", "kind": "entries", "title": s["title"],
             "entries": [
-                {"content": {"organization": e["org"], "title": e["title"], "descriptor": "",
+                {**ids, "content": {"organization": e["org"], "title": e["title"], "descriptor": "",
                              "location": e["loc"], "dates": range_of(e["dates"]), "url": "",
                              "scope_line": "", "details": e["details"]},
-                 "bullets": [{"text": b, "origin": ""} for b in e["bullets"]]}
+                 "bullets": [bullet(b) for b in e["bullets"]]}
                 for e in s["entries"]
             ],
-            "bullets": [{"text": b, "origin": ""} for b in s["bullets"]],
-            "texts": [{"text": t} for t in s["texts"]],
-            "skills": [{"content": k} for k in s["skills"]],
+            "bullets": [bullet(b) for b in s["bullets"]],
+            "texts": [{**ids, "content": {"text": t}, "text": t} for t in s["texts"]],
+            "skills": [{**ids, "content": k} for k in s["skills"]],
         }
         for s in person["sections"]
     ]  # fmt: skip
     document = {
-        "type": "resume",
+        "type": "resume", "title": "", "template_id": "classic",
         "layout": {
             "paper": "us-letter", "font": "PT Serif", "font_size_pt": 9, "line_spacing": 1,
             "section_spacing_pt": 8, "entry_spacing_pt": 8, "margin_x_in": 0.5, "margin_y_in": 0.5,
@@ -226,7 +233,9 @@ def classic_pdf(person: Data, style: str) -> bytes:
         "sections": sections,
         "letter": None,
     }  # fmt: skip
-    data = json.dumps({"document": document, "timestamp": 0})
+    # The schema fills in whatever the template has learned to expect since this was written.
+    whole = ResolvedDocument.model_validate(document).model_dump(mode="json")
+    data = json.dumps({"document": whole, "timestamp": 0})
     template = ROOT / "templates" / "classic" / "template.typ"
     return compile_typst(template, data)
 

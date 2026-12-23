@@ -38,6 +38,23 @@ def test_no_input_crashes(
 
 
 @pytest.mark.parametrize(
+    ("posting", "added", "expected"),
+    [("x", ": & :", []), ("C++", ": & C++", ["C++"]), ("", "C++ & :", ["C++"])],
+)
+def test_a_loose_ampersand_is_not_part_of_a_term(
+    posting: str, added: str, expected: list[str]
+) -> None:
+    keys = {
+        name
+        for term in match(posting, added=[added]).terms
+        for name in expected
+        if name in term.term
+    }
+    assert len(match(posting, added=[added]).terms) == len(expected)
+    assert keys == set(expected)
+
+
+@pytest.mark.parametrize(
     "piece",
     ["a", "degree in ", "knowledge of ", "no needed ", "C, ", "**", "* ", "Benefits ", "x: ", "\u2022 ", "A. ",
      "#", "[", "excel, "],
