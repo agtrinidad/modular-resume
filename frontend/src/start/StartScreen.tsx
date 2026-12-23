@@ -28,8 +28,8 @@ function ImportBox({ onFile, busy }: { onFile: (file: File) => void; busy: boole
         if (file && !busy) onFile(file);
       }}
     >
-      <h2 id="import-heading">Import a resume you already have</h2>
-      <p>Choose a PDF, a Word file (DOCX), JSON Resume or Markdown, or drop it here. You review everything before it is saved.</p>
+      <h2 id="import-heading">Import an existing resume</h2>
+      <p>Choose a PDF, a Word file (DOCX), JSON Resume or Markdown, or drop it here.</p>
       <input
         ref={input}
         type="file"
@@ -97,7 +97,7 @@ export function StartScreen() {
                 Start a blank CV
               </button>
             </div>
-            <p className="hint">The sample is a made-up person. A CV starts with no page limit.</p>
+            <p className="hint">All samples fictional.</p>
           </section>
         </div>
       </div>
