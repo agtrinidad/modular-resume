@@ -23,6 +23,7 @@ from .schema import (
 )
 
 KEY = "modularResume"
+_EXPECTED = re.compile(r"(?:^|(?<=\S) )\(expected\)$", re.IGNORECASE)
 _GPA_DETAIL = re.compile(r"GPA(?::\s*|\s+)(?=\d)", re.IGNORECASE)
 # Every other category shares the 'work' list.
 _NOT_WORK = {
@@ -61,10 +62,12 @@ class Extra(Model):
 
 
 def standard(content: EntryContent) -> dict[str, Any]:
-    """The fields every JSON Resume reader knows. A degree left early never reads as earned."""
+    """The fields every JSON Resume reader knows. An unearned degree never reads as earned."""
     title = f"{content.title} ({content.descriptor})" if content.descriptor else content.title
     if content.status is EntryStatus.not_completed:
         title = print_study(content).title
+    elif content.status is EntryStatus.expected and not _EXPECTED.search(title):
+        title = f"{title} (expected)".strip()
     of = {kind: [p for p in content.study if p.kind is kind] for kind in StudyKind}
     grades = sorted(of[StudyKind.gpa], key=lambda p: bool(p.label))
     score = grades[0].text if grades else ""
@@ -89,16 +92,25 @@ def write_extra(content: EntryContent, bullets: list[str]) -> dict[str, Any]:
     extra = Extra(
         study=[ExtraPart(**p.model_dump(exclude={"id"})) for p in content.study],
         status=content.status,
-        unfinished_wording=content.unfinished_wording,
+        unfinished_wording=content.unfinished_wording
+        if content.status is EntryStatus.not_completed
+        else "",
         current=open_ended,
     )
     if content.category is EntryCategory.education:
         extra.descriptor, extra.location = content.descriptor, content.location
         extra.scope_line, extra.details = content.scope_line, content.details
         extra.highlights = bullets
-        if standard(content)["studyType"] != content.title:
+        written = standard(content)["studyType"]
+        if written != content.title or _EXPECTED.search(written):
             extra.title = content.title
     return extra.model_dump(mode="json", exclude_defaults=True)
+
+
+def read_degree(study_type: str) -> tuple[str, bool]:
+    """(the degree, whether the text calls it expected)"""
+    title = _EXPECTED.sub("", study_type)
+    return title, title != study_type
 
 
 def read_extra(value: object) -> Extra | None:

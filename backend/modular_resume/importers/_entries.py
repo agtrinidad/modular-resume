@@ -14,7 +14,7 @@ from ..schema import (
     ImportEntry,
     StudyPart,
 )
-from ._dates import FoundDate, find_date
+from ._dates import FoundDate, find_date, has_goal_word
 from ._fields import (
     DETAIL,
     has_degree,
@@ -51,11 +51,11 @@ def category_for(title: str) -> EntryCategory:
     return next((c for c, words in _CATEGORIES if re.search(words, lowered)), EntryCategory.other)
 
 
-def line_date(line: Line) -> tuple[int, FoundDate] | None:
+def line_date(line: Line, *, degree: bool = False) -> tuple[int, FoundDate] | None:
     """(cell index, date) when the line reads as part of an entry heading."""
     if line.bullet or len(line.text) > LONGEST_HEADER * 1.5:
         return None
-    found = [(i, d) for i, c in enumerate(line.cells) if (d := find_date(c.text))]
+    found = [(i, d) for i, c in enumerate(line.cells) if (d := find_date(c.text, degree=degree))]
     return max(found, key=lambda x: x[1].is_range, default=None)
 
 
@@ -84,9 +84,9 @@ class Draft:
 Joined = tuple[str, list[Line]]
 
 
-def _only_a_goal(line: Line) -> bool:
+def _only_a_goal(line: Line, *, degree: bool) -> bool:
     """'Expected graduation: May 2027' alone on its line is the date of the degree above."""
-    found = line_date(line)
+    found = line_date(line, degree=degree)
     if found is None or found[1].status is not EntryStatus.expected:
         return False
     at, date = found
@@ -101,6 +101,7 @@ def group_lines(
     """Splits logical lines into entries. Also returns bullets that precede any entry."""
     groups: list[Group] = []
     strays: list[Line] = []
+    degree = category is EntryCategory.education
     for text, lines in items:
         line = lines[0]
         if line.bullet:
@@ -112,7 +113,7 @@ def group_lines(
             not _continues_entry(line, groups[-1], category) and _starts_entry(line, groups[-1])
         ):
             groups.append(Group(header=_unwrap(lines)))
-        elif groups[-1].bullets and not _only_a_goal(line):
+        elif groups[-1].bullets and not _only_a_goal(line, degree=degree):
             groups[-1].trailing.extend(lines)
         else:
             groups[-1].header.extend(_unwrap(lines))
@@ -137,14 +138,15 @@ def _unwrap(lines: list[Line]) -> list[Line]:
 
 
 def _continues_entry(line: Line, group: Group, category: EntryCategory) -> bool:
-    if _only_a_goal(line):
+    degree = category is EntryCategory.education
+    if _only_a_goal(line, degree=degree):
         # Where dates are printed above each entry, this one opens the next entry.
         return not _is_only_a_date(group.header[0])
-    return category is EntryCategory.education and opens_with_part(line.text)
+    return degree and opens_with_part(line.text)
 
 
 def _is_only_a_date(line: Line) -> bool:
-    found = find_date(line.text)
+    found = find_date(line.text, degree=True)
     return found is not None and not (line.text[: found.start] + line.text[found.end :]).strip(
         _EDGES + "()."
     )
@@ -190,16 +192,17 @@ class Header:
     asides: list[str] = field(default_factory=list)  # labelled text found between the fields
     study: list[StudyPart] = field(default_factory=list)
     status: EntryStatus = EntryStatus.not_stated
+    unread_goal: bool = False  # a word such as 'expected' that no date took in
 
 
 def _read_header(group: Group, category: EntryCategory) -> Header:
     header = Header()
     degree = category is EntryCategory.education
     for line in group.header:
-        dated = line_date(line) if header.date is None else None
+        dated = line_date(line, degree=degree) if header.date is None else None
         if degree and dated and opens_with_part(line.cells[dated[0]].text):
             dated = None  # 'Minor in Music, expected May 2025' dates the minor
-        if header.date is not None and _only_a_goal(line):
+        if header.date is not None and _only_a_goal(line, degree=degree):
             header.status = EntryStatus.expected
             header.details.append([line])
             continue
@@ -285,6 +288,11 @@ def _without_study(part: Part, header: Header) -> Part:
         return Part("", part.style)
     text, found = take_parts(part.text)
     header.study += found
+    if has_goal_word(text):
+        header.unread_goal = True
+        if not org_score(text) and not has_degree(text):
+            header.asides.append(text)
+            return Part("", part.style)
     if text and DETAIL.match(text) and not org_score(text) and not has_degree(text):
         header.asides.append(text)
         text = ""
@@ -443,6 +451,7 @@ def _entry(
     for lines in [*header.details, *_paragraphs(group.trailing)]:
         text, guessed = join(lines)
         if degree:
+            header.unread_goal |= has_goal_word(text) and not opens_with_part(text)
             text, found = read_line(text)
             study += found
         if text:
@@ -464,6 +473,8 @@ def _entry(
         uncertain.add("study")
         if not title:
             uncertain.add("title")
+    if header.unread_goal:
+        uncertain |= {"dates", "status"}
     if status is not EntryStatus.not_stated:
         uncertain.add("status")
     bullets = []

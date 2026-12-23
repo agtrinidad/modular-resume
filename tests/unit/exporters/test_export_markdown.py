@@ -79,7 +79,9 @@ def carried(document: ResolvedDocument, aliases: dict[str, str]) -> dict:
 
 
 def _facts(c: EntryContent) -> dict:
-    return c.model_dump(exclude={"kind": True, "study": {"__all__": {"id"}}}, mode="json")
+    found = c.model_dump(exclude={"kind": True, "study": {"__all__": {"id"}}}, mode="json")
+    # Wording left over from another status is not exported.
+    return found if c.status == "not_completed" else found | {"unfinished_wording": ""}
 
 
 def read(text: str) -> dict:

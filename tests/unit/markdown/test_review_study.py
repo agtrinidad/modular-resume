@@ -109,6 +109,28 @@ def test_courses_are_no_claim() -> None:
     assert not change.is_fact and [p.id for p in value(change)] == [p.id for p in PARTS]
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Other study: graduated with highest honors",
+        "Coursework: ethics",
+        "Thesis: on bees",
+        "Descriptor: with distinction",
+    ],
+)
+def test_nothing_new_about_a_degree_is_ticked(line) -> None:
+    (change,) = reviewed(lambda t: t.replace("GPA:", f"{line}\nGPA:")).changes
+    assert not change.preselected and not change.is_fact
+
+
+def test_new_words_in_place_of_a_part_are_not_ticked() -> None:
+    doc = placed([part("other", "ran the debate club")])
+    text, record = exported(doc)
+    edited = text.replace("ran the debate club", "graduated with highest honors")
+    (change,) = review_markdown(edited, record=record, current=doc).changes
+    assert not change.preselected
+
+
 def test_a_new_part_stands_where_it_came_back() -> None:
     (change,) = reviewed(
         lambda t: t.replace("GPA: 3.8/4.0", "GPA: 3.8/4.0\nThesis: Bus stops")

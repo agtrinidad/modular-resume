@@ -138,7 +138,7 @@ def _entry_values(c: EntryContent) -> dict[str, Value]:
         "scope_line": c.scope_line,
         "details": list(c.details),
         "status": "" if c.status is EntryStatus.not_stated else c.status.value,
-        "unfinished_wording": c.unfinished_wording,
+        "unfinished_wording": c.unfinished_wording if c.status is EntryStatus.not_completed else "",
         "study": list(c.study),
     }
 

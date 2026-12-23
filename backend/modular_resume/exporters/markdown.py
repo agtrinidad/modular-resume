@@ -90,13 +90,15 @@ class _Writer:
 
     def entry(self, entry: ResolvedEntry) -> list[str]:
         c = entry.content
+        # Wording left over from another status is not part of the document.
+        unfinished = c.status is EntryStatus.not_completed
         title = g.heading(3, g.escape(c.title), g.escape(c.organization))
         blocks = [self.mark(title, "e", entry.item_id)]
         values = [
             ("Category", c.category.value),
             ("Dates", g.show_dates(c.dates)),
             ("Status", "" if c.status is EntryStatus.not_stated else g.show_status(c.status)),
-            ("Unfinished wording", c.unfinished_wording),
+            ("Unfinished wording", c.unfinished_wording if unfinished else ""),
             ("Descriptor", c.descriptor),
             ("Location", c.location),
             ("URL", c.url),
@@ -163,7 +165,9 @@ def _stray_contacts(document: ResolvedDocument) -> list[str]:
         for entry in section.entries:
             c = entry.content
             texts += [c.title, c.organization, c.descriptor, c.location, c.url, c.scope_line]
-            texts += [c.unfinished_wording, *(x for p in c.study for x in (p.label, p.text))]
+            unfinished = c.status is EntryStatus.not_completed
+            texts += [c.unfinished_wording if unfinished else ""]
+            texts += [*(x for p in c.study for x in (p.label, p.text))]
             texts += [*c.details, *(b.text for b in entry.bullets)]
         places.append((f"the section '{section.title}'", texts))
     if document.letter:

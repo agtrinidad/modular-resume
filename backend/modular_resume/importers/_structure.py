@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from ..schema import (
+    EntryCategory,
     EntryStatus,
     ImportDraft,
     ImportSection,
@@ -470,11 +471,11 @@ def _letters(text: str) -> str:
 def _demote(draft: ImportDraft, lines: dict[int, Line]) -> None:
     """Lists a line as unassigned when some of its words are missing from its owner."""
 
-    def survives(number: int, content: str, dated: bool) -> bool:
+    def survives(number: int, content: str, dated: bool, degree: bool = False) -> bool:
         line = lines[number]
         for cell in line.cells:
             text = cell.text
-            found = find_date(text) if dated else None
+            found = find_date(text, degree=degree) if dated else None
             if found:
                 text = text[: found.start] + " " + text[found.end :]
             if any(_letters(w) not in content for w in text.split() if w not in _JOINING):
@@ -511,7 +512,10 @@ def _demote(draft: ImportDraft, lines: dict[int, Line]) -> None:
                 )
             )
             has_dates = c.dates.present or c.dates.start is not None or c.dates.end is not None
-            entry.source_lines = [n for n in entry.source_lines if survives(n, content, has_dates)]
+            degree = c.category is EntryCategory.education
+            entry.source_lines = [
+                n for n in entry.source_lines if survives(n, content, has_dates, degree)
+            ]
     used = assigned_lines(draft)
     draft.unassigned = [n for n in sorted(lines) if n not in used]
 

@@ -8,11 +8,12 @@ from collections.abc import Callable, Iterator
 from typing import Any
 
 from ..interfaces import InvalidInputError
-from ..json_study import KEY, Extra, read_extra, standard
+from ..json_study import KEY, Extra, read_degree, read_extra, standard
 from ..schema import (
     DateRange,
     EntryCategory,
     EntryContent,
+    EntryStatus,
     ImportDraft,
     ImportEntry,
     ImportSection,
@@ -305,6 +306,11 @@ class _Mapper:
 
     def _education(self, path: str, row: dict[str, Any]) -> tuple[EntryContent, list[str]]:
         study, area = self._text(row, "studyType", path), self._text(row, "area", path)
+        expected = False
+        if self.extra is None:
+            study, expected = read_degree(study)
+        if expected:
+            self.uncertain.append("status")
         score = self._text(row, "score", path) or self._text(row, "gpa", path)
         parts = [self._grade(score)] if score else []
         for course in self._texts(row, "courses", path):
@@ -316,6 +322,7 @@ class _Mapper:
             dates=self._dates(row, path),
             url=self._text(row, "url", path),
             study=parts,
+            status=EntryStatus.expected if expected else EntryStatus.not_stated,
         ), []
 
     def _grade(self, score: str) -> StudyPart:
@@ -359,9 +366,20 @@ class _Mapper:
                 setattr(full, name, getattr(extra, name))
             full.title = study_type if extra.title is None else extra.title
             wrote, bullets = standard(full), extra.highlights
-            retitled = wrote["studyType"].strip() != study_type
+            degree, expected = read_degree(study_type)
+            retitled = wrote["studyType"].strip() != study_type or (
+                expected and extra.title is None
+            )
             if retitled:
-                full.title, full.descriptor = study_type, ""
+                full.title, full.descriptor = degree, ""
+                if expected:
+                    full.status = EntryStatus.expected
+                elif extra.status is not EntryStatus.completed:
+                    full.status = EntryStatus.not_stated  # the edited text no longer says it
+                if full.status is not extra.status:
+                    self.uncertain.append("status")
+                if full.status is not EntryStatus.not_completed:
+                    full.unfinished_wording = ""
             edited = {
                 kind
                 for name, kind in _KIND_OF.items()
@@ -372,7 +390,10 @@ class _Mapper:
         for where, _ in _leaves(row[KEY], f"{path}.{KEY}"):
             part = re.match(r"study\[(\d+)\]", where.removeprefix(f"{path}.{KEY}."))
             dropped = part and extra.study[int(part[1])].kind in edited
-            if not dropped and not (retitled and where.endswith((".title", ".descriptor"))):
+            replaced = retitled and part is None and where.endswith((".title", ".descriptor"))
+            if full.status is not extra.status:
+                replaced = replaced or where.endswith((".status", ".unfinished_wording"))
+            if not dropped and not replaced:
                 self._take(where)
         return full, bullets
 

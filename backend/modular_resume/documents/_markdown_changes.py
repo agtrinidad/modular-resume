@@ -309,6 +309,8 @@ def to_change(
         highlights, numbers = changed_facts(
             old, new, every_word=is_fact, listed=isinstance(after, list) and name == "items"
         )
+    # A model can invent a distinction that has no name or number in it to point at.
+    invites = name == "study" or (name == "descriptor" and not old)
     return MarkdownChange(
         item_id=current.id,
         field=name,
@@ -322,7 +324,7 @@ def to_change(
         changed_since_export=stale,
         exported=show(exported, separator) if stale else "",
         suspicious=suspicious,
-        preselected=not (is_fact or numbers or highlights or stale or suspicious),
+        preselected=not (is_fact or invites or numbers or highlights or stale or suspicious),
     )
 
 

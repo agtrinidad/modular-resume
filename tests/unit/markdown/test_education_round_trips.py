@@ -17,6 +17,7 @@ from modular_resume.importers.markdown import PLUGIN as MARKDOWN_IN
 from modular_resume.schema import (
     EntryContent,
     ImportDraft,
+    ImportEntry,
     ResolvedDocument,
     ResolvedEntry,
     ResolvedSection,
@@ -132,6 +133,67 @@ def test_usual_fields_are_the_standard_ones() -> None:
     ]  # fmt: skip
     # Other programs never see a degree that was not earned as if it were.
     assert row("left early")["studyType"].startswith("Studies toward Doctor")
+
+
+def education(**fields: object) -> EntryContent:
+    return EntryContent.model_validate({"category": "education", "title": "BA", **fields})
+
+
+def read_row(row: dict) -> ImportEntry:
+    draft = JSON_IN.parse("x.json", json.dumps({"education": [row]}).encode())
+    return draft.sections[0].entries[0]
+
+
+def test_an_expected_degree_says_so_to_other_programs() -> None:
+    def study_type(**fields: object) -> str:
+        return to_json_resume(resolved(education(**fields)))["education"][0]["studyType"]
+
+    assert study_type(status="expected") == "BA (expected)"
+    assert study_type(status="expected", descriptor="STEM") == "BA (STEM) (expected)"
+    assert study_type(status="expected", title="") == "(expected)"
+    assert study_type(status="completed") == study_type() == "BA"
+
+
+@pytest.mark.parametrize("status", ["expected", "not_stated", "completed", "not_completed"])
+@pytest.mark.parametrize("title", ["BA", "BA (expected)", "BA (Expected)", "", "(expected)"])
+@pytest.mark.parametrize("descriptor", ["", "expected", "STEM"])
+def test_the_added_word_is_undone_exactly(status, title, descriptor) -> None:
+    content = education(status=status, title=title, descriptor=descriptor)
+    text = json.dumps(to_json_resume(resolved(content)))
+    draft = JSON_IN.parse("x.json", text.encode())
+    assert back(draft) == [words(content)]
+    assert not draft.sections[0].entries[0].uncertain_fields
+
+
+def test_another_file_with_an_expected_degree() -> None:
+    entry = read_row({"studyType": "BA (expected)", "area": "Economics", "endDate": "2027-05"})
+    assert (entry.content.title, entry.content.status) == ("BA, Economics", "expected")
+    assert entry.uncertain_fields == ["status"]
+
+
+@pytest.mark.parametrize(
+    ("status", "edited", "title", "found"),
+    [
+        ("expected", "BS (expected)", "BS", "expected"),
+        ("expected", "BA", "BA", "not_stated"),
+        ("completed", "BS", "BS", "completed"),
+        ("completed", "BA (expected)", "BA", "expected"),
+        ("not_completed", "BA", "BA", "not_stated"),
+    ],
+)
+def test_a_degree_edited_elsewhere_wins(status, edited, title, found) -> None:
+    row = to_json_resume(resolved(education(status=status)))["education"][0]
+    entry = read_row(row | {"studyType": edited})
+    assert (entry.content.title, entry.content.status) == (title, found)
+    assert ("status" in entry.uncertain_fields) is (found != status)
+
+
+def test_leftover_wording_is_not_exported() -> None:
+    doc = resolved(education(status="completed", unfinished_wording="Left after a dispute"))
+    text, record = exported(doc)
+    assert "dispute" not in text + json.dumps(to_json_resume(doc))
+    review = review_markdown(text, record=record, current=doc)
+    assert not review.changes and not review.not_returned
 
 
 def test_grades_without_a_colon_are_scores() -> None:
