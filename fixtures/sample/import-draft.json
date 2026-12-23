@@ -1,0 +1,214 @@
+{
+ "id": "sample",
+ "filename": "sample",
+ "format": "json_resume",
+ "source": [],
+ "profile": {
+  "kind": "profile",
+  "name": "Rowan Okafor-Lind",
+  "headline": "",
+  "email": "rowan@example.com",
+  "phone": "(555) 555-0142",
+  "location": "Pittsburgh, PA",
+  "links": [
+   {
+    "label": "example.com/rowan",
+    "url": "https://example.com/rowan"
+   }
+  ]
+ },
+ "profile_source_lines": [],
+ "uncertain_profile_fields": [],
+ "sections": [
+  {
+   "title": "Education",
+   "kind": "entries",
+   "entries": [
+    {
+     "content": {
+      "kind": "entry",
+      "category": "education",
+      "organization": "Three Rivers University",
+      "title": "Master of Public Policy, Data Analytics",
+      "descriptor": "",
+      "location": "",
+      "dates": {
+       "start": null,
+       "end": {
+        "year": 2027,
+        "month": 5
+       },
+       "present": false
+      },
+      "url": "",
+      "scope_line": "",
+      "details": [
+       "GPA: 3.8/4.0"
+      ]
+     },
+     "bullets": [],
+     "source_lines": [],
+     "uncertain_fields": []
+    },
+    {
+     "content": {
+      "kind": "entry",
+      "category": "education",
+      "organization": "Lakeshore College",
+      "title": "Bachelor of Arts in Sociology",
+      "descriptor": "",
+      "location": "",
+      "dates": {
+       "start": null,
+       "end": {
+        "year": 2022,
+        "month": 5
+       },
+       "present": false
+      },
+      "url": "",
+      "scope_line": "",
+      "details": []
+     },
+     "bullets": [],
+     "source_lines": [],
+     "uncertain_fields": []
+    }
+   ],
+   "texts": [],
+   "skills": [],
+   "source_lines": []
+  },
+  {
+   "title": "Experience",
+   "kind": "entries",
+   "entries": [
+    {
+     "content": {
+      "kind": "entry",
+      "category": "work",
+      "organization": "Fernhill Housing Trust",
+      "title": "Program Analyst",
+      "descriptor": "",
+      "location": "",
+      "dates": {
+       "start": {
+        "year": 2024,
+        "month": 6
+       },
+       "end": null,
+       "present": true
+      },
+      "url": "",
+      "scope_line": "",
+      "details": []
+     },
+     "bullets": [
+      "Built a weekly dashboard in SQL and Tableau that 14 caseworkers use to plan visits",
+      "Interviewed 32 tenants and turned their feedback into 5 changes to the intake form",
+      "Cut the time to prepare the board report from 3 days to 1 by scripting the data pull"
+     ],
+     "source_lines": [],
+     "uncertain_fields": []
+    },
+    {
+     "content": {
+      "kind": "entry",
+      "category": "work",
+      "organization": "Marlowe Community Library",
+      "title": "Outreach Coordinator",
+      "descriptor": "",
+      "location": "",
+      "dates": {
+       "start": {
+        "year": 2022,
+        "month": 7
+       },
+       "end": {
+        "year": 2024,
+        "month": 5
+       },
+       "present": false
+      },
+      "url": "",
+      "scope_line": "",
+      "details": []
+     },
+     "bullets": [
+      "Ran 26 evening workshops on job search skills for adults returning to work",
+      "Recruited and trained 9 volunteers to staff a new help desk",
+      "Wrote the grant application that funded the second year of the program"
+     ],
+     "source_lines": [],
+     "uncertain_fields": []
+    }
+   ],
+   "texts": [],
+   "skills": [],
+   "source_lines": []
+  },
+  {
+   "title": "Projects",
+   "kind": "entries",
+   "entries": [
+    {
+     "content": {
+      "kind": "entry",
+      "category": "project",
+      "organization": "",
+      "title": "Bus Stop Access Map",
+      "descriptor": "",
+      "location": "",
+      "dates": {
+       "start": null,
+       "end": {
+        "year": 2026,
+        "month": 4
+       },
+       "present": false
+      },
+      "url": "",
+      "scope_line": "",
+      "details": []
+     },
+     "bullets": [
+      "Mapped walking distance to 1,900 stops in Python to show where shelters are missing"
+     ],
+     "source_lines": [],
+     "uncertain_fields": []
+    }
+   ],
+   "texts": [],
+   "skills": [],
+   "source_lines": []
+  },
+  {
+   "title": "Skills",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "kind": "skill",
+     "label": "Tools",
+     "items": [
+      "Python",
+      "SQL",
+      "Tableau",
+      "Excel"
+     ]
+    },
+    {
+     "kind": "skill",
+     "label": "Languages",
+     "items": [
+      "Spanish (working proficiency)"
+     ]
+    }
+   ],
+   "source_lines": []
+  }
+ ],
+ "unassigned": [],
+ "warnings": []
+}

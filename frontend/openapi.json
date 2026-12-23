@@ -1,0 +1,4161 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Modular Resume",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/status": {
+   "get": {
+    "summary": "Status",
+    "operationId": "status_api_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Status"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/library": {
+   "get": {
+    "summary": "List Library",
+    "operationId": "list_library_api_library_get",
+    "parameters": [
+     {
+      "name": "include_archived",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Archived"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LibraryItem"
+         },
+         "title": "Response List Library Api Library Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Library Item",
+    "operationId": "create_library_item_api_library_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LibraryItemInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LibraryItem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/library/{item_id}": {
+   "put": {
+    "summary": "Update Library Item",
+    "operationId": "update_library_item_api_library__item_id__put",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LibraryUpdate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LibraryItem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Library Item",
+    "operationId": "delete_library_item_api_library__item_id__delete",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/library/{item_id}/archive": {
+   "post": {
+    "summary": "Archive Library Item",
+    "operationId": "archive_library_item_api_library__item_id__archive_post",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArchiveInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LibraryItem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/library/{item_id}/revisions": {
+   "get": {
+    "summary": "Library Revisions",
+    "operationId": "library_revisions_api_library__item_id__revisions_get",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LibraryRevision"
+         },
+         "title": "Response Library Revisions Api Library  Item Id  Revisions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/library/{item_id}/usage": {
+   "get": {
+    "summary": "Library Usage",
+    "operationId": "library_usage_api_library__item_id__usage_get",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DocumentSummary"
+         },
+         "title": "Response Library Usage Api Library  Item Id  Usage Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/documents": {
+   "get": {
+    "summary": "List Documents",
+    "operationId": "list_documents_api_documents_get",
+    "parameters": [
+     {
+      "name": "include_archived",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Archived"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/DocumentSummary"
+         },
+         "title": "Response List Documents Api Documents Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Document",
+    "operationId": "create_document_api_documents_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document-Output"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/documents/{document_id}": {
+   "get": {
+    "summary": "Get Document",
+    "operationId": "get_document_api_documents__document_id__get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document-Output"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "summary": "Save Document",
+    "operationId": "save_document_api_documents__document_id__put",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Document-Input"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document-Output"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Document",
+    "operationId": "delete_document_api_documents__document_id__delete",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/documents/{document_id}/duplicate": {
+   "post": {
+    "summary": "Duplicate Document",
+    "operationId": "duplicate_document_api_documents__document_id__duplicate_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TitleInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document-Output"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/documents/{document_id}/archive": {
+   "post": {
+    "summary": "Archive Document",
+    "operationId": "archive_document_api_documents__document_id__archive_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArchiveInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/documents/{document_id}/items/{item_id}/update-everywhere": {
+   "post": {
+    "summary": "Update Everywhere",
+    "operationId": "update_everywhere_api_documents__document_id__items__item_id__update_everywhere_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     },
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document-Output"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/drafts/resolve": {
+   "post": {
+    "summary": "Resolve Draft",
+    "operationId": "resolve_draft_api_drafts_resolve_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResolvedDocument"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/drafts/item-statuses": {
+   "post": {
+    "summary": "Draft Item Statuses",
+    "operationId": "draft_item_statuses_api_drafts_item_statuses_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ItemStatus"
+         },
+         "type": "array",
+         "title": "Response Draft Item Statuses Api Drafts Item Statuses Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/drafts/preview": {
+   "post": {
+    "summary": "Preview Draft",
+    "operationId": "preview_draft_api_drafts_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Preview"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/drafts/fit": {
+   "post": {
+    "summary": "Fit Draft",
+    "operationId": "fit_draft_api_drafts_fit_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FitResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/drafts/checks": {
+   "post": {
+    "summary": "Check Draft",
+    "operationId": "check_draft_api_drafts_checks_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckReport"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/drafts/markdown": {
+   "post": {
+    "summary": "Markdown Draft",
+    "operationId": "markdown_draft_api_drafts_markdown_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MarkdownInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MarkdownExport"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/rules": {
+   "get": {
+    "summary": "List Rules",
+    "operationId": "list_rules_api_rules_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/RuleInfo"
+         },
+         "type": "array",
+         "title": "Response List Rules Api Rules Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/dismissals": {
+   "post": {
+    "summary": "Add Dismissal",
+    "operationId": "add_dismissal_api_dismissals_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Dismissal"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/dismissals/remove": {
+   "post": {
+    "summary": "Remove Dismissal",
+    "operationId": "remove_dismissal_api_dismissals_remove_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Dismissal"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/templates": {
+   "get": {
+    "summary": "List Templates",
+    "operationId": "list_templates_api_templates_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TemplateInfo"
+         },
+         "type": "array",
+         "title": "Response List Templates Api Templates Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/presets": {
+   "get": {
+    "summary": "List Presets",
+    "operationId": "list_presets_api_presets_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/FormatPreset"
+         },
+         "type": "array",
+         "title": "Response List Presets Api Presets Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/presets/{preset_id}": {
+   "put": {
+    "summary": "Save Preset",
+    "operationId": "save_preset_api_presets__preset_id__put",
+    "parameters": [
+     {
+      "name": "preset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Preset Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FormatPreset"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FormatPreset"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Preset",
+    "operationId": "delete_preset_api_presets__preset_id__delete",
+    "parameters": [
+     {
+      "name": "preset_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Preset Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/imports": {
+   "post": {
+    "summary": "Start Import",
+    "operationId": "start_import_api_imports_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_start_import_api_imports_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImportDraft"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/imports/{import_id}": {
+   "get": {
+    "summary": "Get Import",
+    "operationId": "get_import_api_imports__import_id__get",
+    "parameters": [
+     {
+      "name": "import_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Import Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImportDraft"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Discard Import",
+    "operationId": "discard_import_api_imports__import_id__delete",
+    "parameters": [
+     {
+      "name": "import_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Import Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/imports/{import_id}/commit": {
+   "post": {
+    "summary": "Commit Import",
+    "operationId": "commit_import_api_imports__import_id__commit_post",
+    "parameters": [
+     {
+      "name": "import_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Import Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CommitImportInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document-Output"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sample": {
+   "post": {
+    "summary": "Create Sample",
+    "description": "Loads the fictional sample through the same path as an import.",
+    "operationId": "create_sample_api_sample_post",
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document-Output"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/documents/{document_id}/export": {
+   "post": {
+    "summary": "Export Document",
+    "operationId": "export_document_api_documents__document_id__export_post",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExportInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SnapshotInfo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/documents/{document_id}/snapshots": {
+   "get": {
+    "summary": "List Snapshots",
+    "operationId": "list_snapshots_api_documents__document_id__snapshots_get",
+    "parameters": [
+     {
+      "name": "document_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Document Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SnapshotInfo"
+         },
+         "title": "Response List Snapshots Api Documents  Document Id  Snapshots Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/snapshots/{snapshot_id}/file": {
+   "get": {
+    "summary": "Snapshot File",
+    "operationId": "snapshot_file_api_snapshots__snapshot_id__file_get",
+    "parameters": [
+     {
+      "name": "snapshot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Snapshot Id"
+      }
+     },
+     {
+      "name": "inline",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Inline"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/snapshots/{snapshot_id}/verify": {
+   "post": {
+    "summary": "Verify Snapshot",
+    "operationId": "verify_snapshot_api_snapshots__snapshot_id__verify_post",
+    "parameters": [
+     {
+      "name": "snapshot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Snapshot Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VerifyResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/backup": {
+   "get": {
+    "summary": "Backup",
+    "operationId": "backup_api_backup_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/api/restore": {
+   "post": {
+    "summary": "Restore",
+    "operationId": "restore_api_restore_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_restore_api_restore_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/erase": {
+   "post": {
+    "summary": "Erase",
+    "operationId": "erase_api_erase_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EraseInput"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ArchiveInput": {
+    "properties": {
+     "archived": {
+      "type": "boolean",
+      "title": "Archived"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "archived"
+    ],
+    "title": "ArchiveInput"
+   },
+   "Body_restore_api_restore_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_restore_api_restore_post"
+   },
+   "Body_start_import_api_imports_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_start_import_api_imports_post"
+   },
+   "BulletContent": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "bullet",
+      "title": "Kind",
+      "default": "bullet"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "phrasings": {
+      "items": {
+       "$ref": "#/components/schemas/Phrasing"
+      },
+      "type": "array",
+      "title": "Phrasings"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "BulletContent"
+   },
+   "CheckCategory": {
+    "type": "string",
+    "enum": [
+     "writing",
+     "layout",
+     "facts",
+     "extraction"
+    ],
+    "title": "CheckCategory"
+   },
+   "CheckInput": {
+    "properties": {
+     "document": {
+      "$ref": "#/components/schemas/DocumentInput"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Document Id",
+      "description": "Applies saved dismissals"
+     },
+     "preset_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preset Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "document"
+    ],
+    "title": "CheckInput"
+   },
+   "CheckReport": {
+    "properties": {
+     "ruleset_version": {
+      "type": "string",
+      "title": "Ruleset Version"
+     },
+     "findings": {
+      "items": {
+       "$ref": "#/components/schemas/Finding"
+      },
+      "type": "array",
+      "title": "Findings"
+     },
+     "rules_run": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Rules Run"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "ruleset_version",
+     "findings",
+     "rules_run"
+    ],
+    "title": "CheckReport",
+    "description": "Open items only. Deliberately has no score."
+   },
+   "CommitImportInput": {
+    "properties": {
+     "draft": {
+      "$ref": "#/components/schemas/ImportDraft"
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Title"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "draft",
+     "title"
+    ],
+    "title": "CommitImportInput"
+   },
+   "DateRange": {
+    "properties": {
+     "start": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PartialDate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "end": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PartialDate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "present": {
+      "type": "boolean",
+      "title": "Present",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "DateRange"
+   },
+   "Dismissal": {
+    "properties": {
+     "document_id": {
+      "type": "string",
+      "title": "Document Id"
+     },
+     "rule_id": {
+      "type": "string",
+      "title": "Rule Id"
+     },
+     "item_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Id"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "document_id",
+     "rule_id"
+    ],
+    "title": "Dismissal"
+   },
+   "DocItem-Input": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "library_id": {
+      "type": "string",
+      "title": "Library Id"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "shared",
+       "edited"
+      ],
+      "title": "Mode",
+      "default": "shared"
+     },
+     "source_revision": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Source Revision"
+     },
+     "override": {
+      "anyOf": [
+       {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/ProfileContent"
+         },
+         {
+          "$ref": "#/components/schemas/EntryContent"
+         },
+         {
+          "$ref": "#/components/schemas/BulletContent"
+         },
+         {
+          "$ref": "#/components/schemas/TextContent"
+         },
+         {
+          "$ref": "#/components/schemas/SkillContent"
+         }
+        ],
+        "discriminator": {
+         "propertyName": "kind",
+         "mapping": {
+          "bullet": "#/components/schemas/BulletContent",
+          "entry": "#/components/schemas/EntryContent",
+          "profile": "#/components/schemas/ProfileContent",
+          "skill": "#/components/schemas/SkillContent",
+          "text": "#/components/schemas/TextContent"
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Override"
+     },
+     "facts_confirmed": {
+      "type": "boolean",
+      "title": "Facts Confirmed",
+      "description": "Required when an override changes a fact field",
+      "default": false
+     },
+     "phrasing_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phrasing Id"
+     },
+     "visible": {
+      "type": "boolean",
+      "title": "Visible",
+      "default": true
+     },
+     "show_origin": {
+      "type": "boolean",
+      "title": "Show Origin",
+      "description": "Bullets sections: print 'at Employer'",
+      "default": false
+     },
+     "children": {
+      "items": {
+       "$ref": "#/components/schemas/DocItem-Input"
+      },
+      "type": "array",
+      "title": "Children",
+      "description": "Bullets under an entry"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "library_id",
+     "source_revision"
+    ],
+    "title": "DocItem",
+    "description": "One placed piece of library content.\n\nshared: shows the latest library revision.\nedited: shows `override`; `source_revision` is the revision it diverged from."
+   },
+   "DocItem-Output": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "library_id": {
+      "type": "string",
+      "title": "Library Id"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "shared",
+       "edited"
+      ],
+      "title": "Mode",
+      "default": "shared"
+     },
+     "source_revision": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Source Revision"
+     },
+     "override": {
+      "anyOf": [
+       {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/ProfileContent"
+         },
+         {
+          "$ref": "#/components/schemas/EntryContent"
+         },
+         {
+          "$ref": "#/components/schemas/BulletContent"
+         },
+         {
+          "$ref": "#/components/schemas/TextContent"
+         },
+         {
+          "$ref": "#/components/schemas/SkillContent"
+         }
+        ],
+        "discriminator": {
+         "propertyName": "kind",
+         "mapping": {
+          "bullet": "#/components/schemas/BulletContent",
+          "entry": "#/components/schemas/EntryContent",
+          "profile": "#/components/schemas/ProfileContent",
+          "skill": "#/components/schemas/SkillContent",
+          "text": "#/components/schemas/TextContent"
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Override"
+     },
+     "facts_confirmed": {
+      "type": "boolean",
+      "title": "Facts Confirmed",
+      "description": "Required when an override changes a fact field",
+      "default": false
+     },
+     "phrasing_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phrasing Id"
+     },
+     "visible": {
+      "type": "boolean",
+      "title": "Visible",
+      "default": true
+     },
+     "show_origin": {
+      "type": "boolean",
+      "title": "Show Origin",
+      "description": "Bullets sections: print 'at Employer'",
+      "default": false
+     },
+     "children": {
+      "items": {
+       "$ref": "#/components/schemas/DocItem-Output"
+      },
+      "type": "array",
+      "title": "Children",
+      "description": "Bullets under an entry"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "library_id",
+     "source_revision"
+    ],
+    "title": "DocItem",
+    "description": "One placed piece of library content.\n\nshared: shows the latest library revision.\nedited: shows `override`; `source_revision` is the revision it diverged from."
+   },
+   "DocSection-Input": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/SectionKind"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "visible": {
+      "type": "boolean",
+      "title": "Visible",
+      "default": true
+     },
+     "condensed": {
+      "type": "boolean",
+      "title": "Condensed",
+      "description": "One line per entry, no bullets",
+      "default": false
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DocItem-Input"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "title"
+    ],
+    "title": "DocSection"
+   },
+   "DocSection-Output": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/SectionKind"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "visible": {
+      "type": "boolean",
+      "title": "Visible",
+      "default": true
+     },
+     "condensed": {
+      "type": "boolean",
+      "title": "Condensed",
+      "description": "One line per entry, no bullets",
+      "default": false
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DocItem-Output"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "title"
+    ],
+    "title": "DocSection"
+   },
+   "Document-Input": {
+    "properties": {
+     "type": {
+      "$ref": "#/components/schemas/DocumentType",
+      "default": "resume"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Internal name. Never used in exported file names"
+     },
+     "template_id": {
+      "type": "string",
+      "title": "Template Id",
+      "default": "classic"
+     },
+     "layout": {
+      "$ref": "#/components/schemas/LayoutSettings"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DocItem-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sections": {
+      "items": {
+       "$ref": "#/components/schemas/DocSection-Input"
+      },
+      "type": "array",
+      "title": "Sections"
+     },
+     "letter": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LetterBody"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "direction_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction Id"
+     },
+     "application_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application Id"
+     },
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "version": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Version",
+      "description": "Optimistic lock: send back the version you loaded"
+     },
+     "archived": {
+      "type": "boolean",
+      "title": "Archived",
+      "default": false
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title",
+     "id",
+     "version",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "Document"
+   },
+   "Document-Output": {
+    "properties": {
+     "type": {
+      "$ref": "#/components/schemas/DocumentType",
+      "default": "resume"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Internal name. Never used in exported file names"
+     },
+     "template_id": {
+      "type": "string",
+      "title": "Template Id",
+      "default": "classic"
+     },
+     "layout": {
+      "$ref": "#/components/schemas/LayoutSettings"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DocItem-Output"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sections": {
+      "items": {
+       "$ref": "#/components/schemas/DocSection-Output"
+      },
+      "type": "array",
+      "title": "Sections"
+     },
+     "letter": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LetterBody"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "direction_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction Id"
+     },
+     "application_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application Id"
+     },
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "version": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Version",
+      "description": "Optimistic lock: send back the version you loaded"
+     },
+     "archived": {
+      "type": "boolean",
+      "title": "Archived",
+      "default": false
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title",
+     "id",
+     "version",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "Document"
+   },
+   "DocumentInput": {
+    "properties": {
+     "type": {
+      "$ref": "#/components/schemas/DocumentType",
+      "default": "resume"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Internal name. Never used in exported file names"
+     },
+     "template_id": {
+      "type": "string",
+      "title": "Template Id",
+      "default": "classic"
+     },
+     "layout": {
+      "$ref": "#/components/schemas/LayoutSettings"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DocItem-Input"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sections": {
+      "items": {
+       "$ref": "#/components/schemas/DocSection-Input"
+      },
+      "type": "array",
+      "title": "Sections"
+     },
+     "letter": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LetterBody"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "direction_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction Id"
+     },
+     "application_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Application Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "DocumentInput"
+   },
+   "DocumentSummary": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "type": {
+      "$ref": "#/components/schemas/DocumentType"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     },
+     "last_exported_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Exported At"
+     },
+     "changed_since_export": {
+      "type": "boolean",
+      "title": "Changed Since Export",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "title",
+     "version",
+     "updated_at"
+    ],
+    "title": "DocumentSummary"
+   },
+   "DocumentType": {
+    "type": "string",
+    "enum": [
+     "resume",
+     "cv",
+     "cover_letter",
+     "linkedin"
+    ],
+    "title": "DocumentType"
+   },
+   "EntryCategory": {
+    "type": "string",
+    "enum": [
+     "work",
+     "education",
+     "project",
+     "award",
+     "certification",
+     "publication",
+     "volunteering",
+     "training",
+     "career_break",
+     "other"
+    ],
+    "title": "EntryCategory"
+   },
+   "EntryContent": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "entry",
+      "title": "Kind",
+      "default": "entry"
+     },
+     "category": {
+      "$ref": "#/components/schemas/EntryCategory",
+      "default": "work"
+     },
+     "organization": {
+      "type": "string",
+      "title": "Organization",
+      "default": ""
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "descriptor": {
+      "type": "string",
+      "title": "Descriptor",
+      "description": "Optional clarifier printed beside the title",
+      "default": ""
+     },
+     "location": {
+      "type": "string",
+      "title": "Location",
+      "default": ""
+     },
+     "dates": {
+      "$ref": "#/components/schemas/DateRange"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url",
+      "default": ""
+     },
+     "scope_line": {
+      "type": "string",
+      "title": "Scope Line",
+      "description": "Team size, budget or region",
+      "default": ""
+     },
+     "details": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Details",
+      "description": "Short unbulleted lines: GPA, concentration, coursework"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "EntryContent",
+    "description": "organization, title and dates are facts: see FACT_FIELDS."
+   },
+   "EraseInput": {
+    "properties": {
+     "confirm": {
+      "type": "string",
+      "title": "Confirm",
+      "description": "Must be the word ERASE"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "confirm"
+    ],
+    "title": "EraseInput"
+   },
+   "ExportFormat": {
+    "type": "string",
+    "enum": [
+     "pdf",
+     "docx",
+     "markdown",
+     "text",
+     "json"
+    ],
+    "title": "ExportFormat"
+   },
+   "ExportInput": {
+    "properties": {
+     "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "default": ""
+     },
+     "company": {
+      "type": "string",
+      "title": "Company",
+      "description": "Used in the file name when given",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "format"
+    ],
+    "title": "ExportInput"
+   },
+   "Finding": {
+    "properties": {
+     "rule_id": {
+      "type": "string",
+      "title": "Rule Id"
+     },
+     "severity": {
+      "$ref": "#/components/schemas/Severity"
+     },
+     "category": {
+      "$ref": "#/components/schemas/CheckCategory"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "section_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Section Id"
+     },
+     "item_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Id"
+     },
+     "field": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Field"
+     },
+     "excerpt": {
+      "type": "string",
+      "title": "Excerpt",
+      "description": "Exact text that triggered the rule",
+      "default": ""
+     },
+     "dismissed": {
+      "type": "boolean",
+      "title": "Dismissed",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "rule_id",
+     "severity",
+     "category",
+     "message"
+    ],
+    "title": "Finding"
+   },
+   "FitResult": {
+    "properties": {
+     "fits": {
+      "type": "boolean",
+      "title": "Fits"
+     },
+     "layout": {
+      "$ref": "#/components/schemas/LayoutSettings"
+     },
+     "changes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Changes",
+      "description": "Plain descriptions, such as 'Side margins 0.60 to 0.50 in'"
+     },
+     "suggestions": {
+      "items": {
+       "$ref": "#/components/schemas/FitSuggestion"
+      },
+      "type": "array",
+      "title": "Suggestions",
+      "description": "Bullets the user could hide. Never applied automatically"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "fits",
+     "layout",
+     "changes"
+    ],
+    "title": "FitResult"
+   },
+   "FitSuggestion": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "lines_saved": {
+      "type": "integer",
+      "title": "Lines Saved"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "item_id",
+     "text",
+     "lines_saved"
+    ],
+    "title": "FitSuggestion"
+   },
+   "FormatPreset": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "template_id": {
+      "type": "string",
+      "title": "Template Id",
+      "default": "classic"
+     },
+     "layout": {
+      "$ref": "#/components/schemas/LayoutSettings"
+     },
+     "section_order": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Section Order",
+      "description": "Expected section titles"
+     },
+     "required_sections": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Required Sections"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "FormatPreset"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "ImportDraft": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "format": {
+      "type": "string",
+      "enum": [
+       "pdf",
+       "docx",
+       "json_resume",
+       "markdown"
+      ],
+      "title": "Format"
+     },
+     "source": {
+      "items": {
+       "$ref": "#/components/schemas/SourceLine"
+      },
+      "type": "array",
+      "title": "Source"
+     },
+     "profile": {
+      "$ref": "#/components/schemas/ProfileContent"
+     },
+     "profile_source_lines": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Profile Source Lines"
+     },
+     "uncertain_profile_fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Uncertain Profile Fields"
+     },
+     "sections": {
+      "items": {
+       "$ref": "#/components/schemas/ImportSection"
+      },
+      "type": "array",
+      "title": "Sections"
+     },
+     "unassigned": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Unassigned",
+      "description": "Source line numbers not used anywhere above"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Warnings"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "filename",
+     "format",
+     "source",
+     "profile"
+    ],
+    "title": "ImportDraft",
+    "description": "Staged import. Nothing reaches the library until it is committed."
+   },
+   "ImportEntry": {
+    "properties": {
+     "content": {
+      "$ref": "#/components/schemas/EntryContent"
+     },
+     "bullets": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Bullets"
+     },
+     "source_lines": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Source Lines"
+     },
+     "uncertain_fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Uncertain Fields"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "content"
+    ],
+    "title": "ImportEntry"
+   },
+   "ImportSection": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/SectionKind"
+     },
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/ImportEntry"
+      },
+      "type": "array",
+      "title": "Entries"
+     },
+     "texts": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Texts",
+      "description": "Summary paragraphs or loose bullets"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/SkillContent"
+      },
+      "type": "array",
+      "title": "Skills"
+     },
+     "source_lines": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Source Lines"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title",
+     "kind"
+    ],
+    "title": "ImportSection"
+   },
+   "ItemStatus": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "library_id": {
+      "type": "string",
+      "title": "Library Id"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "shared",
+       "edited"
+      ],
+      "title": "Mode"
+     },
+     "used_in": {
+      "type": "integer",
+      "title": "Used In",
+      "description": "Number of documents using this library item"
+     },
+     "shared_changed": {
+      "type": "boolean",
+      "title": "Shared Changed",
+      "description": "Library text changed since this copy was edited"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "item_id",
+     "library_id",
+     "mode",
+     "used_in",
+     "shared_changed"
+    ],
+    "title": "ItemStatus",
+    "description": "Drives the Shared / Edited here labels."
+   },
+   "LayoutSettings": {
+    "properties": {
+     "paper": {
+      "type": "string",
+      "enum": [
+       "us-letter",
+       "a4"
+      ],
+      "title": "Paper",
+      "default": "us-letter"
+     },
+     "font": {
+      "type": "string",
+      "title": "Font",
+      "default": "PT Serif"
+     },
+     "font_size_pt": {
+      "type": "number",
+      "maximum": 13.0,
+      "minimum": 8.0,
+      "title": "Font Size Pt",
+      "default": 9.0
+     },
+     "line_spacing": {
+      "type": "number",
+      "maximum": 1.5,
+      "minimum": 0.9,
+      "title": "Line Spacing",
+      "description": "Multiple of the font's natural line height",
+      "default": 1.0
+     },
+     "section_spacing_pt": {
+      "type": "number",
+      "maximum": 24.0,
+      "minimum": 0.0,
+      "title": "Section Spacing Pt",
+      "description": "Height of a blank line set at this font size",
+      "default": 8
+     },
+     "entry_spacing_pt": {
+      "type": "number",
+      "maximum": 24.0,
+      "minimum": 0.0,
+      "title": "Entry Spacing Pt",
+      "description": "Height of a blank line set at this font size",
+      "default": 8
+     },
+     "margin_x_in": {
+      "type": "number",
+      "maximum": 1.5,
+      "minimum": 0.4,
+      "title": "Margin X In",
+      "default": 0.5
+     },
+     "margin_y_in": {
+      "type": "number",
+      "maximum": 1.5,
+      "minimum": 0.4,
+      "title": "Margin Y In",
+      "default": 0.5
+     },
+     "date_format": {
+      "type": "string",
+      "enum": [
+       "mon_yyyy",
+       "month_yyyy",
+       "mm_yyyy",
+       "yyyy"
+      ],
+      "title": "Date Format",
+      "default": "month_yyyy"
+     },
+     "page_limit": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 30.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page Limit",
+      "default": 1
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "LayoutSettings"
+   },
+   "LetterBody": {
+    "properties": {
+     "recipient_lines": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Recipient Lines"
+     },
+     "date_text": {
+      "type": "string",
+      "title": "Date Text",
+      "default": ""
+     },
+     "salutation": {
+      "type": "string",
+      "title": "Salutation",
+      "default": ""
+     },
+     "paragraphs": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Paragraphs"
+     },
+     "closing": {
+      "type": "string",
+      "title": "Closing",
+      "default": "Sincerely,"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "LetterBody"
+   },
+   "LibraryItem": {
+    "properties": {
+     "content": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/ProfileContent"
+       },
+       {
+        "$ref": "#/components/schemas/EntryContent"
+       },
+       {
+        "$ref": "#/components/schemas/BulletContent"
+       },
+       {
+        "$ref": "#/components/schemas/TextContent"
+       },
+       {
+        "$ref": "#/components/schemas/SkillContent"
+       }
+      ],
+      "title": "Content",
+      "discriminator": {
+       "propertyName": "kind",
+       "mapping": {
+        "bullet": "#/components/schemas/BulletContent",
+        "entry": "#/components/schemas/EntryContent",
+        "profile": "#/components/schemas/ProfileContent",
+        "skill": "#/components/schemas/SkillContent",
+        "text": "#/components/schemas/TextContent"
+       }
+      }
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id",
+      "description": "For a bullet: its entry"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Tags"
+     },
+     "evidence_note": {
+      "type": "string",
+      "title": "Evidence Note",
+      "description": "Private. Never leaves in a shared export",
+      "default": ""
+     },
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Revision"
+     },
+     "archived": {
+      "type": "boolean",
+      "title": "Archived",
+      "default": false
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Updated At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "content",
+     "id",
+     "revision",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "LibraryItem"
+   },
+   "LibraryItemInput": {
+    "properties": {
+     "content": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/ProfileContent"
+       },
+       {
+        "$ref": "#/components/schemas/EntryContent"
+       },
+       {
+        "$ref": "#/components/schemas/BulletContent"
+       },
+       {
+        "$ref": "#/components/schemas/TextContent"
+       },
+       {
+        "$ref": "#/components/schemas/SkillContent"
+       }
+      ],
+      "title": "Content",
+      "discriminator": {
+       "propertyName": "kind",
+       "mapping": {
+        "bullet": "#/components/schemas/BulletContent",
+        "entry": "#/components/schemas/EntryContent",
+        "profile": "#/components/schemas/ProfileContent",
+        "skill": "#/components/schemas/SkillContent",
+        "text": "#/components/schemas/TextContent"
+       }
+      }
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id",
+      "description": "For a bullet: its entry"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Tags"
+     },
+     "evidence_note": {
+      "type": "string",
+      "title": "Evidence Note",
+      "description": "Private. Never leaves in a shared export",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "content"
+    ],
+    "title": "LibraryItemInput"
+   },
+   "LibraryRevision": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "revision": {
+      "type": "integer",
+      "title": "Revision"
+     },
+     "content": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/ProfileContent"
+       },
+       {
+        "$ref": "#/components/schemas/EntryContent"
+       },
+       {
+        "$ref": "#/components/schemas/BulletContent"
+       },
+       {
+        "$ref": "#/components/schemas/TextContent"
+       },
+       {
+        "$ref": "#/components/schemas/SkillContent"
+       }
+      ],
+      "title": "Content",
+      "discriminator": {
+       "propertyName": "kind",
+       "mapping": {
+        "bullet": "#/components/schemas/BulletContent",
+        "entry": "#/components/schemas/EntryContent",
+        "profile": "#/components/schemas/ProfileContent",
+        "skill": "#/components/schemas/SkillContent",
+        "text": "#/components/schemas/TextContent"
+       }
+      }
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "item_id",
+     "revision",
+     "content",
+     "created_at"
+    ],
+    "title": "LibraryRevision"
+   },
+   "LibraryUpdate": {
+    "properties": {
+     "content": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/ProfileContent"
+       },
+       {
+        "$ref": "#/components/schemas/EntryContent"
+       },
+       {
+        "$ref": "#/components/schemas/BulletContent"
+       },
+       {
+        "$ref": "#/components/schemas/TextContent"
+       },
+       {
+        "$ref": "#/components/schemas/SkillContent"
+       }
+      ],
+      "title": "Content",
+      "discriminator": {
+       "propertyName": "kind",
+       "mapping": {
+        "bullet": "#/components/schemas/BulletContent",
+        "entry": "#/components/schemas/EntryContent",
+        "profile": "#/components/schemas/ProfileContent",
+        "skill": "#/components/schemas/SkillContent",
+        "text": "#/components/schemas/TextContent"
+       }
+      }
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id",
+      "description": "For a bullet: its entry"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Tags"
+     },
+     "evidence_note": {
+      "type": "string",
+      "title": "Evidence Note",
+      "description": "Private. Never leaves in a shared export",
+      "default": ""
+     },
+     "base_revision": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Base Revision"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "content",
+     "base_revision"
+    ],
+    "title": "LibraryUpdate"
+   },
+   "Link": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "default": ""
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "Link"
+   },
+   "MarkdownExport": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "markers": {
+      "type": "boolean",
+      "title": "Markers"
+     },
+     "export_id": {
+      "type": "string",
+      "title": "Export Id"
+     },
+     "withheld": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Withheld",
+      "description": "Field names left out, such as 'phone'"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Warnings",
+      "description": "Contact details found inside other text, for example"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text",
+     "markers",
+     "export_id",
+     "withheld",
+     "warnings"
+    ],
+    "title": "MarkdownExport"
+   },
+   "MarkdownInput": {
+    "properties": {
+     "document": {
+      "$ref": "#/components/schemas/DocumentInput"
+     },
+     "markers": {
+      "type": "boolean",
+      "title": "Markers",
+      "description": "True for 'Copy for AI', false for a clean file"
+     },
+     "include_contact": {
+      "type": "boolean",
+      "title": "Include Contact",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "document",
+     "markers"
+    ],
+    "title": "MarkdownInput"
+   },
+   "PartialDate": {
+    "properties": {
+     "year": {
+      "type": "integer",
+      "maximum": 2100.0,
+      "minimum": 1900.0,
+      "title": "Year"
+     },
+     "month": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 12.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Month"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "year"
+    ],
+    "title": "PartialDate",
+    "description": "A date that keeps the precision the user gave. Never invent a month."
+   },
+   "Phrasing": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "direction_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Direction Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "Phrasing",
+    "description": "An alternate wording of the same claim, optionally for one direction."
+   },
+   "Preview": {
+    "properties": {
+     "pages": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Pages",
+      "description": "One SVG string per page"
+     },
+     "page_count": {
+      "type": "integer",
+      "title": "Page Count"
+     },
+     "page_limit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page Limit"
+     },
+     "overflow_lines": {
+      "type": "integer",
+      "title": "Overflow Lines",
+      "description": "Approximate lines past the limit; 0 when it fits"
+     },
+     "fill_percent": {
+      "type": "number",
+      "title": "Fill Percent",
+      "description": "How full the last page is"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "pages",
+     "page_count",
+     "page_limit",
+     "overflow_lines",
+     "fill_percent"
+    ],
+    "title": "Preview"
+   },
+   "ProfileContent": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "profile",
+      "title": "Kind",
+      "default": "profile"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline",
+      "default": ""
+     },
+     "email": {
+      "type": "string",
+      "title": "Email",
+      "default": ""
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone",
+      "default": ""
+     },
+     "location": {
+      "type": "string",
+      "title": "Location",
+      "default": ""
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/Link"
+      },
+      "type": "array",
+      "title": "Links"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "ProfileContent"
+   },
+   "ResolvedBullet": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "library_id": {
+      "type": "string",
+      "title": "Library Id"
+     },
+     "content": {
+      "$ref": "#/components/schemas/BulletContent"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "origin": {
+      "type": "string",
+      "title": "Origin",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "item_id",
+     "library_id",
+     "content",
+     "text"
+    ],
+    "title": "ResolvedBullet"
+   },
+   "ResolvedDocument": {
+    "properties": {
+     "type": {
+      "$ref": "#/components/schemas/DocumentType"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "template_id": {
+      "type": "string",
+      "title": "Template Id"
+     },
+     "layout": {
+      "$ref": "#/components/schemas/LayoutSettings"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ProfileContent"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sections": {
+      "items": {
+       "$ref": "#/components/schemas/ResolvedSection"
+      },
+      "type": "array",
+      "title": "Sections"
+     },
+     "letter": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LetterBody"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "title",
+     "template_id",
+     "layout"
+    ],
+    "title": "ResolvedDocument",
+    "description": "Visible content only. Never contains tags or evidence notes."
+   },
+   "ResolvedEntry": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "library_id": {
+      "type": "string",
+      "title": "Library Id"
+     },
+     "content": {
+      "$ref": "#/components/schemas/EntryContent"
+     },
+     "bullets": {
+      "items": {
+       "$ref": "#/components/schemas/ResolvedBullet"
+      },
+      "type": "array",
+      "title": "Bullets"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "item_id",
+     "library_id",
+     "content"
+    ],
+    "title": "ResolvedEntry"
+   },
+   "ResolvedSection": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/SectionKind"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "condensed": {
+      "type": "boolean",
+      "title": "Condensed",
+      "default": false
+     },
+     "entries": {
+      "items": {
+       "$ref": "#/components/schemas/ResolvedEntry"
+      },
+      "type": "array",
+      "title": "Entries"
+     },
+     "bullets": {
+      "items": {
+       "$ref": "#/components/schemas/ResolvedBullet"
+      },
+      "type": "array",
+      "title": "Bullets"
+     },
+     "texts": {
+      "items": {
+       "$ref": "#/components/schemas/ResolvedText"
+      },
+      "type": "array",
+      "title": "Texts"
+     },
+     "skills": {
+      "items": {
+       "$ref": "#/components/schemas/ResolvedSkill"
+      },
+      "type": "array",
+      "title": "Skills"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "title"
+    ],
+    "title": "ResolvedSection"
+   },
+   "ResolvedSkill": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "library_id": {
+      "type": "string",
+      "title": "Library Id"
+     },
+     "content": {
+      "$ref": "#/components/schemas/SkillContent"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "item_id",
+     "library_id",
+     "content"
+    ],
+    "title": "ResolvedSkill"
+   },
+   "ResolvedText": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "library_id": {
+      "type": "string",
+      "title": "Library Id"
+     },
+     "content": {
+      "$ref": "#/components/schemas/TextContent"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "item_id",
+     "library_id",
+     "content",
+     "text"
+    ],
+    "title": "ResolvedText"
+   },
+   "RuleInfo": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "explanation": {
+      "type": "string",
+      "title": "Explanation",
+      "description": "What the rule looks for and why, in plain words"
+     },
+     "category": {
+      "$ref": "#/components/schemas/CheckCategory"
+     },
+     "severity": {
+      "$ref": "#/components/schemas/Severity"
+     },
+     "document_types": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Document Types"
+     },
+     "experimental": {
+      "type": "boolean",
+      "title": "Experimental",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "version",
+     "name",
+     "explanation",
+     "category",
+     "severity",
+     "document_types"
+    ],
+    "title": "RuleInfo"
+   },
+   "SectionKind": {
+    "type": "string",
+    "enum": [
+     "text",
+     "entries",
+     "bullets",
+     "skills"
+    ],
+    "title": "SectionKind"
+   },
+   "Severity": {
+    "type": "string",
+    "enum": [
+     "error",
+     "suggestion",
+     "note"
+    ],
+    "title": "Severity"
+   },
+   "SkillContent": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "skill",
+      "title": "Kind",
+      "default": "skill"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "default": ""
+     },
+     "items": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SkillContent",
+    "description": "One skill line, such as 'Languages: Python, SQL'."
+   },
+   "SnapshotInfo": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "document_id": {
+      "type": "string",
+      "title": "Document Id"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "default": ""
+     },
+     "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+     },
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "sha256": {
+      "type": "string",
+      "title": "Sha256"
+     },
+     "renderer": {
+      "type": "string",
+      "title": "Renderer",
+      "description": "Renderer name and version"
+     },
+     "template_id": {
+      "type": "string",
+      "title": "Template Id"
+     },
+     "template_version": {
+      "type": "string",
+      "title": "Template Version"
+     },
+     "ruleset_version": {
+      "type": "string",
+      "title": "Ruleset Version"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "document_id",
+     "format",
+     "filename",
+     "sha256",
+     "renderer",
+     "template_id",
+     "template_version",
+     "ruleset_version",
+     "created_at"
+    ],
+    "title": "SnapshotInfo"
+   },
+   "SourceLine": {
+    "properties": {
+     "number": {
+      "type": "integer",
+      "title": "Number"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "number",
+     "text"
+    ],
+    "title": "SourceLine"
+   },
+   "Status": {
+    "properties": {
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "renderer": {
+      "type": "string",
+      "title": "Renderer"
+     },
+     "has_documents": {
+      "type": "boolean",
+      "title": "Has Documents"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "version",
+     "renderer",
+     "has_documents"
+    ],
+    "title": "Status"
+   },
+   "TemplateInfo": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "document_types": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Document Types"
+     },
+     "fonts": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fonts"
+     },
+     "layout_minimums": {
+      "$ref": "#/components/schemas/LayoutSettings"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "version",
+     "name",
+     "description",
+     "document_types",
+     "fonts",
+     "layout_minimums"
+    ],
+    "title": "TemplateInfo"
+   },
+   "TextContent": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "text",
+      "title": "Kind",
+      "default": "text"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "phrasings": {
+      "items": {
+       "$ref": "#/components/schemas/Phrasing"
+      },
+      "type": "array",
+      "title": "Phrasings"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "TextContent",
+    "description": "An unbulleted paragraph: a summary, coursework or an award line."
+   },
+   "TitleInput": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Title"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "TitleInput"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VerifyResult": {
+    "properties": {
+     "original_intact": {
+      "type": "boolean",
+      "title": "Original Intact"
+     },
+     "rerender_matches": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rerender Matches",
+      "description": "None when the format is not re-rendered"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "original_intact",
+     "rerender_matches",
+     "message"
+    ],
+    "title": "VerifyResult"
+   }
+  }
+ }
+}

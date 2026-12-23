@@ -1,0 +1,36 @@
+/* The five product colors are defined here and nowhere else. See /DESIGN.md. */
+:root {
+  --cream: #e8ddcb;
+  --gold: #cdb380;
+  --teal: #036564;
+  --slate: #033649;
+  --navy: #031634;
+
+  --bg: var(--navy);
+  --panel: var(--slate);
+  --text: var(--cream);
+  --accent: var(--gold); /* links, focus, borders that carry meaning */
+  --edge: var(--gold);
+  --action-bg: var(--teal);
+  --action-text: var(--cream);
+  color-scheme: dark;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 4px;
+  --tap: 44px;
+  --font-ui: "Public Sans Variable", system-ui, sans-serif;
+}
+
+:root[data-theme="light"] {
+  --bg: var(--cream);
+  --panel: var(--cream);
+  --text: var(--navy);
+  --accent: var(--teal); /* gold on cream is 1.5:1, so light mode uses teal */
+  --edge: var(--teal);
+  color-scheme: light;
+}
