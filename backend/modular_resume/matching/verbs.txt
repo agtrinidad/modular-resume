@@ -1,0 +1,101 @@
+# Verbs whose other forms mean the same thing in a resume: manage, managed, managing, management.
+# The first word is the plain verb. Regular forms are worked out; list only the irregular ones
+# and the noun. Leave out verbs with a second meaning in a posting, such as "program" or "market".
+administer administration
+advise advising
+allocate allocation
+analyze analysis analyses analyse analysed analysing
+assess assessment
+audit
+bend bent
+braze
+brief
+budget
+build built
+calibrate calibration
+call
+clean
+coach
+code
+collect collection
+conduct
+control controlled controlling
+coordinate coordination
+counsel
+create creation
+debug debugged debugging
+deliver delivery
+design
+develop development
+document documentation
+draft
+edit
+educate education
+engage engagement
+estimate
+evaluate evaluation
+examine examination
+facilitate facilitation
+forecast forecasted forecast
+fulfill fulfillment
+fundraise
+generate generation
+govern governance
+handle
+implement implementation
+improve improvement
+inspect inspection
+install installation
+integrate integration
+interview
+investigate investigation
+maintain maintenance
+manage management
+map mapped mapping
+measure measurement
+mediate mediation
+mentor
+migrate migration
+mine
+mitigate mitigation
+model modelled modelling
+monitor
+negotiate negotiation
+onboard
+optimize optimization
+organize organization
+plan planned planning
+prepare preparation
+present presentation
+process
+procure procurement
+proofread
+prototype
+publish publication
+qualify qualification
+reconcile reconciliation
+recruit recruitment
+repair
+report
+research
+resolve resolution
+review
+schedule
+scrape
+sequence
+solder
+source
+speak spoke spoken
+supervise supervision
+survey
+teach taught
+test
+track
+translate translation
+troubleshoot troubleshot
+tutor
+validate validation
+visualize visualization visualise visualised visualising
+weld
+wireframe
+write wrote written
