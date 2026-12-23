@@ -4,6 +4,7 @@ import { useDocuments } from "../api/calls";
 import { applicationInput, startApplication } from "../api/tailoring";
 import { go } from "../app/router";
 import { sameValue } from "../document/content";
+import type { Draft } from "../document/types";
 import { loseText, useConfirm } from "../ui/Confirm";
 import { Dialog } from "../ui/Dialog";
 import { SelectField } from "../ui/fields";
@@ -11,16 +12,19 @@ import { ErrorNote, Loading } from "../ui/States";
 import { useAction } from "../ui/useAction";
 import { ApplicationFields } from "./ApplicationFields";
 import { DirectionFit } from "./DirectionFit";
+import { HiddenInCopy } from "./HiddenInCopy";
 
 interface Props {
   baseId?: string;
+  /** That document as it is on screen. */
+  open?: Draft;
   /** Saves the open document first, so the copy has its latest text. */
   save?: () => Promise<boolean>;
   onClose: () => void;
 }
 
 /** Copies a document for one job. Opened from a document, that one is already chosen. */
-export function NewApplicationDialog({ baseId, save: saveBase, onClose }: Props) {
+export function NewApplicationDialog({ baseId, open, save: saveBase, onClose }: Props) {
   const client = useQueryClient();
   const documents = useDocuments(false);
   const [form, setForm] = useState(applicationInput());
@@ -78,6 +82,7 @@ export function NewApplicationDialog({ baseId, save: saveBase, onClose }: Props)
             onChange={setPicked}
           />
         )}
+        <HiddenInCopy documentId={chosen} open={chosen === baseId ? open : undefined} />
         <ApplicationFields value={form} onChange={setForm} />
         <DirectionFit directionId={form.direction_id} documentId={chosen} />
         {error && <ErrorNote error={error} />}

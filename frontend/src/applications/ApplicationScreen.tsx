@@ -14,6 +14,7 @@ import { ErrorNote, Loading } from "../ui/States";
 import { useAction } from "../ui/useAction";
 import { ApplicationFields } from "./ApplicationFields";
 import { DirectionFit } from "./DirectionFit";
+import { HiddenInCopy } from "./HiddenInCopy";
 import { applicationName, webAddress } from "./words";
 
 const LOSE_CHANGES = {
@@ -74,6 +75,7 @@ function MadeFor({ application }: { application: Application }) {
         </p>
       )}
       <DirectionFit directionId={application.direction_id ?? null} documentId={chosen} />
+      <HiddenInCopy documentId={chosen} />
       {error && <ErrorNote error={error} />}
     </section>
   );

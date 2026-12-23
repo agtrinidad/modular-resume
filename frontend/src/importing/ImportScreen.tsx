@@ -8,7 +8,7 @@ import { ProfileFields } from "../ui/ContentFields";
 import { TextField } from "../ui/fields";
 import { ErrorNote, Loading } from "../ui/States";
 import { useAction } from "../ui/useAction";
-import { changeSection, countDraft, type ImportDraft } from "./draft";
+import { changeSection, countDraft, withoutBlanks, type ImportDraft } from "./draft";
 import { ImportSectionFields } from "./ImportSectionFields";
 import { SourceBeside } from "./SourceBeside";
 import { UnassignedLines } from "./UnassignedLines";
@@ -61,7 +61,7 @@ function ImportReview({ initial }: { initial: ImportDraft }) {
       go(path);
     });
   const commit = async () => {
-    const document = await unwrap(api.POST("/api/imports/{import_id}/commit", { params, body: { draft, title: title.trim() } }));
+    const document = await unwrap(api.POST("/api/imports/{import_id}/commit", { params, body: { draft: withoutBlanks(draft), title: title.trim() } }));
     return `/documents/${document.id}`;
   };
   const discard = async () => {

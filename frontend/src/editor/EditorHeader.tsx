@@ -121,7 +121,7 @@ export function EditorHeader({ state, holding, save, message, onReload, onKeepMi
       {dialog === "export" && <ExportDialog flush={save} onClose={() => setDialog(null)} />}
       {dialog === "paste" && <ReviewDialog onClose={() => setDialog(null)} />}
       {dialog === "versions" && <VersionsDialog queue={queue} save={save} onReload={onReload} onClose={() => setDialog(null)} />}
-      {dialog === "apply" && <NewApplicationDialog baseId={documentId} save={save} onClose={() => setDialog(null)} />}
+      {dialog === "apply" && <NewApplicationDialog baseId={documentId} open={draft} save={save} onClose={() => setDialog(null)} />}
       {dialog === "copy" && <CopyForAiDialog onPaste={() => setDialog("paste")} onClose={() => setDialog(null)} />}
     </div>
   );

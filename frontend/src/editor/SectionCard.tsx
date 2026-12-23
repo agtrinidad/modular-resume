@@ -4,11 +4,11 @@ import { SECTIONS, removeSection, reorder, updateSection } from "../document/edi
 import type { DocSection } from "../document/types";
 import { CheckField, TextField } from "../ui/fields";
 import { ChevronIcon } from "../ui/Icons";
+import { MoveButtons } from "../ui/MoveButtons";
 import { AddContent } from "./AddContent";
 import { useEditor } from "./EditorContext";
 import { EntryCard } from "./EntryCard";
 import { LineItem } from "./LineItem";
-import { MoveButtons } from "./MoveButtons";
 import { SortableList, SortableRow } from "./SortableList";
 
 const EMPTY: Record<DocSection["kind"], string> = {
@@ -43,11 +43,25 @@ function SectionActions({ section, index }: { section: DocSection; index: number
         Remove from this document
       </button>
       {section.kind === "entries" && (
-        <CheckField
-          label="Condensed: one line per entry, no bullets"
-          checked={section.condensed}
-          onChange={(condensed) => change((old) => updateSection(old, section.id, { condensed }))}
-        />
+        <div className="stack-small">
+          <CheckField
+            label="Condensed: one line per entry, no bullets"
+            checked={section.condensed}
+            onChange={(condensed) => change((old) => updateSection(old, section.id, { condensed }))}
+          />
+          {section.condensed && (
+            <CheckField
+              label="Show location"
+              checked={section.condensed_location}
+              onChange={(condensed_location) => change((old) => updateSection(old, section.id, { condensed_location }))}
+            />
+          )}
+          <CheckField
+            label="Title first, then the organization"
+            checked={section.title_first}
+            onChange={(title_first) => change((old) => updateSection(old, section.id, { title_first }))}
+          />
+        </div>
       )}
     </div>
   );
@@ -98,7 +112,7 @@ export function SectionCard({ section, index }: { section: DocSection; index: nu
           {actions && <SectionActions section={section} index={index} />}
           {open && (
             <div className="section-body">
-              {section.condensed && <p className="hint">Condensed: bullets are kept here but not printed.</p>}
+              {section.condensed && <p className="hint">Condensed: one line per entry. Bullets, detail lines and lines such as GPA or coursework are kept here but not printed.</p>}
               {section.items.length === 0 && <p className="state">{EMPTY[section.kind]}</p>}
               <SortableList listId={section.id} rows={rows}>
                 {section.items.map((item, position) =>

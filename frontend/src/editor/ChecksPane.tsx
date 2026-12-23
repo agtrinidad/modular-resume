@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { api, unwrap, type Schema } from "../api/client";
+import { contentOf, entryName } from "../document/content";
+import { findPlace } from "../document/edit";
 import { SelectField, TextField } from "../ui/fields";
 import { SeverityIcon } from "../ui/Icons";
 import { ErrorNote, Loading } from "../ui/States";
@@ -9,6 +11,7 @@ import { useDebouncedRequest } from "../ui/useDebouncedRequest";
 import { useEditor } from "./EditorContext";
 import { usePresets } from "./PresetControls";
 import { TermsPane } from "./TermsPane";
+import { useFactEdit } from "./useFactEdit";
 
 type Finding = Schema["Finding"];
 const CHECKS_DELAY_MS = 700;
@@ -44,6 +47,7 @@ function FindingRow({ finding, rule, onChanged }: {
         {finding.message}
       </button>
       {finding.excerpt && <blockquote>{finding.excerpt}</blockquote>}
+      {finding.rule_id === "future_graduation" && finding.item_id && !finding.dismissed && <StillStudying itemId={finding.item_id} />}
       {rule && (
         <details>
           <summary>Why this is listed</summary>
@@ -85,6 +89,20 @@ function FindingRow({ finding, rule, onChanged }: {
   );
 }
 
+/** Goes through the same question as the entry form, because whether a degree is finished is a fact. */
+function StillStudying({ itemId }: { itemId: string }) {
+  const { draft, library } = useEditor();
+  const edit = useFactEdit();
+  const item = findPlace(draft, itemId)?.item;
+  const content = item && contentOf(item, library);
+  if (!item || content?.kind !== "entry" || content.status !== "not_stated") return null;
+  return (
+    <button type="button" className="btn" aria-label={`Mark as still studying: ${entryName(content)}`} onClick={() => void edit(item, content, { ...content, status: "expected" })}>
+      Mark as still studying
+    </button>
+  );
+}
+
 type Report = ReturnType<typeof useReport>;
 
 function useReport() {
@@ -97,6 +115,8 @@ function CheckList({ report }: { report: Report }) {
   const { draft, change } = useEditor();
   const presets = usePresets();
   const rules = useQuery({ queryKey: ["rules"], queryFn: () => unwrap(api.GET("/api/rules")), staleTime: Infinity });
+  // A format deleted since then counts as none.
+  const comparing = presets.data?.find((p) => p.id === draft.preset_id)?.id ?? "";
   const byId = new Map(rules.data?.map((rule) => [rule.id, rule]));
   const findings = report.data?.findings ?? [];
   const open = findings.filter((f) => !f.dismissed);
@@ -117,8 +137,8 @@ function CheckList({ report }: { report: Report }) {
     <>
       {(presets.data?.length ?? 0) > 0 && (
         <SelectField
-          label="Compare with a saved format"
-          value={draft.preset_id ?? ""}
+          label="Compare with a format"
+          value={comparing}
           onChange={(id) => change((old) => ({ ...old, preset_id: id || null }))}
           options={[["", "None"], ...(presets.data ?? []).map((p) => [p.id ?? "", p.name] as const)]}
         />

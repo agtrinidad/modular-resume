@@ -1,4 +1,4 @@
-import type { Content, ContentKind, DateRange, DocItem, EntryContent, Library, SectionKind } from "./types";
+import type { Content, ContentKind, DateRange, DocItem, EntryContent, Layout, Library, SectionKind } from "./types";
 
 /** Key order and missing versus null fields do not count as a difference. */
 export function sameValue(a: unknown, b: unknown): boolean {
@@ -31,22 +31,19 @@ export function withWording(content: Content, phrasingId: string | null, text: s
   return { ...content, text };
 }
 
-export function factsDiffer(a: Content | undefined, b: Content | undefined): boolean {
-  if (a?.kind !== "entry" || b?.kind !== "entry") return false;
-  return !(
-    a.organization === b.organization &&
-    a.title === b.title &&
-    sameValue(a.dates ?? { present: false }, b.dates ?? { present: false })
-  );
-}
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+  "September", "October", "November", "December"];
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-export function dateText(dates: DateRange | undefined): string {
-  const show = (date: DateRange["start"]) =>
-    date ? [date.month ? MONTHS[date.month - 1] : "", date.year].filter(Boolean).join(" ") : "";
+export function dateText(dates: DateRange | undefined, style: Layout["date_format"] = "mon_yyyy"): string {
+  const show = (date: DateRange["start"]) => {
+    if (!date) return "";
+    if (!date.month || style === "yyyy") return String(date.year);
+    if (style === "mm_yyyy") return `${String(date.month).padStart(2, "0")}/${date.year}`;
+    const month = MONTHS[date.month - 1]!;
+    return `${style === "mon_yyyy" ? month.slice(0, 3) : month} ${date.year}`;
+  };
   const end = dates?.present ? "Present" : show(dates?.end);
-  return [show(dates?.start), end].filter(Boolean).join(" - ");
+  return [...new Set([show(dates?.start), end])].filter(Boolean).join(" - ");
 }
 
 export function entryName(entry: EntryContent): string {
@@ -94,6 +91,27 @@ export const CATEGORY_NAMES: Record<EntryContent["category"], string> = {
   career_break: "Career break",
   other: "Other",
 };
+
+type Category = EntryContent["category"];
+
+/** The words the importer goes by (importers/_entries.py), so both file a section the same way. */
+const TITLE_WORDS: [RegExp, Category][] = [
+  [/project/i, "project"], // before education: "Academic Projects"
+  [/education|academic|degree/i, "education"],
+  [/volunteer|community|service|civic/i, "volunteering"],
+  [/award|hono|fellowship|scholarship|grant|achievement|accomplishment/i, "award"],
+  [/certif|licens/i, "certification"],
+  [/publication|presentation|patent|conference/i, "publication"],
+  [/training|course|professional development/i, "training"],
+  [/experience|employment|history|intern|appointment|work|military/i, "work"],
+];
+
+/** What a new entry in this section most likely is: by the title, then by what is already there. */
+export function categoryFor(title: string, existing: readonly Category[]): Category {
+  const named = TITLE_WORDS.find(([words]) => words.test(title))?.[1];
+  const times = (category: Category) => existing.filter((other) => other === category).length;
+  return named ?? [...existing].sort((a, b) => times(b) - times(a))[0] ?? "work";
+}
 
 /** Commas inside parentheses belong to the item: "Python (pandas, NumPy)". */
 export function splitItems(text: string): string[] {

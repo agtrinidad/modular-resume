@@ -32,6 +32,17 @@ it("applies several changes to one item and marks accepted facts as confirmed", 
   expect(placed.children).toEqual(draft.sections[0]!.items[0]!.children);
 });
 
+it("keeps a hidden minor when the returned study parts do not mention it", () => {
+  const part = (id: string, kind: string, text: string) => ({ id, kind, text, label: "", in_progress: false });
+  const degree = source("d", { kind: "entry", category: "education", organization: "Oak College", title: "BA", dates, study: [part("m", "major", "Law"), part("h", "minor", "Psychology")] });
+  const placed = newItem(degree, { id: "placed-d", hidden_parts: ["h"] });
+  const start = { ...draft, sections: [{ ...draft.sections[0]!, items: [placed] }] };
+  const next = applyChanges(start, new Map([["d", degree]]), [change("placed-d", "study", [part("m", "major", "Public law")], true)]);
+  const item = next.sections[0]!.items[0]!;
+  expect(item.override).toMatchObject({ study: [{ id: "m", text: "Public law" }, { id: "h", text: "Psychology" }] });
+  expect([item.hidden_parts, item.facts_confirmed]).toEqual([["h"], true]);
+});
+
 it("changes the wording in use, not the main one", () => {
   const next = applyChanges(draft, library, [change("placed-b", "text", "Better")]);
   expect(next.sections[0]!.items[0]!.children[0]!.override).toMatchObject({ text: "Main", phrasings: [{ id: "p", text: "Better" }] });

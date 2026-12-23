@@ -1,4 +1,5 @@
-import { contentLabel, contentOf, factsDiffer, sameValue } from "./content";
+import { contentLabel, contentOf, sameValue } from "./content";
+import { factsDiffer, newFacts } from "./study";
 import { newId, type Content, type DocItem, type DocSection, type Draft, type Library, type LibraryItem } from "./types";
 
 /** A list is named by its owner: "sections", a section id, or an entry's item id for its bullets. */
@@ -28,12 +29,17 @@ export function overrideItem(
   factsConfirmed = false,
 ): DocItem {
   if (sameValue(content, source.content)) return resetItem(item, source);
+  const current = (item.mode === "edited" && item.override) || source.content;
+  const entries = content.kind === "entry" && current.kind === "entry" && source.content.kind === "entry";
+  const asks = entries && newFacts(content, current, source.content as typeof current).length > 0;
+  const differs = factsDiffer(content, source.content) || factsDiffer(content, current);
   return {
     ...item,
     mode: "edited",
     override: content,
     source_revision: item.mode === "edited" ? item.source_revision : source.revision,
-    facts_confirmed: item.facts_confirmed || (factsConfirmed && factsDiffer(content, source.content)),
+    // An earlier yes was about other facts, so the server gets to refuse one nobody was asked about.
+    facts_confirmed: (item.facts_confirmed && !asks) || (factsConfirmed && differs),
   };
 }
 

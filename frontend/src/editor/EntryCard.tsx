@@ -1,62 +1,34 @@
 import { useEffect, useRef, useState } from "react";
-import { contentLabel, contentOf, dateText, entryName, factsDiffer, sameValue } from "../document/content";
+import { contentLabel, contentOf, dateText } from "../document/content";
 import { updateItem } from "../document/edit";
+import { hiddenPartsOf, hidePart, partLine, withoutBlankParts } from "../document/study";
 import type { DocItem, EntryContent } from "../document/types";
-import { useChoice } from "../ui/Confirm";
-import { EntryDetailFields, EntryFactFields } from "../ui/ContentFields";
+import { EntryFactFields, MoreEntryFields, factPatch } from "../ui/ContentFields";
 import { AddContent } from "./AddContent";
 import { useEditor } from "./EditorContext";
 import { ItemActions, type PlacedProps } from "./ItemActions";
 import { ItemNotices, StateLabel } from "./ItemState";
 import { LineItem } from "./LineItem";
 import { SortableList, SortableRow } from "./SortableList";
+import { useFactEdit } from "./useFactEdit";
 
-const describe = (entry: EntryContent) => [entryName(entry), dateText(entry.dates)].filter(Boolean).join(", ");
+/** Longer than useKeepFocus takes to put the focus back. */
+const FOCUS_SETTLES_MS = 400;
 
 /**
- * Organization, title and dates are facts, so they apply together when focus leaves the group,
- * after a confirmation the first time they stop matching the library.
+ * Organization, title, dates, status and study are facts, so they apply together when focus leaves
+ * the group.
  */
 function FactEditor({ item, content }: { item: DocItem; content: EntryContent }) {
-  const { library, editContent, hold, statuses, updateEverywhere } = useEditor();
-  const choose = useChoice();
+  const { draft, change, hold } = useEditor();
+  const edit = useFactEdit();
   const [local, setLocal] = useState<EntryContent | null>(null);
   const [version, setVersion] = useState(0);
   const box = useRef<HTMLDivElement>(null);
-  const shown = local ? { ...content, organization: local.organization, title: local.title, dates: local.dates } : content;
+  const shown = local ? { ...content, ...factPatch(local) } : content;
   const applyOnce = async () => {
     if (!local) return;
-    if (!sameValue(shown, content)) {
-      const source = library.get(item.library_id)?.content;
-      const needsConfirm = !item.facts_confirmed && factsDiffer(shown, source);
-      const used = statuses.get(item.id)?.used_in ?? 1;
-      // Edits already made only here must not slip into the library along with the fact.
-      const canShare = item.mode === "shared";
-      const answer = needsConfirm
-        ? await choose({
-          title: "Change a fact in this document?",
-          body: (
-            <>
-              <p>Your library says: {source?.kind === "entry" ? describe(source) : ""}</p>
-              <p>This document will say: {describe(shown)}</p>
-              <p>Documents with different employers, titles or dates can raise questions, so check that this is right.</p>
-              {canShare && (
-                <p>
-                  To correct a mistake, change it everywhere. That updates your library
-                  {used > 1 && ` and the ${used} documents that use this entry, except where it was edited separately`}.
-                </p>
-              )}
-            </>
-          ),
-          confirm: "Yes, change it here",
-          other: canShare ? "Change it everywhere" : undefined,
-          cancel: "Go back to the library version",
-        })
-        : "yes";
-      if (answer === "no") setVersion((n) => n + 1);
-      else editContent(item, shown, "facts", true);
-      if (answer === "other") await updateEverywhere(item, true);
-    }
+    if (!(await edit(item, content, withoutBlankParts(shown)))) setVersion((n) => n + 1);
     setLocal(null);
   };
   // Leaving the page and leaving the fields can both ask; one question answers both.
@@ -69,6 +41,14 @@ function FactEditor({ item, content }: { item: DocItem; content: EntryContent })
   useEffect(() => {
     hold(item.id, local ? () => latest.current() : null);
   }, [hold, item.id, local]);
+  // A removed button takes the focus with it, so leaving after that sends no blur either.
+  useEffect(() => {
+    if (!local) return;
+    const timer = setTimeout(() => {
+      if (!box.current?.contains(document.activeElement)) void latest.current();
+    }, FOCUS_SETTLES_MS);
+    return () => clearTimeout(timer);
+  }, [local]);
   // Collapsing a section removes these fields without a blur.
   useEffect(
     () => () => {
@@ -86,9 +66,42 @@ function FactEditor({ item, content }: { item: DocItem; content: EntryContent })
         if (!box.current?.contains(event.relatedTarget)) void apply();
       }}
     >
-      <EntryFactFields key={version} content={shown} onChange={setLocal} />
+      <EntryFactFields
+        key={version}
+        content={shown}
+        onChange={setLocal}
+        inDocument={{
+          hidden: item.hidden_parts,
+          layout: draft.layout,
+          onHide: (id, hide) => change((old) => updateItem(old, item.id, (i) => ({ ...i, hidden_parts: hidePart(i.hidden_parts, id, hide) }))),
+        }}
+      />
       <p className="hint">These apply when you leave the fields.</p>
     </div>
+  );
+}
+
+/** Parts left out of this document only. Said on the closed entry too, or a missing minor looks like a loss. */
+function HiddenParts({ item, content }: { item: DocItem; content: EntryContent }) {
+  const { change } = useEditor();
+  const hidden = hiddenPartsOf(content, item.hidden_parts);
+  if (hidden.length === 0) return null;
+  return (
+    <ul className="plain hidden-parts">
+      {hidden.map((part) => (
+        <li key={part.id}>
+          <span>Hidden here: {partLine(part)}</span>
+          <button
+            type="button"
+            className="btn btn-plain"
+            aria-label={`Show ${partLine(part)} again`}
+            onClick={() => change((old) => updateItem(old, item.id, (i) => ({ ...i, hidden_parts: hidePart(i.hidden_parts, part.id ?? "", false) })))}
+          >
+            Show
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -147,13 +160,14 @@ export function EntryCard(placed: PlacedProps) {
             </button>
           </div>
           {actions && <ItemActions {...placed} />}
+          <HiddenParts item={item} content={content} />
           <ItemNotices item={item} />
           <details className="entry-fields">
             <summary>Edit entry details</summary>
             <div className="stack-small">
               <FactEditor item={item} content={content} />
               <div data-live className="stack-small">
-                <EntryDetailFields content={content} onChange={(next, field) => editContent(item, next, field)} />
+                <MoreEntryFields content={content} onChange={(next, field) => editContent(item, next, field)} />
               </div>
             </div>
           </details>

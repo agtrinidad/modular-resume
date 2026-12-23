@@ -4,7 +4,7 @@ import { moveTargets, relocate, removeItem, reorder, updateItem } from "../docum
 import type { DocItem } from "../document/types";
 import { CheckField, SelectField } from "../ui/fields";
 import { useEditor } from "./EditorContext";
-import { MoveButtons } from "./MoveButtons";
+import { MoveButtons } from "../ui/MoveButtons";
 import { WordingDialog } from "./WordingDialog";
 
 export interface PlacedProps {

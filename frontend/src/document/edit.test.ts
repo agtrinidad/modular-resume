@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { MockServer } from "../test/mock-api";
-import { factsDiffer, splitItems, withWording, wordingOf } from "./content";
+import { categoryFor, splitItems, withWording, wordingOf } from "./content";
 import {
   SECTIONS, acknowledgeShared, addItems, addSection, findPlace, moveTargets, newItem, overrideItem, relocate, removeItem, reorder, resetItem,
 } from "./edit";
+import { factsDiffer } from "./study";
 import { toDraft, type Draft, type Library, type LibraryItem } from "./types";
 
 async function sample(): Promise<{ draft: Draft; library: Library }> {
@@ -48,6 +49,20 @@ describe("overrides", () => {
     const stale = overrideItem(item, source, place);
     const moved = { ...source, revision: 2, content: { ...source.content, title: "Lead" } };
     expect(acknowledgeShared(stale, moved)).toMatchObject({ source_revision: 2, facts_confirmed: true });
+  });
+
+  it("does not let one confirmed fact cover the next, and keeps hidden parts through edits and a reset", async () => {
+    const { draft, library } = await sample();
+    const item = { ...entryOf(draft), hidden_parts: ["minor"] };
+    const source = sourceOf(library, item.library_id);
+    if (source.content.kind !== "entry") throw new Error("expected an entry");
+    const once = overrideItem(item, source, { ...source.content, title: "Lead" }, true);
+    const place = overrideItem(once, source, { ...source.content, title: "Lead", location: "Erie, PA" });
+    expect(place.facts_confirmed).toBe(true);
+    expect(overrideItem(place, source, { ...source.content, title: "Lead", status: "completed" }).facts_confirmed).toBe(false);
+    expect(overrideItem(place, source, { ...source.content, title: "Lead", status: "completed" }, true).facts_confirmed).toBe(true);
+    expect(place.hidden_parts).toEqual(["minor"]);
+    expect(resetItem(place, source).hidden_parts).toEqual(["minor"]);
   });
 
   it("edits the wording in use and leaves the main one alone", () => {
@@ -98,6 +113,13 @@ describe("arranging", () => {
     expect(added.sections[0]).toBe(draft.sections[0]);
     expect(removeItem(added, item.id)).toEqual(draft);
   });
+});
+
+it("fills in the kind of a new entry from its section", () => {
+  expect(categoryFor("Education", ["work"])).toBe("education");
+  expect(categoryFor("Academic projects", [])).toBe("project");
+  expect(categoryFor("Leadership", ["volunteering", "work", "volunteering"])).toBe("volunteering");
+  expect(categoryFor("Leadership", [])).toBe("work");
 });
 
 it("keeps commas inside parentheses when splitting skills", () => {

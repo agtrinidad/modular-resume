@@ -76,3 +76,26 @@ ins { font-weight: 700; text-underline-offset: 3px; }
 .long-text textarea { min-height: 8rem; max-height: 40dvh; }
 .score { align-items: center; }
 .score .field { flex: 1 1 6rem; }
+
+/* Lines under a degree. The offers beside them stay quiet: nothing here has to be filled in. */
+.study-part { min-width: 0; }
+.stack-small > .study-part, .stack-small > .field-pair, .stack-small > .quiet-offer, .stack-small > .prints-as, .stack-small > .more-fields { width: 100%; }
+.study-part .item-head { flex-wrap: wrap; }
+.study-part .part-name { padding: var(--space-1) 0; }
+.study-part .item-head .btn { font-size: 14px; }
+.part-name { font-size: 14px; font-weight: 600; }
+.quiet-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); overflow-wrap: anywhere; }
+.choices { display: grid; justify-items: start; }
+.choices > .field { width: 100%; }
+legend + .row { margin-top: var(--space-1); }
+.choice-row { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.check input[type="radio"] { flex: none; }
+/* Bounded, so it reads as a picture of the page and not as another field. */
+.prints-as { padding: var(--space-2) var(--space-3); border-left: 2px solid var(--line); overflow-wrap: anywhere; }
+.prints-title, .preset-name { font-weight: 600; }
+.hidden-parts { font-size: 14px; }
+.hidden-parts li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); overflow-wrap: anywhere; }
+.hidden-parts .btn { font-size: 14px; }
+.facts { display: grid; gap: var(--space-3); margin: 0; }
+.facts dt { font-weight: 600; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }

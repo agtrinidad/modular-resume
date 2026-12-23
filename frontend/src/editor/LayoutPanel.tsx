@@ -2,19 +2,9 @@ import { useId, useState } from "react";
 import type { Layout } from "../document/types";
 import { CheckField, SelectField } from "../ui/fields";
 import { useEditor } from "./EditorContext";
+import { CHOICE_NAMES, DATES, PAPERS, PLACES, STUDY_STYLES } from "./layout-words";
 import { LIMITS, type LimitedKey } from "./limits";
 import { PresetControls } from "./PresetControls";
-
-const PAPERS: [Layout["paper"], string][] = [
-  ["us-letter", "US Letter"],
-  ["a4", "A4"],
-];
-const DATES: [Layout["date_format"], string][] = [
-  ["month_yyyy", "June 2024"],
-  ["mon_yyyy", "Jun 2024"],
-  ["mm_yyyy", "06/2024"],
-  ["yyyy", "2024"],
-];
 
 /** Values out of range stay in the field with a message and are never applied. */
 function NumberField({ name, value, onChange }: { name: LimitedKey; value: number; onChange: (value: number) => void }) {
@@ -64,8 +54,10 @@ export function LayoutPanel() {
     <div className="stack" data-live>
       <h2 className="visually-hidden">Layout</h2>
       <div className="field-grid">
-        <SelectField label="Paper" value={layout.paper} options={PAPERS} onChange={(paper) => set("paper", paper)} />
-        <SelectField label="Dates look like" value={layout.date_format} options={DATES} onChange={(format) => set("date_format", format)} />
+        <SelectField label={CHOICE_NAMES.paper} value={layout.paper} options={PAPERS} onChange={(paper) => set("paper", paper)} />
+        <SelectField label={CHOICE_NAMES.date_format} value={layout.date_format} options={DATES} onChange={(format) => set("date_format", format)} />
+        <SelectField label={CHOICE_NAMES.location_place} value={layout.location_place} options={PLACES} onChange={(place) => set("location_place", place)} />
+        <SelectField label={CHOICE_NAMES.study_style} value={layout.study_style} options={STUDY_STYLES} onChange={(style) => set("study_style", style)} />
         {number("font_size_pt")}
         {number("line_spacing")}
         {number("margin_x_in")}

@@ -1,5 +1,6 @@
 import sample from "../../../fixtures/sample/import-draft.json";
 import type { Schema } from "../api/client";
+import { changedFacts, printStudy, withoutHidden } from "../document/study";
 import { fitDocument, renderPreview } from "./mock-render";
 import { MockTailoring } from "./mock-tailoring";
 
@@ -28,6 +29,16 @@ const id = () => crypto.randomUUID().replaceAll("-", "");
 const now = () => new Date().toISOString();
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+const GRADUATE: Schema["FormatPreset"] = {
+  id: "graduate-student", name: "Graduate student", template_id: "classic", built_in: true,
+  description: "Suits current students and recent graduates in the United States: one page, 10 pt text and locations on the right.",
+  layout: {
+    paper: "us-letter", font: "PT Serif", font_size_pt: 10, line_spacing: 1, section_spacing_pt: 8, entry_spacing_pt: 8,
+    margin_x_in: 0.5, margin_y_in: 0.5, date_format: "month_yyyy", page_limit: 1, location_place: "right", study_style: "lines",
+  },
+  section_order: ["Education", "Skills", "Experience", "Projects", "Leadership"], required_sections: [], checks: ["gpa_scale"],
+};
+
 const RULES: Schema["RuleInfo"][] = [
   {
     id: "no-number", version: 1, name: "Bullet without a number", category: "writing", severity: "suggestion",
@@ -48,6 +59,11 @@ const RULES: Schema["RuleInfo"][] = [
     id: "date-gap", version: 1, name: "Start date missing", category: "facts", severity: "note",
     explanation: "Points out entries with only an end date. This is often intended, for example for a degree.",
     document_types: ["resume", "cv"], experimental: false, needs_format: false,
+  },
+  {
+    id: "future_graduation", version: 1, name: "Graduation date ahead", category: "facts", severity: "note",
+    explanation: "A private note when a degree ends in the future and nothing says that it is not finished yet.",
+    document_types: ["resume", "cv"], experimental: true, needs_format: false,
   },
 ];
 
@@ -226,11 +242,13 @@ export class MockServer {
       case "GET templates":
         return [];
       case "GET presets":
-        return [...this.presets.values()];
+        return [GRADUATE, ...this.presets.values()];
       case "PUT presets":
+        if (key === GRADUATE.id) throw new Refusal(422, "This format comes with the app and cannot be changed. Save yours under a new name");
         this.presets.set(key, body);
         return body;
       case "DELETE presets":
+        if (key === GRADUATE.id) throw new Refusal(422, "This format comes with the app and cannot be changed. Save yours under a new name");
         this.presets.delete(key);
         return undefined;
       case "POST imports":
@@ -287,7 +305,9 @@ export class MockServer {
   }
 
   private createItem(input: Schema["LibraryItemInput"]): LibraryItem {
-    const item: LibraryItem = { ...input, id: id(), revision: 1, archived: false, created_at: now(), updated_at: now() };
+    // The server fills in fields that a file or an older entry does not have.
+    const content = input.content.kind === "entry" ? { ...input.content, study: input.content.study ?? [], status: input.content.status ?? "not_stated", unfinished_wording: input.content.unfinished_wording ?? "" } : input.content;
+    const item: LibraryItem = { ...input, content, id: id(), revision: 1, archived: false, created_at: now(), updated_at: now() };
     this.revisions.set(item.id, [{ item_id: item.id, revision: 1, content: item.content, created_at: now() }]);
     return this.putItem(item);
   }
@@ -336,9 +356,7 @@ export class MockServer {
       const shared = this.item(item.library_id).content;
       const edited = item.override;
       if (item.mode !== "edited" || edited?.kind !== "entry" || shared.kind !== "entry" || item.facts_confirmed) continue;
-      if (edited.organization !== shared.organization || edited.title !== shared.title || !same(edited.dates, shared.dates)) {
-        throw new Refusal(422, "Confirm the changed organization, title or dates before saving");
-      }
+      if (changedFacts(edited, shared).length > 0) throw new Refusal(422, "Confirm the changed facts before saving");
     }
     const saved = { ...body, version: old.version + 1, updated_at: now() };
     this.documents.set(key, saved);
@@ -386,10 +404,13 @@ export class MockServer {
         return {
           id: section.id!, kind: section.kind, title: section.title, condensed: section.condensed,
           condensed_location: section.condensed_location, title_first: section.title_first,
-          entries: section.kind !== "entries" ? [] : items.map((item) => ({
-            ...ids(item), content: this.content(item) as Schema["EntryContent"],
-            bullets: section.condensed ? [] : (item.children ?? []).filter((c) => c.visible).map(bullet),
-          })),
+          entries: section.kind !== "entries" ? [] : items.map((item) => {
+            const content = withoutHidden(this.content(item) as Schema["EntryContent"], item.hidden_parts ?? []);
+            return {
+              ...ids(item), content, printed: printStudy(content, document.layout?.study_style === "compact"),
+              bullets: section.condensed ? [] : (item.children ?? []).filter((c) => c.visible).map(bullet),
+            };
+          }),
           bullets: section.kind === "bullets" ? items.map(bullet) : [],
           texts: section.kind !== "text" ? [] : items.map((item) => {
             const content = this.content(item) as Schema["TextContent"];
@@ -424,6 +445,11 @@ export class MockServer {
     if (over) add("page-limit", `The document runs over its page limit by about ${over} lines`);
     for (const section of document.sections ?? []) {
       for (const entry of section.entries ?? []) {
+        const { category, status, dates } = entry.content;
+        // A fixed day, so the tests mean the same next year.
+        if (category === "education" && (status ?? "not_stated") === "not_stated" && (dates?.end?.year ?? 0) > 2026) {
+          add("future_graduation", `${entry.content.organization} ends in the future`, { section_id: section.id, item_id: entry.item_id, field: "status" });
+        }
         if (!entry.content.dates?.start) add("date-gap", `${entry.content.organization || entry.content.title} has no start date`, { section_id: section.id, item_id: entry.item_id, field: "dates" });
         for (const item of entry.bullets ?? []) {
           if (!/\d/.test(item.text)) add("no-number", "This bullet has no number", { section_id: section.id, item_id: item.item_id, field: "text", excerpt: item.text });
@@ -475,7 +501,7 @@ export class MockServer {
       const source = this.createItem({ content, parent_id: parent, tags: [], evidence_note: "" });
       return {
         id: id(), library_id: source.id, mode: "shared", source_revision: 1, override: null, facts_confirmed: false,
-        phrasing_id: null, visible: true, show_origin: false, children: [],
+        phrasing_id: null, hidden_parts: [], visible: true, show_origin: false, children: [],
       };
     };
     return this.createDocument({
