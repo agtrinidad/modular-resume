@@ -59,7 +59,6 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
   const [view, setView] = useState<View>("edit");
   const [panel, setPanel] = useState<"content" | "layout">("content");
   const [message, setMessage] = useState(note);
-  const [presetId, setPresetId] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [target, setTarget] = useState<{ field: FieldTarget } | null>(null);
   const held = useRef(new Map<string, () => Promise<void>>());
@@ -275,10 +274,10 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
                 Layout
               </button>
             </div>
-            {panel === "content" ? <Outline /> : <LayoutPanel presetId={presetId} onPreset={setPresetId} />}
+            {panel === "content" ? <Outline /> : <LayoutPanel />}
           </section>
           <PagePane />
-          <ChecksPane presetId={presetId} onPreset={setPresetId} />
+          <ChecksPane />
         </div>
       </div>
     </EditorContext>

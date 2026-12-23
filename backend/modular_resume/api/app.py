@@ -17,6 +17,7 @@ from ..interfaces import (
     InvalidInputError,
     NotFoundError,
 )
+from ..presets import refuse_built_in, with_built_in
 from ..schema import (
     CheckReport,
     Dismissal,
@@ -85,7 +86,6 @@ class ExportInput(Model):
 class CheckInput(Model):
     document: DocumentInput
     document_id: str | None = Field(default=None, description="Applies saved dismissals")
-    preset_id: str | None = None
 
 
 class MarkdownInput(Model):
@@ -230,11 +230,11 @@ def check_draft(s: S, body: CheckInput) -> CheckReport:
     from ..checks.engine import run_checks
 
     resolved = s.store.resolve(body.document)
-    presets = {p.id: p for p in s.store.list_presets()}
+    presets = {p.id: p for p in with_built_in(s.store.list_presets())}
     return run_checks(
         resolved,
         renderer=s.renderer,
-        preset=presets.get(body.preset_id) if body.preset_id else None,
+        preset=presets.get(body.document.preset_id or ""),
         dismissals=s.store.list_dismissals(body.document_id) if body.document_id else [],
         jargon=s.store.list_jargon(),
     )
@@ -290,18 +290,20 @@ def list_templates(s: S) -> list[TemplateInfo]:
 
 @router.get("/presets")
 def list_presets(s: S) -> list[FormatPreset]:
-    return s.store.list_presets()
+    return with_built_in(s.store.list_presets())
 
 
 @router.put("/presets/{preset_id}")
 def save_preset(s: S, preset_id: str, body: FormatPreset) -> FormatPreset:
     if body.id != preset_id:
         raise InvalidInputError("The preset id does not match the address")
-    return s.store.save_preset(body)
+    refuse_built_in(preset_id)
+    return s.store.save_preset(body.model_copy(update={"built_in": False}))
 
 
 @router.delete("/presets/{preset_id}", status_code=204)
 def delete_preset(s: S, preset_id: str) -> None:
+    refuse_built_in(preset_id)
     s.store.delete_preset(preset_id)
 
 

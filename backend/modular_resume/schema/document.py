@@ -6,19 +6,19 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
+from ._base import Model, new_id
 from .library import (
     BulletContent,
     EntryCategory,
     EntryContent,
     LibraryContent,
-    Model,
     ProfileContent,
     SkillContent,
     TextContent,
-    new_id,
 )
+from .study import PrintedStudy, print_study
 
 
 class DocumentType(StrEnum):
@@ -52,6 +52,12 @@ class LayoutSettings(Model):
     margin_y_in: float = Field(default=0.5, ge=0.4, le=1.5)
     date_format: Literal["mon_yyyy", "month_yyyy", "mm_yyyy", "yyyy"] = "month_yyyy"
     page_limit: int | None = Field(default=1, ge=1, le=30)
+    location_place: Literal["beside", "right"] = Field(
+        default="beside", description="right: on its own side of the page, with the dates below it"
+    )
+    study_style: Literal["lines", "compact"] = Field(
+        default="lines", description="compact: majors and minors continue the degree line"
+    )
 
 
 class DocItem(Model):
@@ -72,6 +78,10 @@ class DocItem(Model):
     phrasing_id: str | None = None
     visible: bool = True
     show_origin: bool = Field(default=False, description="Bullets sections: print 'at Employer'")
+    hidden_parts: list[str] = Field(
+        default_factory=list,
+        description="Study parts left out here. Ids that no longer exist are ignored",
+    )
     children: list[DocItem] = Field(default_factory=list, description="Bullets under an entry")
 
 
@@ -81,6 +91,8 @@ class DocSection(Model):
     title: str
     visible: bool = True
     condensed: bool = Field(default=False, description="One line per entry, no bullets")
+    condensed_location: bool = Field(default=False, description="Print location in those lines")
+    title_first: bool = Field(default=False, description="Lead with the title, then organization")
     items: list[DocItem] = Field(default_factory=list)
 
 
@@ -102,6 +114,9 @@ class DocumentInput(Model):
     letter: LetterBody | None = None
     direction_id: str | None = None
     application_id: str | None = None
+    preset_id: str | None = Field(
+        default=None, description="The format checks compare with. A deleted one counts as none"
+    )
 
 
 class Document(DocumentInput):
@@ -148,6 +163,9 @@ class ResolvedEntry(Model):
     library_id: str
     content: EntryContent
     bullets: list[ResolvedBullet] = Field(default_factory=list)
+    printed: PrintedStudy = Field(
+        default_factory=PrintedStudy, description="Filled in by ResolvedDocument"
+    )
 
 
 class ResolvedText(Model):
@@ -168,6 +186,8 @@ class ResolvedSection(Model):
     kind: SectionKind
     title: str
     condensed: bool = False
+    condensed_location: bool = False
+    title_first: bool = False
     entries: list[ResolvedEntry] = Field(default_factory=list)
     bullets: list[ResolvedBullet] = Field(default_factory=list)
     texts: list[ResolvedText] = Field(default_factory=list)
@@ -194,6 +214,16 @@ class ResolvedDocument(Model):
     profile: ProfileContent | None = None
     sections: list[ResolvedSection] = Field(default_factory=list)
     letter: LetterBody | None = None
+
+    @model_validator(mode="after")
+    def _words_for_study(self) -> ResolvedDocument:
+        """Stored with the export, so a later change of wording cannot alter an old PDF."""
+        compact = self.layout.study_style == "compact"
+        for section in self.sections:
+            for entry in section.entries:
+                if entry.printed == PrintedStudy():
+                    entry.printed = print_study(entry.content, compact=compact)
+        return self
 
 
 SECTION_FOR_CATEGORY: dict[EntryCategory, str] = {

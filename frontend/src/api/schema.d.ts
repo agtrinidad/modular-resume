@@ -1026,8 +1026,6 @@ export interface components {
              * @description Applies saved dismissals
              */
             document_id?: string | null;
-            /** Preset Id */
-            preset_id?: string | null;
         };
         /**
          * CheckReport
@@ -1283,6 +1281,11 @@ export interface components {
              */
             show_origin: boolean;
             /**
+             * Hidden Parts
+             * @description Study parts left out here. Ids that no longer exist are ignored
+             */
+            hidden_parts?: string[];
+            /**
              * Children
              * @description Bullets under an entry
              */
@@ -1330,6 +1333,11 @@ export interface components {
              */
             show_origin: boolean;
             /**
+             * Hidden Parts
+             * @description Study parts left out here. Ids that no longer exist are ignored
+             */
+            hidden_parts?: string[];
+            /**
              * Children
              * @description Bullets under an entry
              */
@@ -1353,6 +1361,18 @@ export interface components {
              * @default false
              */
             condensed: boolean;
+            /**
+             * Condensed Location
+             * @description Print location in those lines
+             * @default false
+             */
+            condensed_location: boolean;
+            /**
+             * Title First
+             * @description Lead with the title, then organization
+             * @default false
+             */
+            title_first: boolean;
             /** Items */
             items?: components["schemas"]["DocItem-Input"][];
         };
@@ -1374,6 +1394,18 @@ export interface components {
              * @default false
              */
             condensed: boolean;
+            /**
+             * Condensed Location
+             * @description Print location in those lines
+             * @default false
+             */
+            condensed_location: boolean;
+            /**
+             * Title First
+             * @description Lead with the title, then organization
+             * @default false
+             */
+            title_first: boolean;
             /** Items */
             items?: components["schemas"]["DocItem-Output"][];
         };
@@ -1400,6 +1432,11 @@ export interface components {
             direction_id?: string | null;
             /** Application Id */
             application_id?: string | null;
+            /**
+             * Preset Id
+             * @description The format checks compare with. A deleted one counts as none
+             */
+            preset_id?: string | null;
             /** Id */
             id: string;
             /**
@@ -1446,6 +1483,11 @@ export interface components {
             direction_id?: string | null;
             /** Application Id */
             application_id?: string | null;
+            /**
+             * Preset Id
+             * @description The format checks compare with. A deleted one counts as none
+             */
+            preset_id?: string | null;
             /** Id */
             id: string;
             /**
@@ -1492,6 +1534,11 @@ export interface components {
             direction_id?: string | null;
             /** Application Id */
             application_id?: string | null;
+            /**
+             * Preset Id
+             * @description The format checks compare with. A deleted one counts as none
+             */
+            preset_id?: string | null;
         };
         /** DocumentSummary */
         DocumentSummary: {
@@ -1548,7 +1595,7 @@ export interface components {
         EntryCategory: "work" | "education" | "project" | "award" | "certification" | "publication" | "volunteering" | "training" | "career_break" | "other";
         /**
          * EntryContent
-         * @description organization, title and dates are facts: see FACT_FIELDS.
+         * @description organization, title, dates, status and study are facts: see FACT_FIELDS.
          */
         EntryContent: {
             /**
@@ -1593,10 +1640,29 @@ export interface components {
             scope_line: string;
             /**
              * Details
-             * @description Short unbulleted lines: GPA, concentration, coursework
+             * @description Short unbulleted lines that have no field of their own
              */
             details?: string[];
+            /**
+             * Study
+             * @description Majors, minors, GPA and the like, in printed order
+             */
+            study?: components["schemas"]["StudyPart"][];
+            /** @default not_stated */
+            status: components["schemas"]["EntryStatus"];
+            /**
+             * Unfinished Wording
+             * @description For not_completed: replaces 'Coursework toward [degree]'. [degree] is optional
+             * @default
+             */
+            unfinished_wording: string;
         };
+        /**
+         * EntryStatus
+         * @description Chosen by the user. Never worked out from today's date, or an old file would change.
+         * @enum {string}
+         */
+        EntryStatus: "not_stated" | "completed" | "expected" | "not_completed";
         /** EraseInput */
         EraseInput: {
             /**
@@ -1724,6 +1790,22 @@ export interface components {
             section_order?: string[];
             /** Required Sections */
             required_sections?: string[];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Built In
+             * @description Ships with the app and cannot be changed
+             * @default false
+             */
+            built_in: boolean;
+            /**
+             * Checks
+             * @description Ids of rules that run only with this format
+             */
+            checks?: string[];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1949,6 +2031,20 @@ export interface components {
              * @default 1
              */
             page_limit: number | null;
+            /**
+             * Location Place
+             * @description right: on its own side of the page, with the dates below it
+             * @default beside
+             * @enum {string}
+             */
+            location_place: "beside" | "right";
+            /**
+             * Study Style
+             * @description compact: majors and minors continue the degree line
+             * @default lines
+             * @enum {string}
+             */
+            study_style: "lines" | "compact";
         };
         /** LetterBody */
         LetterBody: {
@@ -2301,6 +2397,28 @@ export interface components {
              */
             spots?: components["schemas"]["PageSpot"][];
         };
+        /** PrintedStudy */
+        PrintedStudy: {
+            /**
+             * Title
+             * @description The degree or title line, with its clarifier
+             * @default
+             */
+            title: string;
+            /** Lines */
+            lines?: string[];
+            /**
+             * Before Date
+             * @description Printed before the dates, or alone
+             * @default
+             */
+            before_date: string;
+            /**
+             * After Date
+             * @default
+             */
+            after_date: string;
+        };
         /** ProfileContent */
         ProfileContent: {
             /**
@@ -2373,6 +2491,8 @@ export interface components {
             content: components["schemas"]["EntryContent"];
             /** Bullets */
             bullets?: components["schemas"]["ResolvedBullet"][];
+            /** @description Filled in by ResolvedDocument */
+            printed?: components["schemas"]["PrintedStudy"];
         };
         /** ResolvedSection */
         ResolvedSection: {
@@ -2386,6 +2506,16 @@ export interface components {
              * @default false
              */
             condensed: boolean;
+            /**
+             * Condensed Location
+             * @default false
+             */
+            condensed_location: boolean;
+            /**
+             * Title First
+             * @default false
+             */
+            title_first: boolean;
             /** Entries */
             entries?: components["schemas"]["ResolvedEntry"][];
             /** Bullets */
@@ -2445,6 +2575,12 @@ export interface components {
             severity: components["schemas"]["Severity"];
             /** Document Types */
             document_types: string[];
+            /**
+             * Needs Format
+             * @description Runs only when the chosen format lists it
+             * @default false
+             */
+            needs_format: boolean;
             /**
              * Experimental
              * @default false
@@ -2551,6 +2687,36 @@ export interface components {
             /** Has Documents */
             has_documents: boolean;
         };
+        /**
+         * StudyKind
+         * @enum {string}
+         */
+        StudyKind: "major" | "minor" | "concentration" | "gpa" | "honors" | "coursework" | "thesis" | "other";
+        /**
+         * StudyPart
+         * @description One line under a degree. Its id lets a document hide it without copying the entry.
+         */
+        StudyPart: {
+            /** Id */
+            id?: string;
+            kind: components["schemas"]["StudyKind"];
+            /**
+             * Label
+             * @description The user's own word, such as Track. Empty uses the usual one
+             * @default
+             */
+            label: string;
+            /**
+             * Text
+             * @description As typed. Never split, converted or rounded
+             */
+            text: string;
+            /**
+             * In Progress
+             * @default false
+             */
+            in_progress: boolean;
+        };
         /** TemplateInfo */
         TemplateInfo: {
             /** Id */
@@ -2566,6 +2732,11 @@ export interface components {
             /** Fonts */
             fonts: string[];
             layout_minimums: components["schemas"]["LayoutSettings"];
+            /**
+             * Supports
+             * @description Features the template prints: study, location_right, title_first
+             */
+            supports?: string[];
         };
         /**
          * TermHit

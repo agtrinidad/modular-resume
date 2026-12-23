@@ -12,7 +12,7 @@ export function usePresets() {
   return useQuery({ queryKey: ["presets"], queryFn: () => unwrap(api.GET("/api/presets")) });
 }
 
-export function PresetControls({ presetId, onPreset }: { presetId: string | null; onPreset: (id: string | null) => void }) {
+export function PresetControls() {
   const { draft, change, say } = useEditor();
   const presets = usePresets();
   const client = useQueryClient();
@@ -30,6 +30,7 @@ export function PresetControls({ presetId, onPreset }: { presetId: string | null
           body: {
             id, name: name.trim(), template_id: draft.template_id, layout: draft.layout,
             section_order: titles, required_sections: required ? titles : [],
+            description: "", built_in: false, checks: [],
           },
         }),
       );
@@ -56,8 +57,7 @@ export function PresetControls({ presetId, onPreset }: { presetId: string | null
                 className="btn"
                 aria-label={`Apply format ${preset.name}`}
                 onClick={() => {
-                  change((old) => ({ ...old, layout: preset.layout ?? old.layout, template_id: preset.template_id }));
-                  onPreset(preset.id ?? null);
+                  change((old) => ({ ...old, layout: preset.layout ?? old.layout, template_id: preset.template_id, preset_id: preset.id ?? null }));
                   say(`Applied format ${preset.name}. Checks now compare with it.`);
                 }}
               >
@@ -76,7 +76,7 @@ export function PresetControls({ presetId, onPreset }: { presetId: string | null
                   if (!yes) return;
                   await run(async () => {
                     await unwrap(api.DELETE("/api/presets/{preset_id}", { params: { path: { preset_id: preset.id ?? "" } } }));
-                    if (presetId === preset.id) onPreset(null);
+                    if (draft.preset_id === preset.id) change((old) => ({ ...old, preset_id: null }));
                     await client.invalidateQueries({ queryKey: ["presets"] });
                   });
                 }}

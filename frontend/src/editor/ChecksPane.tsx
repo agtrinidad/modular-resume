@@ -85,20 +85,16 @@ function FindingRow({ finding, rule, onChanged }: {
   );
 }
 
-interface Props {
-  presetId: string | null;
-  onPreset: (id: string | null) => void;
-}
-
 type Report = ReturnType<typeof useReport>;
 
-function useReport(presetId: string | null) {
+function useReport() {
   const { draft, documentId } = useEditor();
-  const input = useMemo(() => ({ document: draft, document_id: documentId, preset_id: presetId }), [draft, documentId, presetId]);
+  const input = useMemo(() => ({ document: draft, document_id: documentId }), [draft, documentId]);
   return useDebouncedRequest(input, (body, signal) => unwrap(api.POST("/api/drafts/checks", { body, signal })), CHECKS_DELAY_MS);
 }
 
-function CheckList({ presetId, onPreset, report }: Props & { report: Report }) {
+function CheckList({ report }: { report: Report }) {
+  const { draft, change } = useEditor();
   const presets = usePresets();
   const rules = useQuery({ queryKey: ["rules"], queryFn: () => unwrap(api.GET("/api/rules")), staleTime: Infinity });
   const byId = new Map(rules.data?.map((rule) => [rule.id, rule]));
@@ -122,8 +118,8 @@ function CheckList({ presetId, onPreset, report }: Props & { report: Report }) {
       {(presets.data?.length ?? 0) > 0 && (
         <SelectField
           label="Compare with a saved format"
-          value={presetId ?? ""}
-          onChange={(id) => onPreset(id || null)}
+          value={draft.preset_id ?? ""}
+          onChange={(id) => change((old) => ({ ...old, preset_id: id || null }))}
           options={[["", "None"], ...(presets.data ?? []).map((p) => [p.id ?? "", p.name] as const)]}
         />
       )}
@@ -155,11 +151,11 @@ function CheckList({ presetId, onPreset, report }: Props & { report: Report }) {
 }
 
 /** Job terms share this pane with the checks, because both comment on the text being edited. */
-export function ChecksPane(props: Props) {
+export function ChecksPane() {
   const { draft } = useEditor();
   const [terms, setTerms] = useState(true);
   // Runs while the terms are shown too, so its count can be seen from there.
-  const report = useReport(props.presetId);
+  const report = useReport();
   const open = report.data?.findings.filter((f) => !f.dismissed).length ?? 0;
   const applicationId = draft.application_id;
   return (
@@ -175,7 +171,7 @@ export function ChecksPane(props: Props) {
           </button>
         </div>
       )}
-      {applicationId && terms ? <TermsPane applicationId={applicationId} /> : <CheckList {...props} report={report} />}
+      {applicationId && terms ? <TermsPane applicationId={applicationId} /> : <CheckList report={report} />}
     </section>
   );
 }

@@ -101,4 +101,7 @@ MIGRATIONS: list[tuple[str, ...]] = [
         "CREATE INDEX markdown_exports_document ON markdown_exports(document_id)",
         "CREATE TABLE settings (key TEXT PRIMARY KEY, body TEXT NOT NULL)",
     ),
+    # Entries gained study parts and a completion status. No table changes, but an older app would
+    # reject the new fields as damage. The higher number makes it ask for an update instead.
+    (),
 ]

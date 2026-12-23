@@ -84,6 +84,7 @@ def _own_terms(document: ResolvedDocument, pieces: Iterable[Prose]) -> set[str]:
     )
     for _, entry in entries(document):
         names += [entry.content.organization, entry.content.location, entry.content.descriptor]
+        names += [part.text for part in entry.content.study]
     for section in document.sections:
         for skill in section.skills:
             names += [skill.content.label, *skill.content.items]

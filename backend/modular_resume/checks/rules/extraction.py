@@ -9,9 +9,9 @@ from collections.abc import Iterator
 from ...interfaces import CheckContext
 from ...schema import (
     CheckCategory,
-    EntryContent,
     Finding,
     ResolvedDocument,
+    ResolvedEntry,
     ResolvedSection,
     Severity,
 )
@@ -34,12 +34,14 @@ def _places(needle: str, text: str, start: int) -> Iterator[int]:
         position = text.find(needle, position + 1)
 
 
-def _entry_position(content: EntryContent, text: str, start: int) -> tuple[int, str | None]:
+def _entry_position(entry: ResolvedEntry, text: str, start: int) -> tuple[int, str | None]:
     """Where the entry is, or the reason it was not found whole."""
-    anchor = _compact(content.organization or content.title)
+    # The printed title: an unfinished degree reads "Coursework toward ...".
+    content, title = entry.content, entry.printed.title
+    anchor = _compact(content.organization or title)
     years = [str(d.year) for d in (content.dates.start, content.dates.end) if d]
-    facts = {"title": _compact(content.title), "dates": years}
-    size = sum(len(_compact(f)) for f in (content.title, content.descriptor, content.location))
+    facts = {"title": _compact(title), "dates": years}
+    size = sum(len(_compact(f)) for f in (title, content.location))
     reach = len(anchor) + size + NEARBY
     problem: str | None = None
     for position in _places(anchor, text, start):
@@ -81,7 +83,7 @@ def _entries(section: ResolvedSection, text: str, position: int) -> Iterator[Fin
     for entry in section.entries:
         if not comparable(entry.content.organization or entry.content.title):
             continue
-        position, problem = _entry_position(entry.content, text, position)
+        position, problem = _entry_position(entry, text, position)
         if problem:
             yield PLUGIN.finding(
                 f"Software reading this PDF may misplace {entry_name(entry)}: {problem}.",

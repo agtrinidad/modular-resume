@@ -8,8 +8,8 @@ from typing import Literal
 
 from pydantic import Field
 
+from ._base import Model
 from .document import ResolvedDocument
-from .library import Model
 
 
 class DirectionInput(Model):

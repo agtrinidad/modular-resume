@@ -2765,17 +2765,6 @@
       ],
       "title": "Document Id",
       "description": "Applies saved dismissals"
-     },
-     "preset_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Preset Id"
      }
     },
     "additionalProperties": false,
@@ -3333,6 +3322,14 @@
       "description": "Bullets sections: print 'at Employer'",
       "default": false
      },
+     "hidden_parts": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hidden Parts",
+      "description": "Study parts left out here. Ids that no longer exist are ignored"
+     },
      "children": {
       "items": {
        "$ref": "#/components/schemas/DocItem-Input"
@@ -3440,6 +3437,14 @@
       "description": "Bullets sections: print 'at Employer'",
       "default": false
      },
+     "hidden_parts": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hidden Parts",
+      "description": "Study parts left out here. Ids that no longer exist are ignored"
+     },
      "children": {
       "items": {
        "$ref": "#/components/schemas/DocItem-Output"
@@ -3482,6 +3487,18 @@
       "description": "One line per entry, no bullets",
       "default": false
      },
+     "condensed_location": {
+      "type": "boolean",
+      "title": "Condensed Location",
+      "description": "Print location in those lines",
+      "default": false
+     },
+     "title_first": {
+      "type": "boolean",
+      "title": "Title First",
+      "description": "Lead with the title, then organization",
+      "default": false
+     },
      "items": {
       "items": {
        "$ref": "#/components/schemas/DocItem-Input"
@@ -3520,6 +3537,18 @@
       "type": "boolean",
       "title": "Condensed",
       "description": "One line per entry, no bullets",
+      "default": false
+     },
+     "condensed_location": {
+      "type": "boolean",
+      "title": "Condensed Location",
+      "description": "Print location in those lines",
+      "default": false
+     },
+     "title_first": {
+      "type": "boolean",
+      "title": "Title First",
+      "description": "Lead with the title, then organization",
       "default": false
      },
      "items": {
@@ -3605,6 +3634,18 @@
        }
       ],
       "title": "Application Id"
+     },
+     "preset_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preset Id",
+      "description": "The format checks compare with. A deleted one counts as none"
      },
      "id": {
       "type": "string",
@@ -3711,6 +3752,18 @@
       ],
       "title": "Application Id"
      },
+     "preset_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preset Id",
+      "description": "The format checks compare with. A deleted one counts as none"
+     },
      "id": {
       "type": "string",
       "title": "Id"
@@ -3815,6 +3868,18 @@
        }
       ],
       "title": "Application Id"
+     },
+     "preset_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preset Id",
+      "description": "The format checks compare with. A deleted one counts as none"
      }
     },
     "additionalProperties": false,
@@ -4007,13 +4072,42 @@
       },
       "type": "array",
       "title": "Details",
-      "description": "Short unbulleted lines: GPA, concentration, coursework"
+      "description": "Short unbulleted lines that have no field of their own"
+     },
+     "study": {
+      "items": {
+       "$ref": "#/components/schemas/StudyPart"
+      },
+      "type": "array",
+      "title": "Study",
+      "description": "Majors, minors, GPA and the like, in printed order"
+     },
+     "status": {
+      "$ref": "#/components/schemas/EntryStatus",
+      "default": "not_stated"
+     },
+     "unfinished_wording": {
+      "type": "string",
+      "title": "Unfinished Wording",
+      "description": "For not_completed: replaces 'Coursework toward [degree]'. [degree] is optional",
+      "default": ""
      }
     },
     "additionalProperties": false,
     "type": "object",
     "title": "EntryContent",
-    "description": "organization, title and dates are facts: see FACT_FIELDS."
+    "description": "organization, title, dates, status and study are facts: see FACT_FIELDS."
+   },
+   "EntryStatus": {
+    "type": "string",
+    "enum": [
+     "not_stated",
+     "completed",
+     "expected",
+     "not_completed"
+    ],
+    "title": "EntryStatus",
+    "description": "Chosen by the user. Never worked out from today's date, or an old file would change."
    },
    "EraseInput": {
     "properties": {
@@ -4276,6 +4370,25 @@
       },
       "type": "array",
       "title": "Required Sections"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description",
+      "default": ""
+     },
+     "built_in": {
+      "type": "boolean",
+      "title": "Built In",
+      "description": "Ships with the app and cannot be changed",
+      "default": false
+     },
+     "checks": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Checks",
+      "description": "Ids of rules that run only with this format"
      }
     },
     "additionalProperties": false,
@@ -4740,6 +4853,26 @@
       ],
       "title": "Page Limit",
       "default": 1
+     },
+     "location_place": {
+      "type": "string",
+      "enum": [
+       "beside",
+       "right"
+      ],
+      "title": "Location Place",
+      "description": "right: on its own side of the page, with the dates below it",
+      "default": "beside"
+     },
+     "study_style": {
+      "type": "string",
+      "enum": [
+       "lines",
+       "compact"
+      ],
+      "title": "Study Style",
+      "description": "compact: majors and minors continue the degree line",
+      "default": "lines"
      }
     },
     "additionalProperties": false,
@@ -5533,6 +5666,37 @@
     ],
     "title": "Preview"
    },
+   "PrintedStudy": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "The degree or title line, with its clarifier",
+      "default": ""
+     },
+     "lines": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Lines"
+     },
+     "before_date": {
+      "type": "string",
+      "title": "Before Date",
+      "description": "Printed before the dates, or alone",
+      "default": ""
+     },
+     "after_date": {
+      "type": "string",
+      "title": "After Date",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PrintedStudy"
+   },
    "ProfileContent": {
     "properties": {
      "kind": {
@@ -5687,6 +5851,10 @@
       },
       "type": "array",
       "title": "Bullets"
+     },
+     "printed": {
+      "$ref": "#/components/schemas/PrintedStudy",
+      "description": "Filled in by ResolvedDocument"
      }
     },
     "additionalProperties": false,
@@ -5714,6 +5882,16 @@
      "condensed": {
       "type": "boolean",
       "title": "Condensed",
+      "default": false
+     },
+     "condensed_location": {
+      "type": "boolean",
+      "title": "Condensed Location",
+      "default": false
+     },
+     "title_first": {
+      "type": "boolean",
+      "title": "Title First",
       "default": false
      },
      "entries": {
@@ -5872,6 +6050,12 @@
       },
       "type": "array",
       "title": "Document Types"
+     },
+     "needs_format": {
+      "type": "boolean",
+      "title": "Needs Format",
+      "description": "Runs only when the chosen format lists it",
+      "default": false
      },
      "experimental": {
       "type": "boolean",
@@ -6137,6 +6321,55 @@
     ],
     "title": "Status"
    },
+   "StudyKind": {
+    "type": "string",
+    "enum": [
+     "major",
+     "minor",
+     "concentration",
+     "gpa",
+     "honors",
+     "coursework",
+     "thesis",
+     "other"
+    ],
+    "title": "StudyKind"
+   },
+   "StudyPart": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/StudyKind"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label",
+      "description": "The user's own word, such as Track. Empty uses the usual one",
+      "default": ""
+     },
+     "text": {
+      "type": "string",
+      "title": "Text",
+      "description": "As typed. Never split, converted or rounded"
+     },
+     "in_progress": {
+      "type": "boolean",
+      "title": "In Progress",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "text"
+    ],
+    "title": "StudyPart",
+    "description": "One line under a degree. Its id lets a document hide it without copying the entry."
+   },
    "TemplateInfo": {
     "properties": {
      "id": {
@@ -6171,6 +6404,14 @@
      },
      "layout_minimums": {
       "$ref": "#/components/schemas/LayoutSettings"
+     },
+     "supports": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Supports",
+      "description": "Features the template prints: study, location_right, title_first"
      }
     },
     "additionalProperties": false,

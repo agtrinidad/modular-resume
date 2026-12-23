@@ -32,22 +32,22 @@ const RULES: Schema["RuleInfo"][] = [
   {
     id: "no-number", version: 1, name: "Bullet without a number", category: "writing", severity: "suggestion",
     explanation: "Looks for bullets with no figure. A count, amount or time helps a reader judge scale.",
-    document_types: ["resume", "cv"], experimental: false,
+    document_types: ["resume", "cv"], experimental: false, needs_format: false,
   },
   {
     id: "missing-email", version: 1, name: "No email address", category: "facts", severity: "error",
     explanation: "Looks for an email address in the contact details, so a reader can reply.",
-    document_types: ["resume", "cv"], experimental: false,
+    document_types: ["resume", "cv"], experimental: false, needs_format: false,
   },
   {
     id: "page-limit", version: 1, name: "Over the page limit", category: "layout", severity: "error",
     explanation: "Compares the rendered page count with the limit you set for this document.",
-    document_types: ["resume", "cv"], experimental: false,
+    document_types: ["resume", "cv"], experimental: false, needs_format: false,
   },
   {
     id: "date-gap", version: 1, name: "Start date missing", category: "facts", severity: "note",
     explanation: "Points out entries with only an end date. This is often intended, for example for a degree.",
-    document_types: ["resume", "cv"], experimental: false,
+    document_types: ["resume", "cv"], experimental: false, needs_format: false,
   },
 ];
 
@@ -357,6 +357,7 @@ export class MockServer {
         const ids = (item: Item) => ({ item_id: item.id!, library_id: item.library_id });
         return {
           id: section.id!, kind: section.kind, title: section.title, condensed: section.condensed,
+          condensed_location: section.condensed_location, title_first: section.title_first,
           entries: section.kind !== "entries" ? [] : items.map((item) => ({
             ...ids(item), content: this.content(item) as Schema["EntryContent"],
             bullets: section.condensed ? [] : (item.children ?? []).filter((c) => c.visible).map(bullet),
@@ -454,10 +455,11 @@ export class MockServer {
       layout: {
         paper: "us-letter", font: "PT Serif", font_size_pt: 9, line_spacing: 1, section_spacing_pt: 8, entry_spacing_pt: 8,
         margin_x_in: 0.5, margin_y_in: 0.5, date_format: "month_yyyy", page_limit: 1,
+        location_place: "beside", study_style: "lines",
       },
-      profile: place(draft.profile), letter: null, direction_id: null, application_id: null,
+      profile: place(draft.profile), letter: null, direction_id: null, application_id: null, preset_id: null,
       sections: (draft.sections ?? []).map((section) => ({
-        id: id(), kind: section.kind, title: section.title, visible: true, condensed: false,
+        id: id(), kind: section.kind, title: section.title, visible: true, condensed: false, condensed_location: false, title_first: false,
         items: [
           ...(section.entries ?? []).map((entry) => {
             const item = place(entry.content);

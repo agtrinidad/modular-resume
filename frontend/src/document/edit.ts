@@ -13,6 +13,7 @@ export function newItem(source: LibraryItem, options: Partial<DocItem> = {}): Do
     override: null,
     facts_confirmed: false,
     phrasing_id: null,
+    hidden_parts: [],
     visible: true,
     show_origin: false,
     children: [],
@@ -143,7 +144,7 @@ export function removeItem(draft: Draft, id: string): Draft {
 }
 
 export function addSection(draft: Draft, kind: DocSection["kind"], title: string): Draft {
-  const section: DocSection = { id: newId(), kind, title, visible: true, condensed: false, items: [] };
+  const section: DocSection = { id: newId(), kind, title, visible: true, condensed: false, condensed_location: false, title_first: false, items: [] };
   return { ...draft, sections: [...draft.sections, section] };
 }
 

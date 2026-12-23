@@ -11,6 +11,7 @@ from ..schema import (
     LibraryItem,
     ResolvedDocument,
     SkillContent,
+    StudyKind,
     TextContent,
 )
 from ._words import Text
@@ -36,6 +37,10 @@ def _entry_fields(content: EntryContent, *, condensed: bool = False) -> Iterator
     yield content.descriptor
     if not condensed:
         yield content.scope_line
+        # A GPA or an honor is not a skill a posting could name.
+        yield from (
+            p.text for p in content.study if p.kind not in (StudyKind.gpa, StudyKind.honors)
+        )
         yield from content.details
 
 

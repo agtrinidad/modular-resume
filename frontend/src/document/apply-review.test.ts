@@ -15,10 +15,10 @@ const items = [
 const library = new Map(items.map((i) => [i.id, i]));
 const [entry, bullet, skill] = items.map((i) => newItem(i, { id: `placed-${i.id}` }));
 const draft: Draft = {
-  type: "resume", title: "", template_id: "classic", layout: DEFAULT_LAYOUT, profile: null, letter: null, direction_id: null, application_id: null,
+  type: "resume", title: "", template_id: "classic", layout: DEFAULT_LAYOUT, profile: null, letter: null, direction_id: null, application_id: null, preset_id: null,
   sections: [
-    { id: "s", kind: "entries", title: "Work", visible: true, condensed: false, items: [{ ...entry!, children: [{ ...bullet!, phrasing_id: "p" }] }] },
-    { id: "t", kind: "skills", title: "Skills", visible: true, condensed: false, items: [skill!] },
+    { id: "s", kind: "entries", title: "Work", visible: true, condensed: false, condensed_location: false, title_first: false, items: [{ ...entry!, children: [{ ...bullet!, phrasing_id: "p" }] }] },
+    { id: "t", kind: "skills", title: "Skills", visible: true, condensed: false, condensed_location: false, title_first: false, items: [skill!] },
   ],
 };
 const change = (item_id: string, field: string, value: unknown, is_fact = false) =>

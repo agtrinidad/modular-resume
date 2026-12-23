@@ -229,6 +229,7 @@ export function blankContent(kind: Content["kind"]): Content {
       return {
         kind, category: "work", organization: "", title: "", descriptor: "", location: "",
         dates: { start: null, end: null, present: false }, url: "", scope_line: "", details: [],
+        study: [], status: "not_stated", unfinished_wording: "",
       };
     case "skill":
       return { kind, label: "", items: [] };

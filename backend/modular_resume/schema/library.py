@@ -5,17 +5,11 @@ from __future__ import annotations
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Literal
-from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, model_validator
 
-
-def new_id() -> str:
-    return uuid4().hex
-
-
-class Model(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+from ._base import Model, new_id
+from .study import EntryStatus, StudyPart
 
 
 class PartialDate(Model):
@@ -74,7 +68,7 @@ class ProfileContent(Model):
 
 
 class EntryContent(Model):
-    """organization, title and dates are facts: see FACT_FIELDS."""
+    """organization, title, dates, status and study are facts: see FACT_FIELDS."""
 
     kind: Literal["entry"] = "entry"
     category: EntryCategory = EntryCategory.work
@@ -86,7 +80,15 @@ class EntryContent(Model):
     url: str = ""
     scope_line: str = Field(default="", description="Team size, budget or region")
     details: list[str] = Field(
-        default_factory=list, description="Short unbulleted lines: GPA, concentration, coursework"
+        default_factory=list, description="Short unbulleted lines that have no field of their own"
+    )
+    study: list[StudyPart] = Field(
+        default_factory=list, description="Majors, minors, GPA and the like, in printed order"
+    )
+    status: EntryStatus = EntryStatus.not_stated
+    unfinished_wording: str = Field(
+        default="",
+        description="For not_completed: replaces 'Coursework toward [degree]'. [degree] is optional",
     )
 
 
@@ -117,7 +119,7 @@ LibraryContent = Annotated[
     Field(discriminator="kind"),
 ]
 
-FACT_FIELDS = frozenset({"organization", "title", "dates"})
+FACT_FIELDS = frozenset({"organization", "title", "dates", "study", "status", "unfinished_wording"})
 
 
 class LibraryItemInput(Model):

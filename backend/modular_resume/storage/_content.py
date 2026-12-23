@@ -7,12 +7,12 @@ from typing import Any, Protocol
 
 from ..interfaces import InvalidInputError
 from ..schema import (
-    FACT_FIELDS,
     BulletContent,
     DocItem,
     DocSection,
     DocumentInput,
     EntryContent,
+    EntryStatus,
     LibraryContent,
     LibraryItem,
     ProfileContent,
@@ -25,6 +25,7 @@ from ..schema import (
     SectionKind,
     SkillContent,
     TextContent,
+    changed_facts,
 )
 
 ITEM_KIND = {
@@ -32,6 +33,15 @@ ITEM_KIND = {
     SectionKind.entries: "entry",
     SectionKind.bullets: "bullet",
     SectionKind.skills: "skill",
+}
+
+
+FACT_NAMES = {
+    "dates": "dates",
+    "organization": "organization",
+    "title": "title",
+    "status": "completion status",
+    "study": "field of study, grade or honors",
 }
 
 
@@ -106,9 +116,21 @@ def _bullets(library: Library, items: list[DocItem]) -> list[ResolvedBullet]:
     return [bullet for bullet in shown if bullet.text.strip()]
 
 
+def _without_hidden(content: EntryContent, item: DocItem) -> EntryContent:
+    if not item.hidden_parts:
+        return content
+    shown = [part for part in content.study if part.id not in item.hidden_parts]
+    return content.model_copy(update={"study": shown})
+
+
 def _section(library: Library, section: DocSection) -> ResolvedSection:
     result = ResolvedSection(
-        id=section.id, kind=section.kind, title=section.title, condensed=section.condensed
+        id=section.id,
+        kind=section.kind,
+        title=section.title,
+        condensed=section.condensed,
+        condensed_location=section.condensed_location,
+        title_first=section.title_first,
     )
     for item in section.items:
         if not item.visible:
@@ -119,8 +141,14 @@ def _section(library: Library, section: DocSection) -> ResolvedSection:
         content = _content(library, item, ITEM_KIND[section.kind])
         ids = {"item_id": item.id, "library_id": item.library_id}
         if isinstance(content, EntryContent):
-            bullets = _bullets(library, item.children)
-            result.entries.append(ResolvedEntry(**ids, content=content, bullets=bullets))
+            result.entries.append(
+                ResolvedEntry(
+                    item_id=item.id,
+                    library_id=item.library_id,
+                    content=_without_hidden(content, item),
+                    bullets=_bullets(library, item.children),
+                )
+            )
         elif isinstance(content, TextContent):
             text = shown_text(item, content)
             if text.strip():
@@ -147,13 +175,21 @@ def resolve(document: DocumentInput, library: Library) -> ResolvedDocument:
     )
 
 
+def _as_printed(key: str, value: Any) -> Any:
+    """Saying that a degree is completed adds nothing to the page."""
+    return "not_stated" if key == "status" and value == EntryStatus.completed else value
+
+
 def printed_content(document: ResolvedDocument) -> Any:
     """What a reader could notice. Ids and the internal title never reach the page."""
 
     def strip(value: Any) -> Any:
         if isinstance(value, dict):
             return {
-                k: strip(v) for k, v in value.items() if k not in {"id", "item_id", "library_id"}
+                # `printed` only repeats the content, and older exports do not have it.
+                k: _as_printed(k, strip(v))
+                for k, v in value.items()
+                if k not in {"id", "item_id", "library_id", "printed"}
             }
         return [strip(v) for v in value] if isinstance(value, list) else value
 
@@ -164,7 +200,8 @@ def printed_key(content: LibraryContent) -> str:
     """Equal for two library items that print the same. Alternate wordings do not count."""
     if isinstance(content, BulletContent | TextContent):
         return f"{content.kind}:{content.text}"
-    return content.model_dump_json()
+    # Each import gives study parts new ids, which must not make the same degree look new.
+    return content.model_dump_json(exclude={"study": {"__all__": {"id"}}})
 
 
 def validate(document: DocumentInput, library: Library) -> None:
@@ -192,13 +229,12 @@ def _validate_override(item: DocItem, kind: str, library: Library) -> None:
         )
     if item.facts_confirmed or not isinstance(item.override, EntryContent):
         return
-    changed = [
-        f for f in sorted(FACT_FIELDS) if getattr(item.override, f) != getattr(source, f, None)
-    ]
+    assert isinstance(source, EntryContent)  # noqa: S101
+    changed = changed_facts(item.override, source)
     if changed:
         name = item.override.organization or item.override.title or "this entry"
         raise InvalidInputError(
-            f"You changed the {' and '.join(changed)} of {name} in this document only. "
+            f"You changed the {' and '.join(FACT_NAMES[f] for f in changed)} of {name} in this document only. "
             "Confirm that the new facts are correct, then save again"
         )
 

@@ -52,7 +52,7 @@ function NumberField({ name, value, onChange }: { name: LimitedKey; value: numbe
   );
 }
 
-export function LayoutPanel({ presetId, onPreset }: { presetId: string | null; onPreset: (id: string | null) => void }) {
+export function LayoutPanel() {
   const { draft, change } = useEditor();
   const { layout } = draft;
   const set = <K extends keyof Layout>(key: K, value: Layout[K]) =>
@@ -77,7 +77,7 @@ export function LayoutPanel({ presetId, onPreset }: { presetId: string | null; o
         )}
       </div>
       <CheckField label="Limit the number of pages" checked={layout.page_limit !== null} onChange={(on) => set("page_limit", on ? 1 : null)} />
-      <PresetControls presetId={presetId} onPreset={onPreset} />
+      <PresetControls />
     </div>
   );
 }

@@ -10,11 +10,11 @@ const jobs = ["Moss", "Fern"].map((organization, n) => item(`job${n}`, { kind: "
 const bullet = item("b", { kind: "bullet", text: "Ran SQL" }, "job1");
 const library = new Map([...jobs, bullet].map((i) => [i.id, i]));
 const section = (kind: Draft["sections"][number]["kind"], title: string, sources: LibraryItem[] = []) => ({
-  id: title, kind, title, visible: true, condensed: false, items: sources.map((s) => newItem(s, { id: `placed-${s.id}` })),
+  id: title, kind, title, visible: true, condensed: false, condensed_location: false, title_first: false, items: sources.map((s) => newItem(s, { id: `placed-${s.id}` })),
 });
 const draft: Draft = {
   type: "resume", title: "", template_id: "classic", layout: DEFAULT_LAYOUT, profile: null, letter: null, direction_id: null,
-  application_id: null,
+  application_id: null, preset_id: null,
   sections: [section("entries", "Work", jobs), section("bullets", "Highlights"), section("skills", "Skills"), section("text", "Summary")],
 };
 

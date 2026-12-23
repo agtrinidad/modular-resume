@@ -8,8 +8,9 @@ from typing import Literal
 
 from pydantic import Field
 
+from ._base import Model, new_id
 from .document import LayoutSettings, ResolvedDocument, SectionKind
-from .library import EntryContent, Model, ProfileContent, SkillContent, new_id
+from .library import EntryContent, ProfileContent, SkillContent
 from .tailoring import ExternalScore
 
 
@@ -63,6 +64,10 @@ class TemplateInfo(Model):
     document_types: list[str]
     fonts: list[str]
     layout_minimums: LayoutSettings
+    supports: list[str] = Field(
+        default_factory=list,
+        description="Features the template prints: study, location_right, title_first",
+    )
 
 
 class FormatPreset(Model):
@@ -72,6 +77,11 @@ class FormatPreset(Model):
     layout: LayoutSettings = Field(default_factory=LayoutSettings)
     section_order: list[str] = Field(default_factory=list, description="Expected section titles")
     required_sections: list[str] = Field(default_factory=list)
+    description: str = ""
+    built_in: bool = Field(default=False, description="Ships with the app and cannot be changed")
+    checks: list[str] = Field(
+        default_factory=list, description="Ids of rules that run only with this format"
+    )
 
 
 class Severity(StrEnum):
@@ -95,6 +105,9 @@ class RuleInfo(Model):
     category: CheckCategory
     severity: Severity
     document_types: list[str]
+    needs_format: bool = Field(
+        default=False, description="Runs only when the chosen format lists it"
+    )
     experimental: bool = False
 
 

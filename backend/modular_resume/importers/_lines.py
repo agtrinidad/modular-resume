@@ -97,6 +97,9 @@ def _mostly(runs: tuple[Run, ...], flag: str) -> bool:
 
 def clean(text: str) -> str:
     """Joins ligatures, drops icon glyphs and invisible characters, tidies spaces."""
+    if text.isascii() and text.isprintable():
+        # A hostile table has millions of tiny cells, and plain text needs none of the steps below.
+        return " ".join(text.split())
     text = _PRIVATE.sub(" ", text.translate(_LIGATURES))
     text = "".join(c for c in text if c.isspace() or unicodedata.category(c) not in ("Cc", "Cf"))
     return " ".join(unicodedata.normalize("NFC", text).split())

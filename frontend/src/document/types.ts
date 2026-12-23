@@ -20,6 +20,8 @@ export interface DocItem {
   override: Content | null;
   facts_confirmed: boolean;
   phrasing_id: string | null;
+  /** Study parts left out of this document only; the entry itself can stay shared. */
+  hidden_parts: string[];
   visible: boolean;
   show_origin: boolean;
   children: DocItem[];
@@ -31,6 +33,8 @@ export interface DocSection {
   title: string;
   visible: boolean;
   condensed: boolean;
+  condensed_location: boolean;
+  title_first: boolean;
   items: DocItem[];
 }
 
@@ -44,6 +48,7 @@ export interface Draft {
   letter: Schema["LetterBody"] | null;
   direction_id: string | null;
   application_id: string | null;
+  preset_id: string | null;
 }
 
 export const newId = () => crypto.randomUUID().replaceAll("-", "");
@@ -59,6 +64,8 @@ export const DEFAULT_LAYOUT: Layout = {
   margin_y_in: 0.5,
   date_format: "month_yyyy",
   page_limit: 1,
+  location_place: "beside",
+  study_style: "lines",
 };
 
 function toItem(item: Schema["DocItem-Output"]): DocItem {
@@ -67,6 +74,7 @@ function toItem(item: Schema["DocItem-Output"]): DocItem {
     id: item.id ?? newId(),
     override: item.override ?? null,
     phrasing_id: item.phrasing_id ?? null,
+    hidden_parts: item.hidden_parts ?? [],
     children: (item.children ?? []).map(toItem),
   };
 }
@@ -86,5 +94,6 @@ export function toDraft(document: Schema["Document-Output"]): Draft {
     letter: document.letter ?? null,
     direction_id: document.direction_id ?? null,
     application_id: document.application_id ?? null,
+    preset_id: document.preset_id ?? null,
   };
 }

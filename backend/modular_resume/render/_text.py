@@ -54,7 +54,8 @@ def _printed(document: ResolvedDocument) -> Iterator[tuple[str, str]]:
         yield where, s.title
         for e in s.entries:
             c = e.content
-            fields = (c.organization, c.title, c.descriptor, c.location, c.scope_line, *c.details)
+            said = (e.printed.title, *e.printed.lines, e.printed.before_date, e.printed.after_date)
+            fields = (c.organization, *said, c.location, c.scope_line, *c.details)
             yield from ((where, text) for text in fields)
         for b in (*s.bullets, *(b for e in s.entries for b in e.bullets)):
             yield from ((where, b.text), (where, b.origin))

@@ -8,7 +8,6 @@ from difflib import SequenceMatcher
 from typing import Literal
 
 from ..schema import (
-    FACT_FIELDS,
     CompareRow,
     CompareStatus,
     Comparison,
@@ -19,6 +18,9 @@ from ..schema import (
     ProfileContent,
     ResolvedBullet,
     ResolvedDocument,
+    ResolvedEntry,
+    changed_facts,
+    with_status,
 )
 from .worddiff import word_diff
 
@@ -35,6 +37,8 @@ LAYOUT_NAMES = {
     "margin_y_in": "Top and bottom margins",
     "date_format": "Date format",
     "page_limit": "Page limit",
+    "location_place": "Location",
+    "study_style": "Majors and minors",
 }
 
 
@@ -86,11 +90,7 @@ def _row(one: _Line | None, two: _Line | None, *, moved: bool) -> CompareRow:
         right=after,
         parts=word_diff(before, after) if status is CompareStatus.changed else [],
         facts_differ=bool(
-            one
-            and two
-            and one.entry
-            and two.entry
-            and any(getattr(one.entry, f) != getattr(two.entry, f) for f in FACT_FIELDS)
+            one and two and one.entry and two.entry and _disagree(one.entry, two.entry)
         ),
     )
 
@@ -117,7 +117,7 @@ def _lines(document: ResolvedDocument) -> list[_Line]:
             job = add(
                 entry.library_id,
                 "entry",
-                _entry(entry.content),
+                _entry(entry),
                 section=title,
                 parent=owner,
                 entry=entry.content,
@@ -177,6 +177,11 @@ def _moved(a: list[_Line], b: list[_Line]) -> set[str]:
     return moved
 
 
+def _disagree(one: EntryContent, two: EntryContent) -> bool:
+    """One side leaving out a minor is a choice. Naming another one is a contradiction."""
+    return bool(changed_facts(one, two) and changed_facts(two, one))
+
+
 def _bullet(bullet: ResolvedBullet) -> str:
     return f"{bullet.text} (at {bullet.origin})" if bullet.origin else bullet.text
 
@@ -186,9 +191,18 @@ def _profile(p: ProfileContent) -> str:
     return " | ".join(x for x in (p.name, p.headline, p.location, p.email, p.phone, *links) if x)
 
 
-def _entry(c: EntryContent) -> str:
-    title = f"{c.title} ({c.descriptor})" if c.descriptor else c.title
-    parts = (c.organization, title, c.location, _range(c.dates), c.url, c.scope_line, *c.details)
+def _entry(entry: ResolvedEntry) -> str:
+    c, printed = entry.content, entry.printed
+    parts = (
+        c.organization,
+        printed.title,
+        c.location,
+        with_status(_range(c.dates), printed),
+        c.url,
+        c.scope_line,
+        *printed.lines,
+        *c.details,
+    )
     return " | ".join(x for x in parts if x)
 
 
@@ -212,6 +226,11 @@ def _sections(a: ResolvedDocument, b: ResolvedDocument) -> list[str]:
     for section in b.sections:
         if before.get(section.title, section.condensed) != section.condensed:
             how = "one line per entry" if section.condensed else "full entries"
+            found.append(f"{section.title}: now {how}")
+    first = {s.title: s.title_first for s in a.sections}
+    for section in b.sections:
+        if first.get(section.title, section.title_first) != section.title_first:
+            how = "title first" if section.title_first else "organization first"
             found.append(f"{section.title}: now {how}")
     return found
 
