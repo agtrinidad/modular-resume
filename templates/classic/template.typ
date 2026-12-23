@@ -21,11 +21,14 @@
   (show-date(r.start), last).filter(x => x != "").dedup().join(" - ")
 }
 #let filled(items) = items.filter(x => x != none and x != "")
-// Only these schemes become live links; anything else prints as plain text.
+// Only web and mail addresses become live links; anything else prints as plain text.
+// "example.com/me" counts as a web address. Typst refuses very long links.
 #let live(url, body) = {
-  if url.starts-with("https://") or url.starts-with("http://") or url.starts-with("mailto:") {
-    link(url, body)
-  } else { body }
+  let bare = url.contains(regex("^[\w-]+(\.[\w-]+)+(/\S*)?$"))
+  if url.len() > 2000 { body }
+  else if url.contains(regex("(?i)^(https?://|mailto:)\S+$")) { link(url, body) }
+  else if bare { link("https://" + url, body) }
+  else { body }
 }
 #let short(url) = url.replace(regex("^(https?://)?(www\.)?"), "").trim("/", at: end)
 
@@ -40,8 +43,23 @@
   ),
 )
 // Kerning and ligatures are off so line widths match word-processor output.
-#set text(font: lay.font, size: base, lang: "en", hyphenate: false, kerning: false,
-  ligatures: false, top-edge: "ascender", bottom-edge: "descender")
+#let column = (us-letter: 612pt, a4: 595.28pt).at(lay.paper) - lay.margin_x_in * 2in
+// A word wider than its line, such as a long address, may break anywhere. An empty
+// box allows the break without adding a character to copied text.
+#let break-long(width, body) = {
+  show regex("\S{30,}"): it => context {
+    if measure(it).width <= width { it } else { it.text.clusters().join(box()) }
+  }
+  body
+}
+// Later fonts only supply characters the first one lacks. The line edges are PT Serif's own
+// ascender and descender, written out so that a taller fallback font cannot stretch a line.
+// PT Serif would build the letters in `whole` from a base and a separate accent, which then
+// copy as garbage. They come from Noto Serif, which has each as one character.
+#let whole = "ǗǘǺǻǼǽǾǿ΅ΏḈḉḖḗḮḯṌṍṒṓẂẃẤấẮắẾếỐố"
+#set text(font: ((name: lay.font, covers: regex("[^" + whole + "]")), "Noto Serif", "Noto Sans Symbols", "Noto Sans Symbols 2"),
+  size: base, lang: "en", hyphenate: false, kerning: false, ligatures: false,
+  top-edge: 1.039em, bottom-edge: -0.286em)
 #set par(leading: (lay.line_spacing - 1) * natural, spacing: (lay.line_spacing - 1) * natural,
   justify: false, linebreaks: "simple")
 #set block(spacing: (lay.line_spacing - 1) * natural)
@@ -54,33 +72,42 @@
     underline(offset: 1pt, stroke: 0.5pt, evade: false, upper(it.body))))
 
 #let bullet(body) = block(breakable: true, grid(
-  columns: (18.7pt, 1fr), h(1.1pt) + sym.bullet, body))
+  columns: (18.7pt, 1fr), h(1.1pt) + sym.bullet, break-long(column - 18.7pt, body)))
 
-#let bullet-text(b) = b.text + if b.origin != "" { " (" + b.origin + ")" }
+#let bullet-text(b) = b.text + if b.origin != "" { " (at " + b.origin + ")" }
+
+// Text on the left, dates on the right.
+#let dated(body, dates) = context grid(columns: (1fr, auto), column-gutter: 12pt,
+  break-long(column - measure(dates).width - 12pt, body), dates)
 
 #let entry(e, condensed) = {
   let c = e.content
-  let place = filled((c.organization, c.location)).join(", ")
   let role = c.title + if c.descriptor != "" { " (" + c.descriptor + ")" }
   let dates = show-range(c.dates)
+  let named = c.organization != ""
   if condensed {
-    grid(columns: (1fr, auto), column-gutter: 12pt,
-      filled((strong(c.organization), role)).join(", "), dates)
-    return
+    let parts = (if named { strong(c.organization) }, role)
+    dated(live(c.url, filled(parts).join(", ")), dates)
+  } else {
+    let main = if named { c.organization } else { role }
+    let place = if c.location != "" { if main != "" { ", " } + c.location }
+    // Sticky lines stay with what follows. The last line of an entry must not be sticky, or
+    // a list of one-line entries would move to the next page as a whole.
+    let more = c.scope_line != "" or c.details.len() > 0 or e.bullets.len() > 0
+    let second = named and role != ""
+    if main + place + dates != "" {
+      block(sticky: more or second, dated(live(c.url, strong(main) + place), dates))
+    }
+    if second { block(sticky: more, role) }
+    if c.scope_line != "" { block(emph(c.scope_line)) }
+    for d in c.details { block(d) }
+    for b in e.bullets { bullet(bullet-text(b)) }
   }
-  let first = if c.organization != "" {
-    strong(c.organization) + if c.location != "" { ", " + c.location }
-  } else { strong(role) }
-  block(sticky: true, grid(columns: (1fr, auto), column-gutter: 12pt, live(c.url, first), dates))
-  if c.organization != "" and role != "" { block(sticky: e.bullets.len() > 0, role) }
-  if c.scope_line != "" { block(emph(c.scope_line)) }
-  for d in c.details { block(d) }
-  for b in e.bullets { bullet(bullet-text(b)) }
 }
 
 #let header(p) = {
   align(center, {
-    block(text(size: base * 2, weight: "bold", p.name))
+    if p.name != "" { block(text(size: base * 2, weight: "bold", p.name)) }
     if p.headline != "" { block(p.headline) }
     let parts = filled((p.location, p.email, p.phone)).map(x =>
       if x == p.email { link("mailto:" + x, x) } else { x })
@@ -88,20 +115,24 @@
     let all = parts + links
     if all.len() > 0 { block(all.join(" | ")) }
   })
-  block(height: 0.75pt, place(dx: -1.5pt, dy: 0.375pt, line(length: 100% + 3pt, stroke: 0.75pt)))
+  block(height: 0.75pt, place(dx: -1.5pt, dy: 0.375pt, line(length: 100% + 2.25pt, stroke: 0.75pt)))
 }
 
 #let letter(l) = {
-  if l.date_text != "" { block(l.date_text); gap(base / 1pt) }
+  let line = base / 1pt
+  if l.date_text != "" { block(l.date_text); gap(line) }
   for r in l.recipient_lines { block(r) }
-  if l.recipient_lines.len() > 0 { gap(base / 1pt) }
-  if l.salutation != "" { block(l.salutation); gap(base / 1pt) }
-  for p in l.paragraphs { block(p); gap(base / 1pt) }
-  block(l.closing)
-  gap(base * 2 / 1pt)
-  block(author)
+  if l.recipient_lines.len() > 0 { gap(line) }
+  if l.salutation != "" { block(sticky: true, l.salutation); gap(line) }
+  for p in l.paragraphs { block(p); gap(line) }
+  // The signature never lands alone on a new page.
+  block(breakable: false, {
+    if l.closing != "" { block(l.closing); gap(line * 2) }
+    block(author)
+  })
 }
 
+#show: body => break-long(column, body)
 #if doc.profile != none { header(doc.profile) }
 #for s in doc.sections {
   gap(lay.section_spacing_pt)
