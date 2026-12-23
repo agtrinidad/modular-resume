@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
@@ -22,6 +23,53 @@ class Problem : Exception
     }
 }
 
+/// <summary>
+/// Windows ends everything in this job with the program, so closing the window leaves no build or
+/// installation running behind it.
+/// </summary>
+static class Family
+{
+    const uint KillOnClose = 0x2000, SilentBreakaway = 0x1000;
+    const int ExtendedLimits = 9;
+    static readonly IntPtr job = CreateJobObject(IntPtr.Zero, null);
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct Limits
+    {
+        public long ProcessTime, JobTime;
+        public uint Flags;
+        public UIntPtr MinimumSet, MaximumSet;
+        public uint ActiveProcesses;
+        public UIntPtr Affinity;
+        public uint Priority, Scheduling;
+        public ulong ReadCount, WriteCount, OtherCount, ReadBytes, WriteBytes, OtherBytes;
+        public UIntPtr ProcessMemory, JobMemory, PeakProcessMemory, PeakJobMemory;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    static extern IntPtr CreateJobObject(IntPtr security, string name);
+    [DllImport("kernel32.dll")]
+    static extern bool SetInformationJobObject(IntPtr job, int kind, ref Limits limits, int size);
+    [DllImport("kernel32.dll")]
+    static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    [DllImport("kernel32.dll")]
+    static extern IntPtr GetCurrentProcess();
+
+    static void Set(uint flags)
+    {
+        var limits = new Limits { Flags = flags };
+        SetInformationJobObject(job, ExtendedLimits, ref limits, Marshal.SizeOf(limits));
+    }
+
+    // The program joins too, so that what it starts belongs to the job from its first moment.
+    public static void Gather() { Set(KillOnClose); AssignProcessToJobObject(job, GetCurrentProcess()); }
+    public static void Work() { Set(KillOnClose); }
+    /// <summary>A browser or text editor opened from the window outlives it.</summary>
+    public static void Rest() { Set(KillOnClose | SilentBreakaway); }
+    /// <summary>The app is running and stays when this program ends.</summary>
+    public static void Release() { Set(0); }
+}
+
 /// <summary>Runs on a worker thread. Reports through Status and by throwing Problem.</summary>
 class Work
 {
@@ -29,8 +77,6 @@ class Work
     const string FirstTime = "Setting up Modular Resume. This happens once and needs the internet.";
     const int LogLimit = 512 * 1024;
     public Action<string> Status;
-    Process current;
-    volatile bool cancelled;
 
     // An override, so tests leave nothing in the user's own folder.
     static readonly string Memory = Environment.GetEnvironmentVariable("MODULAR_RESUME_LAUNCHER_DIR")
@@ -65,17 +111,25 @@ class Work
         string folder = FindFolder();
         File.Delete(LogFile);
         bool ready = HasPython(folder);
-        if (!ready) Setup(folder, false, FirstTime);
-        string[] answer = Launch(folder, !ready);
+        if (!ready && !Setup(folder, false, FirstTime)) throw CouldNotSetUp();
+        string[] answer = Launch(folder, ready ? "" : " --after-setup");
         if (answer[0] == "setup" || answer[0] == "repair")
         {
-            Setup(folder, answer[0] == "repair", answer[1]);
-            answer = Launch(folder, true);
+            // When the update fails, for example offline, the packages from before may still do.
+            bool updated = Setup(folder, answer[0] == "repair", answer[1]);
+            answer = Launch(folder, updated ? " --after-setup" : " --setup-failed");
+            if (!updated && answer[0] != "done") throw CouldNotSetUp();
         }
         if (answer[0] == "error" && answer.Length >= 3)
             throw new Problem(answer[1], answer[2], answer.ElementAtOrDefault(3), answer.ElementAtOrDefault(4));
         if (answer[0] != "done")
             throw new Problem("Modular Resume did not start.", "Try again. If it keeps happening, open the log.", LogFile);
+    }
+
+    static Problem CouldNotSetUp()
+    {
+        return new Problem("Modular Resume could not be set up.",
+            "Check your internet connection and free disk space, then try again. If it keeps happening, open the log.", LogFile);
     }
 
     // The environment points at a Python elsewhere on the disk, which may have been removed.
@@ -87,19 +141,17 @@ class Work
         return home != null && File.Exists(Path.Combine(home, "python.exe"));
     }
 
-    void Setup(string folder, bool repair, string text)
+    bool Setup(string folder, bool repair, string text)
     {
         Status(text);
         string uv = FindTool("uv.exe", @"%USERPROFILE%\.local\bin", @"%LOCALAPPDATA%\Microsoft\WinGet\Links", @"%USERPROFILE%\.cargo\bin");
         if (uv == null) throw MissingUv();
         // uv keeps an environment whose Python has gone, so that one is made again.
-        if (!HasPython(folder) && File.Exists(Path.Combine(folder, @".venv\pyvenv.cfg")) && Run(Tool(uv, "venv --clear .venv", folder)) != 0)
-            throw new Problem("Modular Resume could not be set up.", "Check your internet connection, then try again.", LogFile);
+        if (!HasPython(folder) && File.Exists(Path.Combine(folder, @".venv\pyvenv.cfg")) && Run(Tool(uv, "venv --clear .venv", folder)) != 0) return false;
         // --inexact leaves extra packages, such as a developer's tools, alone.
         ProcessStartInfo info = Tool(uv, "sync --frozen --inexact --no-dev" + (repair ? " --reinstall" : ""), folder);
         info.EnvironmentVariables["UV_PROJECT_ENVIRONMENT"] = Path.Combine(folder, ".venv");
-        if (Run(info) != 0)
-            throw new Problem("Modular Resume could not be set up.", "Check your internet connection, then try again.", LogFile);
+        return Run(info) == 0;
     }
 
     static Problem MissingUv()
@@ -157,10 +209,10 @@ class Work
         }
     }
 
-    string[] Launch(string folder, bool afterSetup)
+    string[] Launch(string folder, string option)
     {
         string python = Path.Combine(folder, @".venv\Scripts\pythonw.exe");
-        ProcessStartInfo info = Tool(python, "-m modular_resume.launch" + (afterSetup ? " --after-setup" : ""), Path.Combine(folder, "backend"));
+        ProcessStartInfo info = Tool(python, "-m modular_resume.launch" + option, Path.Combine(folder, "backend"));
         string uv = FindTool("uv.exe", @"%USERPROFILE%\.local\bin", @"%LOCALAPPDATA%\Microsoft\WinGet\Links", @"%USERPROFILE%\.cargo\bin");
         if (uv != null) info.EnvironmentVariables["PATH"] = Path.GetDirectoryName(uv) + ";" + info.EnvironmentVariables["PATH"];
         using (Process process = Begin(info))
@@ -184,11 +236,10 @@ class Work
 
     Process Begin(ProcessStartInfo info)
     {
-        if (cancelled) throw new OperationCanceledException();
-        current = Process.Start(info);
-        current.ErrorDataReceived += (s, e) => Note(e.Data);
-        current.BeginErrorReadLine();
-        return current;
+        Process process = Process.Start(info);
+        process.ErrorDataReceived += (s, e) => Note(e.Data);
+        process.BeginErrorReadLine();
+        return process;
     }
 
     void Note(string line)
@@ -203,13 +254,6 @@ class Work
             }
         }
         catch (IOException) { }
-    }
-
-    public void Cancel()
-    {
-        cancelled = true;
-        try { if (current != null) current.Kill(); }
-        catch (Exception) { } // It has already ended.
     }
 }
 
@@ -243,7 +287,6 @@ class LauncherWindow : Form
         text.Text = "Starting Modular Resume";
         // Most starts are quick, and a window that flashes by only distracts.
         patience.Tick += (s, e) => { patience.Stop(); Show(); };
-        FormClosing += (s, e) => { if (work != null) work.Cancel(); };
         FormClosed += (s, e) => Application.ExitThread();
         CreateHandle();
         Begin(w => w.Start());
@@ -255,6 +298,7 @@ class LauncherWindow : Form
         todo.Visible = buttons.Visible = false;
         progress.Visible = true;
         patience.Start();
+        Family.Work();
         work = new Work { Status = line => Ui(() => text.Text = line) };
         new Thread(() => InTurn(job)) { IsBackground = true }.Start();
     }
@@ -267,9 +311,8 @@ class LauncherWindow : Form
         {
             try { turn.WaitOne(); }
             catch (AbandonedMutexException) { } // The other one was ended. It is our turn all the same.
-            try { job(work); }
+            try { job(work); Family.Release(); }
             catch (Problem found) { problem = found; }
-            catch (OperationCanceledException) { return; }
             catch (Exception error)
             {
                 problem = new Problem("Modular Resume did not start.", "Try again. Windows said: " + error.Message);
@@ -283,6 +326,7 @@ class LauncherWindow : Form
     void Explain(Problem problem)
     {
         patience.Stop();
+        Family.Rest();
         text.Text = problem.Message;
         todo.Text = problem.Todo;
         buttons.Controls.Clear();
@@ -334,6 +378,7 @@ class LauncherWindow : Form
     [STAThread]
     static void Main()
     {
+        Family.Gather();
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         new LauncherWindow();

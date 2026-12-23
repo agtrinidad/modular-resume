@@ -25,14 +25,17 @@ from importlib import metadata
 from pathlib import Path
 
 from .instance import (
+    CLOSE_IT,
     PACKAGE,
     ROOT,
+    UNLOCKED_COPY,
     Claim,
     Running,
     ask_to_quit,
     build_stamp,
     default_data_dir,
     find,
+    unlocked_copy_runs,
     wait_until_free,
 )
 from .quietlog import LOG, give_missing_streams, log_path, start_log
@@ -46,9 +49,14 @@ IMPORT_FAILED = 3
 OLDEST_NODE = 22
 NODE_PAGE = "https://nodejs.org/"
 UPDATING = "Finishing the update"
+CHECK_AND_RETRY = (
+    "Check your internet connection and free disk space, then try again. "
+    "If it keeps happening, open the log."
+)
 
 WEB = PACKAGE / "web"
 FRONTEND = ROOT / "frontend"
+HASH_FILE = "source-hash.txt"
 NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 
@@ -118,6 +126,31 @@ def packages_current(folder: Path = ROOT, environment: Path = Path(sys.prefix)) 
     return True
 
 
+def packages_available(environment: Path = Path(sys.prefix)) -> bool:
+    """Installs the new packages in a throwaway environment and loads the app from it.
+
+    The running copy keeps its files open, so it must stop before the real change. This proves the
+    change can work first, and leaves every download in uv's cache.
+    """
+    uv = shutil.which("uv")
+    if uv is None:
+        return False
+    trial = environment / "trial"
+    python = trial / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    try:
+        return (
+            run(
+                [uv, "sync", "--frozen", "--no-dev", "--python", sys.executable],
+                ROOT,
+                {"UV_PROJECT_ENVIRONMENT": str(trial)},
+            )
+            == 0
+            and run([str(python), "-c", "import modular_resume.api.cli"], PACKAGE.parent) == 0
+        )
+    finally:
+        shutil.rmtree(trial, ignore_errors=True)
+
+
 def run(command: list[str], folder: Path, extra: dict[str, str] | None = None) -> int:
     """Runs a tool without a console window and keeps the end of its output in the log."""
     try:
@@ -146,17 +179,45 @@ def run(command: list[str], folder: Path, extra: dict[str, str] | None = None) -
 # Interface
 
 
-def newest(places: list[Path]) -> float:
-    files = [f for p in places for f in ([p] if p.is_file() else p.rglob("*")) if f.is_file()]
-    return max((f.stat().st_mtime for f in files), default=0)
+def source_hash(frontend: Path) -> str:
+    """Names the interface source by content, because an update may bring files with old dates."""
+    digest = hashlib.sha256()
+    names = ("src", "public", "index.html", "package.json", "package-lock.json")
+    for name in (*names, "tsconfig.json", "vite.config.ts"):
+        place = frontend / name
+        for file in [place] if place.is_file() else sorted(place.rglob("*")):
+            if file.is_file() and ".test." not in file.name:
+                digest.update(f"{file.relative_to(frontend).as_posix()}\0".encode())
+                digest.update(hashlib.sha256(file.read_bytes()).digest())
+    return digest.hexdigest()
 
 
-def interface_current(frontend: Path = FRONTEND, web: Path = WEB) -> bool:
-    page = web / "index.html"
-    if not page.is_file():
+def built_from(web: Path) -> str | None:
+    """The source hash of a complete copy. Empty for one built by hand, which is built once more."""
+    if not (web / "index.html").is_file():
+        return None
+    try:
+        return (web / HASH_FILE).read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def node_packages_current(frontend: Path) -> bool:
+    """Compares versions with the list npm writes at the end of an install."""
+    try:
+        wanted = json.loads((frontend / "package-lock.json").read_text(encoding="utf-8"))
+        listed = frontend / "node_modules" / ".package-lock.json"
+        installed = json.loads(listed.read_text(encoding="utf-8"))["packages"]
+        return all(
+            installed[name]["version"] == package["version"]
+            if name in installed
+            # Packages for other systems are optional and left out.
+            else package.get("optional", False)
+            for name, package in wanted["packages"].items()
+            if name
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return False
-    names = ("src", "public", "index.html", "package-lock.json", "vite.config.ts")
-    return newest([frontend / name for name in names]) <= page.stat().st_mtime
 
 
 def find_node() -> str | None:
@@ -173,55 +234,87 @@ def find_node() -> str | None:
     return node if major >= OLDEST_NODE else None
 
 
-def build_interface(node: str, frontend: Path = FRONTEND, web: Path = WEB) -> bool:
-    """Builds beside the old copy and swaps at the end, so an interrupted build harms nothing."""
-    started = time.time()
-    installed = frontend / "node_modules" / ".package-lock.json"
-    lock = frontend / "package-lock.json"
-    if not installed.is_file() or installed.stat().st_mtime < lock.stat().st_mtime:
+def build_interface(node: str, frontend: Path, fresh: Path) -> bool:
+    """Builds into `fresh`. Its hash is written last, so an interrupted build never counts."""
+    source = source_hash(frontend)
+    if not node_packages_current(frontend):
         npm = Path(node).parent / "node_modules" / "npm" / "bin" / "npm-cli.js"
         command = [node, str(npm)] if npm.is_file() else [shutil.which("npm") or "npm"]
         if run([*command, "ci", "--no-audit", "--no-fund"], frontend) != 0:
             return False
-    fresh, old = web.with_name("web.new"), web.with_name("web.old")
     vite = frontend / "node_modules" / "vite" / "bin" / "vite.js"
     if run([node, str(vite), "build", "--outDir", str(fresh), "--emptyOutDir"], frontend) != 0:
         shutil.rmtree(fresh, ignore_errors=True)
         return False
-    # Files changed during the build must still count as newer.
-    os.utime(fresh / "index.html", (started, started))
-    try:
-        shutil.rmtree(old, ignore_errors=True)
-        if web.is_dir():
-            web.rename(old)
-        fresh.rename(web)
-    except OSError as error:
-        LOG.warning("The new interface could not be put in place (%s)", type(error).__name__)
-        return False
-    shutil.rmtree(old, ignore_errors=True)
+    (fresh / HASH_FILE).write_text(source, encoding="utf-8")
     return True
 
 
-def update_interface() -> None:
-    if not FRONTEND.is_dir() or interface_current():
-        return
-    has_copy = (WEB / "index.html").is_file()
+def beside(web: Path, name: str) -> Path:
+    return web.with_name(f"{web.name}.{name}")
+
+
+def prepare_interface() -> bool:
+    """Has the newest screens ready without touching those in use. False when a build failed."""
+    if not FRONTEND.is_dir():
+        return True
+    recover_interface()
+    current, fresh = built_from(WEB), beside(WEB, "new")
+    if source_hash(FRONTEND) in (current, built_from(fresh)):
+        return True
     node = find_node()
     if node is None:
-        if has_copy:
-            LOG.warning("The interface is older than its source, and Node is not installed")
-            return
+        if current is not None:
+            LOG.warning("The interface may be older than its source, and Node is not installed")
+            return True
         raise LaunchError(
             "Modular Resume needs Node to prepare its screens, and it was not found.",
             f"Install Node {OLDEST_NODE} or later, then try again.",
             NODE_PAGE,
         )
-    tell("status", UPDATING if has_copy else "Preparing the screens. This happens once.")
-    if not build_interface(node) and not has_copy:
+    first = current is None
+    tell("status", "Preparing the screens. This happens once." if first else UPDATING)
+    if build_interface(node, FRONTEND, fresh):
+        return True
+    if first:
+        raise LaunchError("The screens of Modular Resume could not be prepared.", CHECK_AND_RETRY)
+    return False
+
+
+def recover_interface() -> None:
+    """Brings back the copy that an interrupted swap left aside."""
+    old = beside(WEB, "old")
+    if built_from(WEB) is None and built_from(old) is not None:
+        LOG.warning("Bringing back the earlier interface")
+        shutil.rmtree(WEB, ignore_errors=True)
+        move(old, WEB)
+
+
+def move(source: Path, target: Path) -> bool:
+    """Virus scanners hold new files open for a moment, so a refusal is tried again."""
+    for wait in (0.1, 0.2, 0.4, 0.8, 0):
+        try:
+            source.rename(target)
+            return True
+        except OSError as error:
+            LOG.warning("%s could not be moved (%s)", source.name, type(error).__name__)
+            time.sleep(wait)
+    return False
+
+
+def use_prepared_interface() -> None:
+    fresh, old = beside(WEB, "new"), beside(WEB, "old")
+    if FRONTEND.is_dir() and built_from(fresh) == source_hash(FRONTEND):
+        shutil.rmtree(old, ignore_errors=True)
+        if not WEB.is_dir() or move(WEB, old):
+            move(fresh, WEB)
+        recover_interface()
+    if built_from(WEB) is None:
         raise LaunchError(
-            "The screens of Modular Resume could not be prepared.",
-            "Check your internet connection, then try again.",
+            "The screens of Modular Resume are missing.",
+            "Restart your computer, then try again. If it keeps happening, open the log.",
         )
+    shutil.rmtree(old, ignore_errors=True)
 
 
 # Starting
@@ -274,17 +367,45 @@ def open_app(running: Running) -> None:
         webbrowser.open(running.url)
 
 
-def launch(data_dir: Path) -> None:
+def usable(running: Running | None) -> bool:
+    """A copy from a terminal is left alone, whatever its age."""
+    return running is not None and (not running.launched or running.build == build_stamp())
+
+
+def launch(data_dir: Path, setup_failed: bool = False) -> None:
     running = find(data_dir)
-    if running and running.launched and running.build != build_stamp():
+    if running and usable(running):
+        return open_app(running)
+    turn = Claim(Path(sys.prefix), "launch.lock")
+    if not turn.take():
+        tell("status", "Waiting for another start to finish")
+        while not turn.take():
+            time.sleep(0.2)
+    try:
+        update_and_start(data_dir, setup_failed)
+    finally:
+        turn.release()
+
+
+def update_and_start(data_dir: Path, setup_failed: bool) -> None:
+    running = find(data_dir)
+    if running and usable(running):
+        return open_app(running)
+    if running is None and unlocked_copy_runs(data_dir):
+        raise LaunchError(UNLOCKED_COPY, CLOSE_IT)
+    # After a failed setup, the packages from before may still do.
+    current = setup_failed or packages_current()
+    screens = prepare_interface()
+    if running:
+        # The older copy is stopped only when what replaces it is known to work.
+        if not (screens and (current or packages_available())):
+            LOG.warning("The update could not be prepared, so the older copy stays")
+            return open_app(running)
         quit_older(running, data_dir)
-        running = None
-    if running is None:
-        if not packages_current():
-            raise SetupNeededError
-        update_interface()
-        running = start_server(data_dir)
-    open_app(running)
+    if not current:
+        raise SetupNeededError
+    use_prepared_interface()
+    open_app(start_server(data_dir))
 
 
 def serve(data_dir: Path) -> int:
@@ -319,6 +440,7 @@ def main() -> int:
     parser.add_argument("--data-dir", type=Path, default=None)
     parser.add_argument("--serve", action="store_true")
     parser.add_argument("--after-setup", action="store_true", help="uv has just run")
+    parser.add_argument("--setup-failed", action="store_true", help="uv has just failed")
     args = parser.parse_args()
     data_dir = (args.data_dir or default_data_dir()).absolute()
     try:
@@ -335,13 +457,13 @@ def main() -> int:
         return serve(data_dir)
     log = str(log_path(data_dir))
     try:
-        launch(data_dir)
+        launch(data_dir, args.setup_failed)
     except SetupNeededError as needed:
-        if args.after_setup:
+        if args.after_setup or args.setup_failed:
             tell(
                 "error",
                 "Modular Resume could not finish setting up.",
-                "Check your internet connection, then try again.",
+                CHECK_AND_RETRY,
                 log,
             )
             return 1

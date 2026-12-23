@@ -15,13 +15,16 @@ import uvicorn
 from uvicorn.config import LOGGING_CONFIG
 
 from ..instance import (
+    CLOSE_IT,
     DEFAULT_PORT,
     PACKAGE,
+    UNLOCKED_COPY,
     Claim,
     Running,
     build_stamp,
     default_data_dir,
     read_record,
+    unlocked_copy_runs,
     wait_for,
     write_record,
 )
@@ -61,8 +64,11 @@ def _bind(port: int) -> socket.socket:
     return listener
 
 
-def open_listener(preferred: int, patience: float = 0) -> socket.socket:
-    """Binds the preferred port, or any free one. The port is held from here on."""
+def open_listener(preferred: int, patience: float = 0.3) -> socket.socket:
+    """Binds the preferred port, or any free one. The port is held from here on.
+
+    The patience also outlasts another start, which binds a port for an instant to see if it is used.
+    """
     end = time.monotonic() + patience
     while True:
         try:
@@ -141,6 +147,8 @@ def main() -> None:
             webbrowser.open(running.url)
         return
     try:
+        if unlocked_copy_runs(args.data_dir):
+            raise SystemExit(f"{UNLOCKED_COPY} {CLOSE_IT}")
         listener = open_listener(last_port(args.data_dir) if args.port is None else args.port)
         url = f"http://127.0.0.1:{listener.getsockname()[1]}"
         print(

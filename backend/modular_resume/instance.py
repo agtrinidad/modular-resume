@@ -13,6 +13,7 @@ import hashlib
 import http.client
 import json
 import os
+import socket
 import sys
 import time
 from dataclasses import asdict, dataclass
@@ -21,6 +22,8 @@ from typing import IO, Any
 
 DATA_DIR_VARIABLE = "MODULAR_RESUME_DATA_DIR"
 DEFAULT_PORT = 8765
+UNLOCKED_COPY = "An older copy of Modular Resume is already running."
+CLOSE_IT = "Close its terminal window, then try again."
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parents[1]
 
@@ -39,8 +42,11 @@ class Running:
 
 
 def default_data_dir() -> Path:
-    if chosen := os.environ.get(DATA_DIR_VARIABLE):
-        return Path(chosen)
+    chosen = os.environ.get(DATA_DIR_VARIABLE)
+    return Path(chosen) if chosen else usual_data_dir()
+
+
+def usual_data_dir() -> Path:
     if sys.platform == "win32":
         return _windows_local_app_data() / "modular-resume"
     import platformdirs
@@ -64,13 +70,14 @@ def _windows_local_app_data() -> Path:
 class Claim:
     """The right to run on a data folder, held until `release` or the end of the process."""
 
-    def __init__(self, data_dir: Path) -> None:
+    def __init__(self, data_dir: Path, name: str = "running.lock") -> None:
         self.data_dir = data_dir
+        self.name = name
         self._file: IO[bytes] | None = None
 
     def take(self) -> bool:
         self.data_dir.mkdir(parents=True, exist_ok=True)
-        file = (self.data_dir / "running.lock").open("a+b")
+        file = (self.data_dir / self.name).open("a+b")
         try:
             file.seek(0)
             if sys.platform == "win32":
@@ -124,8 +131,39 @@ def find(data_dir: Path, timeout: float = 2) -> Running | None:
     running = read_record(data_dir)
     if running is None:
         return None
+    if not _in_use(running.port):
+        return None
     status = _ask(running.port, "GET", "/api/status", timeout)
     return running if isinstance(status, dict) and status.get("instance") == running.id else None
+
+
+def unlocked_copy_runs(data_dir: Path, port: int = DEFAULT_PORT) -> bool:
+    """Whether a copy from before the lock existed is probably using this folder.
+
+    Such a copy cannot say which folder it uses, so only the usual folder and port are considered.
+    """
+    if data_dir.resolve() != usual_data_dir().resolve() or not _in_use(port):
+        return False
+    status = _ask(port, "GET", "/api/status", 2)
+    return (
+        isinstance(status, dict)
+        and {"version", "renderer", "has_documents"} <= status.keys()
+        and "instance" not in status
+    )
+
+
+def _in_use(port: int) -> bool:
+    """Windows takes two seconds to report that nothing answers, and a bind says so at once."""
+    with socket.socket() as probe:
+        if sys.platform == "win32":
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError:
+            return True
+    return False
 
 
 def wait_for(data_dir: Path, seconds: float) -> Running | None:

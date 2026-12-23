@@ -15,6 +15,13 @@ Commit the program with its source. A test compares the two through a hash store
 
 `backend/modular_resume/instance.py` keeps one app per data folder: an operating system lock says whether the folder is in use, and `running.json` says where the app answers. `api/lifecycle.py` counts open tabs and stops the app, and `frontend/src/app/presence.ts` is the browser's half.
 
+## Updates that fail
+
+- New screens are built in `web.new` and swapped in once complete. `web/source-hash.txt` names the source they came from. A build made by hand has no such file and is replaced once.
+- A running older copy is stopped only after the new screens are built and the new packages have loaded in a throwaway environment, `.venv/trial`. Otherwise it stays open and the next double-click tries again.
+- If `uv sync` still fails, the program passes `--setup-failed`, and `launch.py` starts with the packages that are there.
+- The program and everything it starts share a Windows job, which ends with the window. It lets go of the job once the app answers.
+
 ## Environment variables
 
 | Name | Effect |
