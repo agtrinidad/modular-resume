@@ -20,7 +20,7 @@ def _jargon(context: CheckContext) -> list[Finding]:
     words = [(w, _pattern(w.word)) for w in context.jargon if w.word.strip()]
     return [
         JARGON.finding(
-            f"{quoted(match.group())} is on your jargon list."
+            f"{quoted(match.group())} is on your list of words to avoid."
             + (f" You could say {quoted(word.instead)}." if word.instead else ""),
             section=piece.section,
             item_id=piece.item_id,
@@ -36,7 +36,7 @@ def _jargon(context: CheckContext) -> list[Finding]:
 JARGON = CheckRule(
     rule_info(
         "jargon",
-        "Your jargon list",
+        "Your words to avoid",
         "Finds the words you listed under Settings, such as internal project names or terms from "
         "a field you are leaving. The list starts empty and only you fill it.",
         CheckCategory.writing,

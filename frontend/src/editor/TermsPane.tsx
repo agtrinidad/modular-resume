@@ -184,8 +184,8 @@ export function TermsPane({ applicationId }: { applicationId: string }) {
   return (
     <>
       <p>
-        For <a href={`#/applications/${applicationId}`}>{applicationName(application.data)}</a>. This compares words. It does not predict
-        how anyone will judge your resume.
+        For <a href={`#/applications/${applicationId}`}>{applicationName(application.data)}</a>. This compares words and can miss
+        some, so read the posting too. It does not predict how anyone will judge your resume.
       </p>
       <TermList application={application.data} />
     </>
