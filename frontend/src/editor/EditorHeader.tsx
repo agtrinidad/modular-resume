@@ -1,0 +1,110 @@
+import { useState } from "react";
+import type { SaveState } from "../document/save-queue";
+import { TextField } from "../ui/fields";
+import { AlertIcon } from "../ui/Icons";
+import { CopyForAiDialog } from "./CopyForAiDialog";
+import { useEditor } from "./EditorContext";
+import { ExportDialog } from "./ExportDialog";
+import type { useDocumentState } from "./useDocumentState";
+
+const STATUS: Record<SaveState["status"], string> = {
+  saved: "Saved",
+  waiting: "Unsaved changes",
+  saving: "Saving",
+  failed: "Not saved",
+  conflict: "Not saved: changed in another window",
+};
+
+/** Only outcomes are announced; "Unsaved changes" after every pause would be noise. */
+function SaveStatus({ status }: { status: SaveState["status"] }) {
+  const settled = status === "saved" || status === "failed" || status === "conflict";
+  const [announced, setAnnounced] = useState(STATUS.saved);
+  if (settled && announced !== STATUS[status]) setAnnounced(STATUS[status]);
+  return (
+    <>
+      <span className="save-status" aria-hidden="true" data-testid="save-status">
+        {status !== "saved" && settled && <AlertIcon />} {STATUS[status]}
+      </span>
+      <span className="visually-hidden" aria-live="polite">
+        {announced}
+      </span>
+    </>
+  );
+}
+
+interface Props {
+  state: ReturnType<typeof useDocumentState>;
+  message: string;
+  onReload: () => Promise<unknown>;
+  onKeepMine: () => Promise<void>;
+}
+
+export function EditorHeader({ state, message, onReload, onKeepMine }: Props) {
+  const { draft, change } = useEditor();
+  const { saveState, queue, canUndo, canRedo, undo, redo } = state;
+  const [dialog, setDialog] = useState<"export" | "copy" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const settle = async (work: () => Promise<unknown>) => {
+    setBusy(true);
+    await work();
+    setBusy(false);
+  };
+  return (
+    <div className="editor-header">
+      <h1 className="visually-hidden">{draft.title || "Untitled document"}</h1>
+      <div className="editor-bar">
+        <div data-live className="title-field">
+          <TextField
+            label="Document name (only you see this)"
+            value={draft.title}
+            onChange={(title) => change((old) => ({ ...old, title }), "title")}
+          />
+        </div>
+        <div className="row">
+          <SaveStatus status={saveState.status} />
+          <button type="button" className="btn" disabled={!canUndo} onClick={undo}>
+            Undo
+          </button>
+          <button type="button" className="btn" disabled={!canRedo} onClick={redo}>
+            Redo
+          </button>
+          <button type="button" className="btn" onClick={() => setDialog("copy")}>
+            Copy for AI
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => setDialog("export")}>
+            Export
+          </button>
+        </div>
+      </div>
+      {saveState.status === "failed" && (
+        <div role="alert" className="notice">
+          <AlertIcon />
+          <p>Your changes are not saved: {saveState.message}</p>
+          <button type="button" className="btn" onClick={() => void queue.flush()}>
+            Try again
+          </button>
+        </div>
+      )}
+      {saveState.status === "conflict" && (
+        <div role="alert" className="notice">
+          <AlertIcon />
+          <p>
+            This document was saved somewhere else since you opened it, perhaps in another window. Reload to see that version and lose
+            your changes since the last save, or keep yours and replace it.
+          </p>
+          <button type="button" className="btn" disabled={busy} onClick={() => void settle(onReload)}>
+            Reload the other version
+          </button>
+          <button type="button" className="btn" disabled={busy} onClick={() => void settle(onKeepMine)}>
+            Keep mine
+          </button>
+        </div>
+      )}
+      <p className="editor-message" role="status">
+        {message}
+      </p>
+      {dialog === "export" && <ExportDialog flush={() => queue.flush()} onClose={() => setDialog(null)} />}
+      {dialog === "copy" && <CopyForAiDialog onClose={() => setDialog(null)} />}
+    </div>
+  );
+}

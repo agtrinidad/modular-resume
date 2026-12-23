@@ -7,6 +7,8 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     port: 5173,
+    // The mock API reads the sample fixture, which sits outside this folder.
+    fs: { allow: [".."] },
     // The API refuses foreign origins, so the dev proxy presents itself as local.
     proxy: {
       "/api": {
