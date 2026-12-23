@@ -1,0 +1,70 @@
+{
+  "basics": {
+    "name": "Callum Ashdown-Reyes",
+    "label": "Applicant",
+    "email": "callum@example.com",
+    "phone": "(555) 555-0156",
+    "url": "https://example.com/callum",
+    "location": {
+      "city": "Albuquerque",
+      "region": "NM"
+    },
+    "summary": "Operations manager who has opened 4 restaurants and kept food costs under 29 percent."
+  },
+  "work": [
+    {
+      "startDate": "2020-02",
+      "name": "Juniper Table Restaurant Group",
+      "position": "Operations Manager",
+      "location": "Albuquerque, NM",
+      "highlights": [
+        "Oversee 3 locations with 74 staff and a combined budget of $5.2M",
+        "Negotiated supplier contracts that saved $140,000 in the first year"
+      ]
+    },
+    {
+      "startDate": "2016-05",
+      "endDate": "2020-01",
+      "name": "Rio Grande Catering",
+      "position": "Assistant Manager",
+      "location": "Santa Fe, NM",
+      "highlights": [
+        "Planned menus and staffing for 120 events a year",
+        "Introduced a tablet ordering system that cut order errors in half"
+      ]
+    },
+    {
+      "startDate": "2014-03",
+      "endDate": "2016-04",
+      "name": "Blue Agave Cafe",
+      "position": "Shift Supervisor",
+      "location": "Santa Fe, NM",
+      "highlights": [
+        "Supervised a team of 8 during weekend service"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "endDate": "2014-05",
+      "institution": "Santa Fe Community College",
+      "studyType": "Associate of Applied Science",
+      "area": "Culinary Arts"
+    }
+  ],
+  "skills": [
+    {
+      "name": "",
+      "keywords": [
+        "Budgeting",
+        "Scheduling",
+        "Inventory control",
+        "Food safety",
+        "Spanish"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}

@@ -1,0 +1,164 @@
+{
+ "file": "pdf-vmock-saoirse.pdf",
+ "split": "held-out",
+ "columns": 1,
+ "profile": {
+  "name": "Saoirse Lindqvist",
+  "email": "saoirse.l@example.com",
+  "phone": "(555) 555-0167",
+  "location": "Minneapolis, MN",
+  "links": [
+   "example.com/saoirse"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "EDUCATION",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Northern Prairie University",
+     "title": "Master of Public Administration",
+     "location": "Minneapolis, MN",
+     "dates": {
+      "start": [
+       2024,
+       9
+      ],
+      "end": [
+       2026,
+       5
+      ],
+      "present": false
+     },
+     "details": [
+      "GPA: 3.85/4.0"
+     ],
+     "bullets": []
+    },
+    {
+     "organization": "Saint Brannoc College",
+     "title": "Bachelor of Arts in Economics",
+     "location": "Duluth, MN",
+     "dates": {
+      "start": [
+       2016,
+       9
+      ],
+      "end": [
+       2020,
+       5
+      ],
+      "present": false
+     },
+     "details": [
+      "Minor: Environmental Studies"
+     ],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "EXPERIENCE",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Hennepin Water Alliance",
+     "title": "Grants Manager",
+     "location": "Minneapolis, MN",
+     "dates": {
+      "start": [
+       2022,
+       10
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Manage a portfolio of 21 active grants worth $3.4M from federal and private funders",
+      "Rebuilt the reporting calendar so that every report since 2023 has gone out on time",
+      "Coach 7 program leads on writing measurable outcomes and budget narratives, with a short guide that partner groups in two other counties now use"
+     ]
+    },
+    {
+     "organization": "Lakes Region Development Corporation",
+     "title": "Economic Development Associate",
+     "location": "Duluth, MN",
+     "dates": {
+      "start": [
+       2020,
+       6
+      ],
+      "end": [
+       2022,
+       9
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Reviewed 130 small business loan applications and presented recommendations to the loan committee",
+      "Published a quarterly brief on downtown vacancy"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "LEADERSHIP",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Duluth Youth Rowing Club",
+     "title": "Board Treasurer",
+     "location": "Duluth, MN",
+     "dates": {
+      "start": [
+       2021,
+       1
+      ],
+      "end": [
+       2023,
+       12
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Kept the books for a $60,000 annual budget"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "SKILLS",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Analysis",
+     "items": [
+      "Stata",
+      "Excel",
+      "Power BI"
+     ]
+    },
+    {
+     "label": "Languages",
+     "items": [
+      "Swedish (fluent)",
+      "Irish (basic)"
+     ]
+    }
+   ]
+  }
+ ]
+}

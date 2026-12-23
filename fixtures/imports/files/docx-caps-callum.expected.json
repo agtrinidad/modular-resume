@@ -1,0 +1,143 @@
+{
+ "file": "docx-caps-callum.docx",
+ "split": "dev",
+ "columns": 1,
+ "profile": {
+  "name": "Callum Ashdown-Reyes",
+  "email": "callum@example.com",
+  "phone": "(555) 555-0156",
+  "location": "Albuquerque, NM",
+  "links": [
+   "example.com/callum"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "SUMMARY",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Operations manager who has opened 4 restaurants and kept food costs under 29 percent."
+   ],
+   "skills": []
+  },
+  {
+   "title": "EMPLOYMENT HISTORY",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Juniper Table Restaurant Group",
+     "title": "Operations Manager",
+     "location": "Albuquerque, NM",
+     "dates": {
+      "start": [
+       2020,
+       2
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Oversee 3 locations with 74 staff and a combined budget of $5.2M",
+      "Negotiated supplier contracts that saved $140,000 in the first year"
+     ]
+    },
+    {
+     "organization": "Rio Grande Catering",
+     "title": "Assistant Manager",
+     "location": "Santa Fe, NM",
+     "dates": {
+      "start": [
+       2016,
+       5
+      ],
+      "end": [
+       2020,
+       1
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Planned menus and staffing for 120 events a year",
+      "Introduced a tablet ordering system that cut order errors in half"
+     ]
+    },
+    {
+     "organization": "Blue Agave Cafe",
+     "title": "Shift Supervisor",
+     "location": "Santa Fe, NM",
+     "dates": {
+      "start": [
+       2014,
+       3
+      ],
+      "end": [
+       2016,
+       4
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Supervised a team of 8 during weekend service"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "EDUCATION",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Santa Fe Community College",
+     "title": "Associate of Applied Science in Culinary Arts",
+     "location": "Santa Fe, NM",
+     "dates": {
+      "start": null,
+      "end": [
+       2014,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "SKILLS",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "",
+     "items": [
+      "Budgeting",
+      "Scheduling",
+      "Inventory control",
+      "Food safety",
+      "Spanish"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "INTERESTS",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Trail running, bread baking and restoring old radios"
+   ],
+   "skills": []
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+  "basics": {
+    "name": "Noor El-Amin",
+    "label": "Applicant",
+    "email": "noor.elamin@example.com",
+    "phone": "+1 (555) 555-0163",
+    "url": "https://example.com/noor",
+    "location": {
+      "city": "Ann Arbor",
+      "region": "MI"
+    }
+  },
+  "education": [
+    {
+      "startDate": "2024-08",
+      "endDate": "2026-04",
+      "institution": "Huron Valley University",
+      "studyType": "Master of Urban Planning",
+      "score": "3.92/4.0"
+    },
+    {
+      "startDate": "2018-08",
+      "endDate": "2022-05",
+      "institution": "Wayfarer College",
+      "studyType": "Bachelor of Science",
+      "area": "Civil Engineering"
+    }
+  ],
+  "work": [
+    {
+      "startDate": "2025-05",
+      "endDate": "2025-08",
+      "name": "Washtenaw Transit Collaborative",
+      "position": "Planning Intern",
+      "location": "Ann Arbor, MI",
+      "highlights": [
+        "Compared 4 route options for a crosstown bus and briefed the board on cost and ridership"
+      ]
+    },
+    {
+      "startDate": "2022-06",
+      "endDate": "2024-07",
+      "name": "Brightwater and Sons",
+      "position": "Project Engineer",
+      "location": "Toledo, OH",
+      "highlights": [
+        "Prepared drawings and quantity estimates for 12 culvert replacements across three rural counties",
+        "Answered contractor questions within one business day"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "startDate": "2025-01",
+      "endDate": "2025-04",
+      "name": "Sidewalk Gap Finder",
+      "highlights": [
+        "Scored 800 blocks by missing sidewalk length and distance to schools"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Software",
+      "keywords": [
+        "ArcGIS",
+        "AutoCAD",
+        "Python",
+        "R"
+      ]
+    },
+    {
+      "name": "Languages",
+      "keywords": [
+        "Arabic (native)",
+        "French (basic)"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}

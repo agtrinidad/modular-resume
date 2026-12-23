@@ -1,0 +1,164 @@
+{
+ "file": "pdf-newspaper-desmond.pdf",
+ "split": "dev",
+ "columns": 2,
+ "profile": {
+  "name": "Desmond Achterberg",
+  "email": "d.achterberg@example.com",
+  "phone": "(555) 555-0134",
+  "location": "Tacoma, WA",
+  "links": [
+   "example.com/desmond"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "PROFILE",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Registered nurse with experience in emergency and community care, now moving into health program management."
+   ],
+   "skills": []
+  },
+  {
+   "title": "EXPERIENCE",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Commencement Bay Hospital",
+     "title": "Registered Nurse, Emergency Department",
+     "location": "Tacoma, WA",
+     "dates": {
+      "start": [
+       2019,
+       9
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Care for up to 5 patients at a time in a 38-bed emergency department",
+      "Chair the falls committee, which brought falls down from 9 to 3 a quarter",
+      "Precepted 6 new graduate nurses through 12-week orientations"
+     ]
+    },
+    {
+     "organization": "Puyallup Valley Clinic",
+     "title": "Community Health Nurse",
+     "location": "Puyallup, WA",
+     "dates": {
+      "start": [
+       2017,
+       7
+      ],
+      "end": [
+       2019,
+       8
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Organized 14 vaccination events that reached 2,300 residents",
+      "Wrote discharge instructions in plain language with a health literacy specialist"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "EDUCATION",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Cascade State University",
+     "title": "Master of Health Administration",
+     "location": "Seattle, WA",
+     "dates": {
+      "start": [
+       2024,
+       9
+      ],
+      "end": [
+       2026,
+       6
+      ],
+      "present": false
+     },
+     "details": [
+      "GPA: 3.7"
+     ],
+     "bullets": []
+    },
+    {
+     "organization": "Cascade State University",
+     "title": "Bachelor of Science in Nursing",
+     "location": "Seattle, WA",
+     "dates": {
+      "start": [
+       2013,
+       9
+      ],
+      "end": [
+       2017,
+       6
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "VOLUNTEER EXPERIENCE",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Hilltop Food Bank",
+     "title": "Volunteer Coordinator",
+     "location": "Tacoma, WA",
+     "dates": {
+      "start": [
+       2020,
+       4
+      ],
+      "end": [
+       2022,
+       12
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Scheduled 45 volunteers across 3 weekly shifts"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "SKILLS",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Clinical",
+     "items": [
+      "Triage",
+      "IV therapy",
+      "Electronic health records"
+     ]
+    }
+   ]
+  }
+ ]
+}

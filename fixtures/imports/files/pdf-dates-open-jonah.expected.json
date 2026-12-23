@@ -1,0 +1,151 @@
+{
+ "file": "pdf-dates-open-jonah.pdf",
+ "split": "dev",
+ "columns": 1,
+ "profile": {
+  "name": "Jonah Abernethy",
+  "email": "jonah.a@example.com",
+  "phone": "555-555-0199",
+  "location": "Boise, ID",
+  "links": [
+   "example.com/jonah"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "Education",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Snake River University",
+     "title": "Bachelor of Business Administration, Finance",
+     "location": "Boise, ID",
+     "dates": {
+      "start": null,
+      "end": [
+       2025,
+       12
+      ],
+      "present": false
+     },
+     "details": [
+      "GPA: 3.44/4.0"
+     ],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Internships",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Treasure Valley Credit Union",
+     "title": "Finance Intern",
+     "location": "Boise, ID",
+     "dates": {
+      "start": [
+       2025,
+       5
+      ],
+      "end": [
+       2025,
+       8
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Reconciled 1,200 transactions a week and wrote up the 3 most common posting errors",
+      "Built a cash flow model that the lending team now updates each month"
+     ]
+    },
+    {
+     "organization": "Sawtooth Outfitters",
+     "title": "Accounting Clerk",
+     "location": "Ketchum, ID",
+     "dates": {
+      "start": [
+       2024,
+       5
+      ],
+      "end": [
+       2024,
+       8
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Entered invoices for 85 suppliers with no late payments"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Leadership and Activities",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Student Investment Club",
+     "title": "Vice President",
+     "location": "",
+     "dates": {
+      "start": [
+       2023,
+       9
+      ],
+      "end": [
+       2025,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Ran weekly meetings for 40 members"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Honors",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Dean's List, 2023 and 2024",
+    "Gem State Scholarship, 2022"
+   ],
+   "skills": []
+  },
+  {
+   "title": "Skills",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Software",
+     "items": [
+      "Excel",
+      "QuickBooks",
+      "Python"
+     ]
+    },
+    {
+     "label": "Languages",
+     "items": [
+      "Portuguese (conversational)"
+     ]
+    }
+   ]
+  }
+ ]
+}

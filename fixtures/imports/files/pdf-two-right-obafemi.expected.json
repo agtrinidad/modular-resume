@@ -1,0 +1,149 @@
+{
+ "file": "pdf-two-right-obafemi.pdf",
+ "split": "dev",
+ "columns": 1,
+ "profile": {
+  "name": "Obafemi Castellanos",
+  "email": "oba@example.com",
+  "phone": "555-555-0178",
+  "location": "Austin, TX",
+  "links": [
+   "example.com/oba",
+   "example.com/oba/code"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "Profile",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Backend developer focused on payment systems. I like boring technology, small pull requests and clear runbooks."
+   ],
+   "skills": []
+  },
+  {
+   "title": "Technical Skills",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Languages",
+     "items": [
+      "Go",
+      "Python",
+      "TypeScript"
+     ]
+    },
+    {
+     "label": "Infrastructure",
+     "items": [
+      "PostgreSQL",
+      "Kafka",
+      "Terraform"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Work History",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Larkspur Payments",
+     "title": "Staff Software Engineer",
+     "location": "Austin, TX",
+     "dates": {
+      "start": [
+       2022,
+       4
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Designed an idempotent ledger service that handles 900 transactions per second",
+      "Reduced on-call pages from 30 a week to 4 by fixing the 6 noisiest alerts"
+     ]
+    },
+    {
+     "organization": "Meridian Freight",
+     "title": "Software Engineer",
+     "location": "Houston, TX",
+     "dates": {
+      "start": [
+       2018,
+       8
+      ],
+      "end": [
+       2022,
+       3
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Moved 11 services from a shared database to separate schemas without downtime",
+      "Mentored 3 interns who all returned as full-time engineers"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Projects",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "",
+     "title": "Pocket Transit",
+     "location": "",
+     "dates": {
+      "start": null,
+      "end": [
+       2024,
+       11
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Wrote an offline bus schedule app used by 600 riders"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Education",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Gulf Coast University",
+     "title": "Bachelor of Science in Computer Science",
+     "location": "Houston, TX",
+     "dates": {
+      "start": [
+       2014,
+       8
+      ],
+      "end": [
+       2018,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  }
+ ]
+}

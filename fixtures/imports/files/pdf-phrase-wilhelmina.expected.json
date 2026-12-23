@@ -1,0 +1,143 @@
+{
+ "file": "pdf-phrase-wilhelmina.pdf",
+ "split": "dev",
+ "columns": 1,
+ "profile": {
+  "name": "Wilhelmina Oduya",
+  "email": "w.oduya@example.com",
+  "phone": "(555) 555-0189",
+  "location": "Portland, OR",
+  "links": [
+   "example.com/wilhelmina"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "Objective",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Elementary teacher seeking a curriculum role in a public school district."
+   ],
+   "skills": []
+  },
+  {
+   "title": "Teaching Experience",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Tabor Hill Elementary School",
+     "title": "Fourth Grade Teacher",
+     "location": "",
+     "dates": {
+      "start": [
+       2017,
+       8
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Teach reading, math and science to classes of 26 to 29 students",
+      "Raised the share of students reading at grade level from 54 to 71 percent over two years",
+      "Lead the science adoption team for 5 schools"
+     ]
+    },
+    {
+     "organization": "Willamette Reading Program",
+     "title": "Literacy Tutor",
+     "location": "",
+     "dates": {
+      "start": [
+       2015,
+       9
+      ],
+      "end": [
+       2017,
+       6
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Tutored 18 students each week and shared progress notes with families"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Education",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Cascadia Teachers College",
+     "title": "Master of Education",
+     "location": "",
+     "dates": {
+      "start": [
+       2015,
+       9
+      ],
+      "end": [
+       2017,
+       6
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    },
+    {
+     "organization": "Umpqua College",
+     "title": "Bachelor of Arts in History",
+     "location": "",
+     "dates": {
+      "start": [
+       2011,
+       9
+      ],
+      "end": [
+       2015,
+       6
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Certifications",
+   "kind": "bullets",
+   "entries": [],
+   "texts": [
+    "Oregon Teaching License, Elementary Multiple Subjects",
+    "Reading Intervention Endorsement"
+   ],
+   "skills": []
+  },
+  {
+   "title": "Skills",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Classroom",
+     "items": [
+      "Curriculum design",
+      "Small group instruction",
+      "Family outreach"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+  "basics": {
+    "name": "Obafemi Castellanos",
+    "label": "Applicant",
+    "email": "oba@example.com",
+    "phone": "555-555-0178",
+    "url": "https://example.com/oba",
+    "location": {
+      "city": "Austin",
+      "region": "TX"
+    },
+    "summary": "Backend developer focused on payment systems. I like boring technology, small pull requests and clear runbooks."
+  },
+  "skills": [
+    {
+      "name": "Languages",
+      "keywords": [
+        "Go",
+        "Python",
+        "TypeScript"
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "keywords": [
+        "PostgreSQL",
+        "Kafka",
+        "Terraform"
+      ]
+    }
+  ],
+  "work": [
+    {
+      "startDate": "2022-04",
+      "name": "Larkspur Payments",
+      "position": "Staff Software Engineer",
+      "location": "Austin, TX",
+      "highlights": [
+        "Designed an idempotent ledger service that handles 900 transactions per second",
+        "Reduced on-call pages from 30 a week to 4 by fixing the 6 noisiest alerts"
+      ]
+    },
+    {
+      "startDate": "2018-08",
+      "endDate": "2022-03",
+      "name": "Meridian Freight",
+      "position": "Software Engineer",
+      "location": "Houston, TX",
+      "highlights": [
+        "Moved 11 services from a shared database to separate schemas without downtime",
+        "Mentored 3 interns who all returned as full-time engineers"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "endDate": "2024-11",
+      "name": "Pocket Transit",
+      "highlights": [
+        "Wrote an offline bus schedule app used by 600 riders"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "startDate": "2014-08",
+      "endDate": "2018-05",
+      "institution": "Gulf Coast University",
+      "studyType": "Bachelor of Science",
+      "area": "Computer Science"
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}

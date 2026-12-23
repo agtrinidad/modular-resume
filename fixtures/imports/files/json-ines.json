@@ -1,0 +1,65 @@
+{
+  "basics": {
+    "name": "Inês Carvalho-Strand",
+    "label": "Product Designer",
+    "email": "ines@example.com",
+    "phone": "+1 555 555 0123",
+    "url": "https://example.com/ines",
+    "location": {
+      "city": "Boston",
+      "region": "MA"
+    }
+  },
+  "work": [
+    {
+      "startDate": "2021",
+      "name": "Copperline Media",
+      "position": "Product Designer",
+      "location": "Boston, MA",
+      "highlights": [
+        "Redesigned the subscriber checkout and measured a 12 percent lift in completed orders",
+        "Ran 24 usability sessions with readers aged 60 and older"
+      ]
+    },
+    {
+      "startDate": "2018",
+      "endDate": "2021",
+      "name": "Nightjar Studio",
+      "position": "Junior Designer",
+      "location": "Providence, RI",
+      "highlights": [
+        "Produced brand guidelines for 9 small businesses",
+        "Set up a shared component library used by 4 designers"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "startDate": "2014",
+      "endDate": "2018",
+      "institution": "Narragansett School of Design",
+      "studyType": "Bachelor of Fine Arts, Graphic Design"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Design",
+      "keywords": [
+        "Figma",
+        "Illustrator",
+        "Prototyping"
+      ]
+    },
+    {
+      "name": "Research",
+      "keywords": [
+        "Interviews",
+        "Surveys",
+        "Card sorting"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}
