@@ -1,0 +1,470 @@
+Fictional postings that only measure the extractor. Never tune on them.
+Written and labelled before the extractor existed.
+
+=== grants manager, nonprofit, mid level
+Grants Manager
+Juniper Street Arts Fund
+
+Position Summary
+The Grants Manager looks after a $4 million portfolio of foundation and federal awards, from prospect research to final report.
+
+Key Responsibilities
+• Write grant proposals and letters of inquiry
+• Track deadlines and grant compliance under 2 CFR 200 (Uniform Guidance)
+• Prepare budgets with program staff and reconcile spending each month
+• Maintain donor records in Salesforce
+• Build relationships with funders and board members
+
+Qualifications
+• Bachelor's degree in nonprofit management, English, or a related field
+• Four years of experience in grant writing and nonprofit accounting
+• Excellent written communication and attention to detail
+• Familiarity with Raiser's Edge and QuickBooks
+• Comfort with public speaking
+
+Compensation and Benefits
+$68,000 to $74,000, with retirement plan, wellness budget and professional training in fundraising.
+
+To Apply
+Send a cover letter to grants@example.com.
+--- terms
+prospect research
+grant proposals | grant writing
+letters of inquiry
+grant compliance
+2 CFR 200 | Uniform Guidance
+budgets | budgeting
+Salesforce
+nonprofit accounting
+grant writing
+Raiser's Edge
+QuickBooks
+public speaking
+reconciliation
+donor records | donor management
+federal awards | federal grants
+--- resume
+Wrote 30 grant proposals and won $1.2M
+Reconciled accounts in QuickBooks Online
+Spoke in public at 12 donor events
+Skills: Salesforce, prospect research, Word
+Raised an edge garden with volunteers
+--- matches
+grant writing: 1
+QuickBooks: 2
+Salesforce: 4
+prospect research: 4
+
+=== security analyst, senior, one flat block with bullets
+Senior Security Analyst (Remote) Overview Mistral Ridge Bank needs a senior analyst for its security operations center. What You'll Do • Monitor SIEM alerts in Splunk and lead incident response • Run vulnerability assessments and penetration testing with outside partners • Write scripts in Python, PowerShell or Bash • Map controls to NIST and ISO 27001 What You'll Need • 5+ years in information security • Hands-on experience with firewalls, endpoint detection, and network security • CISSP or CEH certification • Understanding of cloud security in Azure • C or C++ is a bonus What You'll Get • Bonus up to 15% • Paid parental leave • Training budget for AWS and Go Our Commitment to Diversity We welcome people of every background and we do not accept discrimination of any kind.
+--- terms
+security operations center | security operations
+SIEM
+Splunk
+incident response
+vulnerability assessments | vulnerability assessment
+penetration testing
+Python
+PowerShell
+Bash
+NIST
+ISO 27001
+information security
+firewalls | firewall
+endpoint detection
+network security
+CISSP
+CEH certification | CEH
+cloud security
+Azure
+C
+C++
+--- resume
+Led incident response for a phishing case and wrote Python scripts
+Plan C for outages: a printed phone tree
+Bash the bug hackathon winner
+Certified Information Systems Security Professional
+Languages: C++, PowerShell, bash
+Ran penetration tests on 12 web apps
+--- matches
+incident response: 1
+Python: 1
+CISSP: 4
+C++: 5
+PowerShell: 5
+Bash: 5
+penetration testing: 6
+
+=== clinical social worker, health, sentence case headings with colons
+Clinical Social Worker (LCSW)
+
+What you will do:
+- Provide individual and group therapy to teens and their families
+- Complete psychosocial assessments and treatment plans within 30 days
+- Lead crisis intervention and safety planning
+- Coordinate case management with schools and courts
+
+What you will need:
+- LCSW license in good standing
+- Training in CBT, DBT or motivational interviewing
+- Experience with trauma-informed care
+- Knowledge of HIPAA and mandated reporting
+- Bilingual in English and Spanish preferred
+
+What we give you:
+- Clinical supervision, loan repayment and dental
+- A caseload you can manage
+
+Accommodations:
+Tell us if you need help with the application.
+--- terms
+group therapy
+individual therapy
+psychosocial assessments | psychosocial assessment
+treatment plans | treatment planning
+crisis intervention
+safety planning
+case management
+LCSW license | LCSW
+CBT
+DBT
+motivational interviewing
+trauma-informed care
+HIPAA
+mandated reporting
+Spanish
+Bilingual
+--- resume
+Carried a caseload of 25 teens and ran group therapy
+Used cognitive behavioral therapy and motivational interviewing
+Planned treatment for clients in crisis
+Transformed raw tables with dbt
+Licensed Clinical Social Worker, 2019
+--- matches
+group therapy: 1
+CBT: 2
+motivational interviewing: 2
+LCSW license: 5
+
+=== data analyst intern, student, casual, hard wrapped
+Summer data intern
+
+Come spend ten weeks with the planning team at Willowmere Transit! You'll clean
+data, build dashboards in Power BI, and help with data visualization for our
+annual report. You'll also learn how a bus network is scheduled.
+
+You might be a good fit if you
+- are working toward a degree in statistics, geography, or computer science
+- have used Excel, SQL, or R in a class project
+- know a little about GIS or ArcGIS
+- like to write clearly
+
+The internship pays $22 an hour. We can't sponsor visas.
+
+Questions? Write to transit-jobs@example.com.
+--- terms
+dashboards | dashboard
+Power BI
+data visualization
+Excel
+SQL
+R
+GIS
+ArcGIS
+data cleaning
+--- resume
+Mapped bike lanes in ArcGIS Pro and QGIS
+Visualized data for a class project with ggplot2
+Coursework: R, Structured Query Language, statistics
+Built a dashboard that tracked club dues in Google Sheets
+Learned to excel under pressure
+--- matches
+ArcGIS: 1
+R: 3
+SQL: 3
+dashboards: 4
+
+=== hvac technician, trades, all caps and no bullets
+HVAC SERVICE TECHNICIAN
+
+JOB DUTIES
+Diagnose and repair heating and cooling equipment in homes.
+Install ductwork, furnaces and heat pumps.
+Handle refrigerant safely and record every job on a tablet.
+Give good customer service at each stop.
+
+REQUIREMENTS
+EPA 608 certification
+Two years of residential HVAC experience
+Knowledge of electrical systems, brazing, and refrigeration
+Clean driving record
+Ability to climb ladders and work in attics
+
+WE OFFER
+COMPANY VAN
+PAID TRAINING IN PLUMBING
+DENTAL AND VISION
+
+Redbird Comfort is a drug-free workplace.
+--- terms
+HVAC
+ductwork
+heat pumps | heat pump
+furnaces
+refrigerant | refrigerant handling
+customer service
+EPA 608 certification | EPA 608
+electrical systems
+brazing
+refrigeration
+--- resume
+Installed 60 heat pumps and rebuilt duct runs
+Held EPA Section 608 Universal certification
+Brazed copper lines and served customers well
+Heating, ventilation and air conditioning diploma
+--- matches
+heat pumps: 1
+EPA 608 certification: 2
+brazing: 3
+HVAC: 4
+
+=== hr business partner, mid level, em dash list and mixed marks
+Job title: HR Business Partner
+Company: Oatfield Robotics
+Salary: $95,000
+
+*The opportunity*
+You'll advise managers on employee relations, performance management and organizational design. You'll run talent acquisition for two sites and lead onboarding.
+
+*Your background*
+– 6+ years in human resources
+– Expertise in employment law, compensation analysis and conflict resolution
+– SHRM-CP or PHR preferred
+– Workday or another HRIS
+– Change management experience
+– A warm, direct style
+
+*Life at Oatfield*
+We play board games, we go hiking, and we fund Python classes.
+
+*Privacy notice*
+We store applications for two years under data privacy law.
+--- terms
+employee relations
+performance management
+organizational design
+talent acquisition
+onboarding
+human resources
+employment law
+compensation analysis
+conflict resolution
+SHRM-CP
+PHR
+Workday
+HRIS
+Change management
+--- resume
+Recruited 40 engineers and onboarded each class
+Handled employee relations cases in Workday
+Worked a normal workday while in school
+Resolved conflicts between two shifts
+Human Resources Generalist
+--- matches
+onboarding: 1
+employee relations: 2
+Workday: 2
+human resources: 5
+
+=== backend engineer, staff level, long with sub headings
+# Staff Backend Engineer
+
+## Who we are
+Lanternfish builds scheduling software for clinics. Our stack grew up on PHP and we are proud of our customer service.
+
+## The job
+You'll set technical direction for services that handle 40 million requests a day. You'll write Go and Kotlin, review designs, and mentor engineers. You'll lead system design for our move to microservices, and you'll be on call one week in six.
+
+## You'll be a match if you have
+* 8+ years of software development experience
+* Production experience with Go, Rust, or C#/.NET
+* Experience with PostgreSQL, Redis and Kafka
+* Operated Kubernetes and Docker on Google Cloud
+* Good judgment about distributed systems and API design
+* An interest in observability (Prometheus, Grafana)
+
+### Bonus points
+* You have used gRPC
+* You have kept a system HIPAA compliant
+
+## What we offer
+* Remote first, and a budget for React conferences
+* 16 weeks of parental leave
+
+## Equal employment
+We consider all applicants without regard to veteran status or any protected class.
+--- terms
+Go
+Kotlin
+mentoring
+system design
+microservices
+software development
+Rust
+C#
+.NET
+PostgreSQL
+Redis
+Kafka
+Kubernetes
+Docker
+Google Cloud
+distributed systems
+API design
+observability
+Prometheus
+Grafana
+gRPC
+HIPAA
+--- resume
+Wrote a queue in Go that handles 2,000 jobs a second
+Ran a Postgres cluster on GCP with K8s
+Let it go live after a six month rewrite in C
+Rust proofing for a 1978 truck
+Moved a monolith to micro-services on .NET Core
+Skills: C#, Docker, Apache Kafka
+--- matches
+Go: 1
+PostgreSQL: 2
+Google Cloud: 2
+Kubernetes: 2
+microservices: 5
+.NET: 5
+C#: 6
+Docker: 6
+Kafka: 6
+
+=== chief program officer, executive, prose with few headings
+Chief Program Officer, Bluestem Housing Partners
+
+Bluestem Housing Partners is seeking a chief program officer to lead a staff of 80 across four regions. The officer will set strategy with the chief executive, oversee affordable housing programs, and answer to the board for results.
+
+You will lead strategic planning, community engagement and advocacy. You will manage a $30 million budget and guide staff through organizational change. You will represent us with HUD and state agencies.
+
+Candidates should bring fifteen years of leadership experience, including experience with real estate development, public-private partnerships and program management. Knowledge of fair housing law and low-income housing tax credits is essential. Experience in coalition building is a plus.
+
+To be considered, send a letter to search@example.com by May 1. The salary range is $180,000 to $205,000. We value diversity and encourage people from all backgrounds to apply.
+--- terms
+affordable housing
+strategic planning
+community engagement
+advocacy
+HUD
+real estate development
+public-private partnerships
+program management
+fair housing law | fair housing
+low-income housing tax credits
+coalition building
+budget management
+organizational change | change management
+--- resume
+Led strategic plans for two agencies
+Built coalitions of 14 tenant groups
+Managed housing programs with HUD funds
+Engaged communities in Spanish and Hmong
+Closed three LIHTC deals worth $40M
+--- matches
+HUD: 3
+strategic planning: 1
+low-income housing tax credits: 5
+
+=== account executive, sales, one paragraph per heading, colon run in
+About the job: Sell our scheduling tool to dentists across the Midwest. Own the full sales cycle, from cold calling to contract negotiation, and keep a clean sales pipeline in HubSpot.
+What we look for: Two years of B2B sales or SaaS experience. Skill in lead generation, account management and product demos. You excel at listening, you access help early, and you go after goals.
+Tools: Slack, Zoom, LinkedIn Sales Navigator, Google Workspace.
+Pay: $60,000 base plus commission.
+Benefits: PTO, medical, and tuition support for data science degrees.
+About Marrow & Vine: We started in a garage in 2015 and still do our own accounting.
+Apply: jobs.example.com/ae
+--- terms
+sales cycle
+cold calling
+contract negotiation
+sales pipeline | pipeline management
+HubSpot
+B2B sales | B2B
+SaaS
+lead generation
+account management
+product demos
+Slack
+Zoom
+LinkedIn Sales Navigator
+Google Workspace
+--- resume
+Made 60 cold calls a day and generated leads for B2B clients
+Kept some slack in the schedule and learned to zoom out
+Managed 35 accounts in HubSpot
+Negotiated contracts worth $300K
+Tools: G Suite, Slack
+--- matches
+cold calling: 1
+HubSpot: 3
+Google Workspace: 5
+Slack: 5
+B2B sales: 1
+
+=== laboratory technician, science, terse with slashes
+Lab Tech II / Day shift
+
+Duties
+Run PCR and ELISA assays; keep cell culture lines going.
+Follow GMP/GLP and write SOPs.
+Log samples in the LIMS.
+Order supplies and keep the lab clean.
+
+Needed
+BS in biology, chemistry or related field
+2 yrs bench experience
+HPLC, gel electrophoresis, pipetting
+Data analysis in GraphPad Prism
+Vitamin C and hepatitis C assay background helpful
+
+Good to have
+Flow cytometry
+Experience with quality control and equipment calibration
+
+Offered
+Health plan / 3 weeks vacation / R&D stipend
+
+Fine print
+At will employment. Drug screen required.
+--- terms
+PCR
+ELISA
+cell culture
+GMP
+GLP
+SOPs | SOP
+LIMS
+HPLC
+gel electrophoresis
+pipetting
+Data analysis
+GraphPad Prism | GraphPad
+Flow cytometry
+quality control
+equipment calibration | calibration
+assays
+--- resume
+Ran quantitative PCR on 300 samples a week
+Wrote standard operating procedures under good manufacturing practice rules
+Cultured cells and calibrated equipment
+Analyzed data in Prism and R
+Vitamin C drive organizer
+--- matches
+PCR: 1
+SOPs: 2
+GMP: 2
+GraphPad Prism: 4

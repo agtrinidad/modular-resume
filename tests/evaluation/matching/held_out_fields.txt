@@ -1,0 +1,345 @@
+Fictional postings from fields the skill list was not planned around. Written after the
+extractor, scored once, and never used to change it.
+
+=== paralegal, legal, mid level
+Litigation Paralegal
+Thornbury & Vale LLP
+
+Our downtown office needs a paralegal who can keep a busy docket moving.
+
+In this role you will:
+- Draft pleadings, subpoenas and discovery requests
+- Cite check briefs using Westlaw
+- Manage document review in Relativity and prepare exhibits for trial
+- File papers with state and federal courts through e-filing systems
+- Go to court with attorneys and act as a word processing backup
+
+Requirements
+- Paralegal certificate from an ABA-approved program
+- Three years of civil litigation experience
+- Knowledge of the Federal Rules of Civil Procedure
+- Strong legal research skills and an eye for detail
+- Microsoft Office, with an emphasis on Word
+
+Compensation
+$30 to $36 per hour. Overtime in trial months. Bar exam prep for future lawyers.
+--- terms
+pleadings
+subpoenas
+discovery requests | discovery
+Cite check | cite checking
+Westlaw
+document review
+Relativity
+e-filing
+Paralegal certificate
+civil litigation | litigation
+Federal Rules of Civil Procedure
+legal research
+Microsoft Office
+Word
+trial preparation
+--- resume
+Reviewed 40,000 documents in Relativity for a contract case
+Researched case law in Westlaw
+Gave my word to the court that access would be kept
+Skills: Word, Excel, legal research
+--- matches
+relativity: 1
+westlaw: 2
+word: 4
+legal research: 4
+
+=== sous chef, hospitality, short and informal
+We're looking for a sous chef!
+
+The Copper Ladle is a 60-seat neighborhood restaurant with a small, kind crew.
+
+The job
+Run the line four nights a week. Help with menu planning, ordering and food cost control. Train new cooks on knife skills and food safety. Keep the walk-in spotless.
+
+You
+Two years as a lead line cook. ServSafe certified. You know butchery, sauces and pasta making. You can lift 50 lbs and you don't mind heat.
+
+The good stuff
+Family meal, health insurance after 60 days, closed Mondays. We'll pay for wine classes and Spanish lessons.
+--- terms
+menu planning
+food cost control | food cost
+knife skills
+food safety
+ServSafe
+butchery
+pasta making
+inventory ordering | ordering
+staff training
+--- resume
+Planned menus for a 90-seat bistro
+Held a ServSafe Manager card
+Taught knife skills to 12 cooks
+--- matches
+food safety: 2
+knife skills: 3
+
+=== mechanical engineer, manufacturing, senior, headings with colons
+Senior Mechanical Engineer – Pumps
+
+About Osprey Hollow Pumps: A third-generation maker of irrigation pumps with a lean front office.
+
+Responsibilities:
+• Own product development from concept to production release
+• Create 3D models and drawings in SolidWorks; check tolerance stacks using GD&T
+• Run finite element analysis (FEA) in ANSYS and compare with test data
+• Support CNC machining and injection molding suppliers
+• Lead FMEA and root cause analysis when parts fail in the field
+
+Minimum Qualifications:
+• BS in Mechanical Engineering; PE license preferred
+• 7+ years of design experience with rotating equipment
+• Knowledge of fluid dynamics, materials selection and ASME standards
+• Experience with MATLAB or Python for data analysis
+• Working knowledge of lean manufacturing
+
+Physical Demands:
+Stand for two hours, reach overhead, wear safety glasses.
+
+Benefits & Perks:
+Profit sharing. Machine shop access. Welding classes.
+--- terms
+product development
+3D models | 3D modeling
+SolidWorks
+GD&T
+finite element analysis
+FEA
+ANSYS
+CNC machining | CNC
+injection molding
+FMEA
+root cause analysis
+PE license
+fluid dynamics
+materials selection
+ASME standards | ASME
+MATLAB
+Python
+data analysis
+lean manufacturing
+--- resume
+Designed impellers in SolidWorks and proved them with finite element analysis
+Traced a seal failure to its root cause
+Analyzed flow data in MATLAB
+Lean team of three shipped a pump in nine weeks
+Used Python to plot test data
+--- matches
+solidworks: 1
+finite element analysis: 1
+matlab: 3
+python: 5
+
+=== public librarian, education, part time, sentence headings
+Part-time children's librarian
+
+Millrace Public Library
+
+What the work is like
+
+Plan and lead story time twice a week. Help patrons at the reference desk and with e-books. Weed and order picture books. Build partnerships with schools for the summer reading program.
+
+What helps you succeed here
+
+An MLIS, or progress toward one. Experience with collection development and readers' advisory. Comfort with an integrated library system such as Koha or Sierra. Early literacy training. Fluency in Vietnamese or Spanish is a strong plus.
+
+What we pay
+
+$27 an hour, plus prorated leave.
+
+Millrace is committed to a workplace free from discrimination.
+--- terms
+story time | storytime
+reference desk
+MLIS
+collection development
+readers' advisory
+integrated library system
+Koha
+Sierra
+Early literacy
+Vietnamese
+Spanish
+partnerships
+--- resume
+Led story time for 40 toddlers in Spanish and English
+Ran the reference desk on weekends
+Sierra Club trail volunteer
+--- matches
+spanish: 1
+story time: 1
+reference desk: 2
+
+=== actuarial analyst, insurance, entry level, one block
+Actuarial Analyst I - Harrowgate Mutual. Job Summary: Join our pricing team and help set rates for home and auto policies. You will clean claims data in SAS, build Excel models, and explain trends to underwriters. You will also support rate filings and loss reserving each quarter. Qualifications: Bachelor's degree in actuarial science, mathematics, or statistics. At least one exam passed toward ACAS or ASA. Experience with R, SQL, or VBA. Understanding of generalized linear models and predictive modeling. Able to excel under deadlines. Preferred Qualifications: Internship in property and casualty insurance. Familiarity with Tableau. Compensation: $66,000 to $78,000 plus exam bonuses and paid study time for data science exams. How to Apply: Apply at careers.example.com. No phone calls. Harrowgate Mutual participates in E-Verify.
+--- terms
+SAS
+Excel
+rate filings
+loss reserving
+ACAS
+ASA
+R
+SQL
+VBA
+generalized linear models
+predictive modeling
+property and casualty insurance
+Tableau
+pricing
+--- resume
+Built predictive models of storm claims in R
+Automated reports with Excel VBA
+Passed two exams and wrote SQL queries
+R. Lind Memorial Scholar
+--- matches
+predictive modeling: 1
+r: 1
+excel: 2
+vba: 2
+sql: 3
+
+=== event producer, arts, contract, bold labels run in
+**Contract Event Producer** (six months)
+
+**What you'd own:** Run of show for a three-day music festival, vendor contracts, permitting, and volunteer coordination.
+
+**Must have:** 4+ years in event production; budget tracking in Google Sheets; stage management; crowd safety planning.
+
+**Nice to have:** QLab, lighting design, Airtable, bilingual Spanish/English.
+
+**Rate:** $4,500 a month.
+
+**About Lantern Row:** We are an arts nonprofit. Our staff know grant writing, podcast production and graphic design.
+
+**To apply:** Email a one-page note to festival@example.com.
+--- terms
+run of show
+vendor contracts
+permitting
+volunteer coordination
+event production
+budget tracking
+Google Sheets
+stage management
+crowd safety planning | safety planning
+QLab
+lighting design
+Airtable
+bilingual
+Spanish
+--- resume
+Coordinated 80 volunteers for a street fair
+Tracked spending in Airtable and Google Sheets
+Secured permits from three city offices
+Notion of community shaped every program
+--- matches
+airtable: 2
+google sheets: 2
+
+=== environmental field technician, science, government
+STATE OF WESTMARCH
+DEPARTMENT OF NATURAL RESOURCES
+
+POSITION: Environmental Technician 2
+
+SUMMARY
+Under general supervision, collects water and soil samples at streams, wells and landfills.
+
+EXAMPLES OF DUTIES
+1. Performs water quality monitoring with YSI meters.
+2. Maintains chain of custody records and field notebooks.
+3. Uses GPS units and ArcGIS to map sample sites.
+4. Assists with wetland delineation and habitat restoration.
+5. Operates boats and four-wheel-drive trucks.
+
+KNOWLEDGE, SKILLS AND ABILITIES
+Knowledge of EPA sampling methods and QA/QC practice.
+Knowledge of the Clean Water Act.
+Skill in technical report writing.
+Ability to work alone in rough weather.
+
+SPECIAL REQUIREMENTS
+40-hour HAZWOPER certification within six months. Valid driver's license.
+
+BENEFITS
+State pension, twelve holidays, and training in Python and GIS.
+
+THE STATE OF WESTMARCH IS AN EQUAL OPPORTUNITY EMPLOYER.
+--- terms
+water quality | water quality monitoring
+chain of custody
+GPS
+ArcGIS
+wetland delineation
+habitat restoration
+QA/QC
+Clean Water Act
+technical report writing | technical writing | report writing
+HAZWOPER certification | HAZWOPER
+driver's license
+soil sampling
+EPA sampling methods
+--- resume
+Sampled water quality at 30 sites and mapped them in ArcGIS
+Held a commercial driver's license
+Restored habitat along two creeks
+--- matches
+water quality: 1
+arcgis: 1
+driver's license: 2
+
+=== customer support lead, technology, remote, emoji headings
+🚀 Customer Support Lead (Remote, US)
+
+👋 About Pinwheel Notes
+Pinwheel Notes makes a simple notebook app. We were bootstrapped by two teachers who love JavaScript.
+
+🛠 What you'll do
+✅ Coach a team of eight support agents
+✅ Own our Zendesk setup, macros and help center
+✅ Track CSAT and first response time, and share what customers say with product managers
+✅ Write knowledge base articles
+
+💡 What you bring
+✅ 3 years of customer support experience at a SaaS company
+✅ Experience leading remote teams
+✅ Comfort with SQL for simple reports
+✅ Basic HTML and CSS
+✅ You notice when words are off
+
+🎁 Perks
+✅ Home office budget
+✅ Spanish or Python lessons
+✅ Four-day weeks in July
+
+Pinwheel Notes celebrates difference and hires without regard to religion, age or family status.
+--- terms
+Zendesk
+CSAT
+first response time
+knowledge base articles | knowledge base
+customer support
+SaaS
+SQL
+HTML
+CSS
+coaching
+people management
+macros
+help center
+--- resume
+Answered 70 tickets a day in Zendesk
+Raised customer satisfaction scores by 9 points
+Edited HTML emails
+Coached a youth soccer team
+--- matches
+zendesk: 1
+html: 3
