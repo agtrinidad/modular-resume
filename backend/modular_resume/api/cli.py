@@ -12,7 +12,8 @@ import platformdirs
 import uvicorn
 
 from ..registry import discover
-from .app import Services, create_app
+from .app import create_app
+from .services import Services
 
 
 def build_services(data_dir: Path) -> Services:

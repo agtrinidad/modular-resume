@@ -93,12 +93,12 @@ def test_failed_commit_creates_nothing(store: Store, monkeypatch: pytest.MonkeyP
     saved = store.save_import(
         draft(ImportSection(title="A", kind=SectionKind.bullets, texts=["One"]))
     )
-    from modular_resume.storage import sqlite_store
+    from modular_resume.storage import _records
 
     def fail(*_: object) -> None:
         raise OSError("disk full")
 
-    monkeypatch.setattr(sqlite_store, "_index_items", fail)
+    monkeypatch.setattr(_records, "index_items", fail)
     with pytest.raises(OSError):
         store.commit_import(saved, "Title")
     assert store.list_items() == [] and store.list_documents() == []

@@ -61,4 +61,44 @@ MIGRATIONS: list[tuple[str, ...]] = [
         )""",
         "CREATE INDEX snapshots_document ON snapshots(document_id)",
     ),
+    (
+        """CREATE TABLE directions (
+            id TEXT PRIMARY KEY,
+            version INTEGER NOT NULL,
+            body TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )""",
+        """CREATE TABLE applications (
+            id TEXT PRIMARY KEY,
+            version INTEGER NOT NULL,
+            archived INTEGER NOT NULL DEFAULT 0,
+            body TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )""",
+        """CREATE TABLE versions (
+            seq INTEGER PRIMARY KEY,
+            id TEXT NOT NULL UNIQUE,
+            document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+            name TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            body TEXT NOT NULL,
+            resolved TEXT NOT NULL,
+            contents TEXT NOT NULL
+        )""",
+        "CREATE INDEX versions_document ON versions(document_id)",
+        """CREATE TABLE scores (
+            snapshot_id TEXT PRIMARY KEY REFERENCES snapshots(id) ON DELETE CASCADE,
+            body TEXT NOT NULL
+        )""",
+        """CREATE TABLE markdown_exports (
+            seq INTEGER PRIMARY KEY,
+            id TEXT NOT NULL UNIQUE,
+            document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+            body TEXT NOT NULL
+        )""",
+        "CREATE INDEX markdown_exports_document ON markdown_exports(document_id)",
+        "CREATE TABLE settings (key TEXT PRIMARY KEY, body TEXT NOT NULL)",
+    ),
 ]

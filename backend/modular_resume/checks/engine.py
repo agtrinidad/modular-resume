@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import cast
 
@@ -17,13 +17,14 @@ from ..schema import (
     Dismissal,
     Finding,
     FormatPreset,
+    JargonWord,
     ResolvedDocument,
     RuleInfo,
     Severity,
 )
 from .rules._shared import CheckRule
 
-RULESET_VERSION = "1.0.0"
+RULESET_VERSION = "1.1.0"
 _ORDER = {Severity.error: 0, Severity.suggestion: 1, Severity.note: 2}
 log = logging.getLogger(__name__)
 
@@ -34,6 +35,7 @@ class Context:
     preset: FormatPreset | None
     page_count: int | None = None
     extracted_text: str | None = None
+    jargon: list[JargonWord] = field(default_factory=list)
 
 
 @lru_cache(maxsize=1)
@@ -64,8 +66,9 @@ def run_checks(
     renderer: Renderer | None,
     preset: FormatPreset | None,
     dismissals: list[Dismissal],
+    jargon: list[JargonWord] | None = None,
 ) -> CheckReport:
-    context = Context(document, preset)
+    context = Context(document, preset, jargon=jargon or [])
     rules = [
         rule
         for rule in _rules()

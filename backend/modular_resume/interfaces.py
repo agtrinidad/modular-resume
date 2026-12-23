@@ -27,6 +27,16 @@ from .schema.results import (
     SnapshotInfo,
     TemplateInfo,
 )
+from .schema.tailoring import (
+    Application,
+    ApplicationInput,
+    Direction,
+    DirectionInput,
+    DocumentVersion,
+    ExternalScore,
+    JargonWord,
+    MarkdownRecord,
+)
 
 
 class NotFoundError(Exception):
@@ -108,6 +118,44 @@ class Store(Protocol):
     def snapshot_source(self, snapshot_id: str) -> tuple[str, bytes]:
         """(render_input_json, template_archive)"""
 
+    # Directions and applications. Updates raise ConflictError if base_version is stale.
+    def list_directions(self) -> list[Direction]: ...
+    def get_direction(self, direction_id: str) -> Direction: ...
+    def create_direction(self, direction: DirectionInput) -> Direction: ...
+    def update_direction(
+        self, direction_id: str, direction: DirectionInput, base_version: int
+    ) -> Direction: ...
+    def delete_direction(self, direction_id: str) -> None: ...
+    def list_applications(self, *, include_archived: bool = False) -> list[Application]: ...
+    def get_application(self, application_id: str) -> Application: ...
+    def create_application(
+        self, application: ApplicationInput, document: DocumentInput | None = None
+    ) -> tuple[Application, Document | None]:
+        """One transaction: the document, when given, is created and linked to the application."""
+
+    def update_application(
+        self, application_id: str, application: ApplicationInput, base_version: int
+    ) -> Application: ...
+    def archive_application(self, application_id: str, archived: bool = True) -> Application: ...
+    def delete_application(self, application_id: str) -> None:
+        """Its documents stay."""
+
+    # Versions
+    def list_versions(self, document_id: str) -> list[DocumentVersion]: ...
+    def create_version(self, document_id: str, name: str) -> DocumentVersion: ...
+    def version_content(self, version_id: str) -> tuple[DocumentVersion, ResolvedDocument]: ...
+    def restore_version(self, version_id: str, base_version: int) -> Document:
+        """Saves the current state as a version first, so going back can be undone."""
+
+    def delete_version(self, version_id: str) -> None: ...
+
+    # Scores, jargon and Markdown exports
+    def set_score(self, snapshot_id: str, score: ExternalScore | None) -> SnapshotInfo: ...
+    def list_jargon(self) -> list[JargonWord]: ...
+    def save_jargon(self, words: list[JargonWord]) -> list[JargonWord]: ...
+    def save_markdown_record(self, record: MarkdownRecord) -> None: ...
+    def find_markdown_record(self, export_id: str) -> MarkdownRecord | None: ...
+
     # Whole-database
     def backup(self) -> bytes: ...
     def restore(self, archive: bytes) -> None:
@@ -151,6 +199,7 @@ class CheckContext(Protocol):
     preset: FormatPreset | None
     page_count: int | None
     extracted_text: str | None
+    jargon: list[JargonWord]
 
 
 class Rule(Protocol):

@@ -10,6 +10,7 @@ from pydantic import Field
 
 from .document import LayoutSettings, ResolvedDocument, SectionKind
 from .library import EntryContent, Model, ProfileContent, SkillContent, new_id
+from .tailoring import ExternalScore
 
 
 class PageSpot(Model):
@@ -191,6 +192,7 @@ class SnapshotInfo(Model):
     template_version: str
     ruleset_version: str
     created_at: datetime
+    external_score: ExternalScore | None = None
 
 
 class VerifyResult(Model):

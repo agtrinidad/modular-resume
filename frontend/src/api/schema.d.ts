@@ -592,14 +592,398 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/directions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Directions */
+        get: operations["list_directions_api_directions_get"];
+        put?: never;
+        /** Create Direction */
+        post: operations["create_direction_api_directions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/directions/{direction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Direction */
+        put: operations["update_direction_api_directions__direction_id__put"];
+        post?: never;
+        /** Delete Direction */
+        delete: operations["delete_direction_api_directions__direction_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Applications */
+        get: operations["list_applications_api_applications_get"];
+        put?: never;
+        /** Start Application */
+        post: operations["start_application_api_applications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{application_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Application Document */
+        post: operations["add_application_document_api_applications__application_id__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{application_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Application */
+        get: operations["get_application_api_applications__application_id__get"];
+        /** Update Application */
+        put: operations["update_application_api_applications__application_id__put"];
+        post?: never;
+        /** Delete Application */
+        delete: operations["delete_application_api_applications__application_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{application_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Application */
+        post: operations["archive_application_api_applications__application_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/applications/{application_id}/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Job Terms
+         * @description Accepts an unsaved document, so the list follows typing.
+         */
+        post: operations["job_terms_api_applications__application_id__terms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{document_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["list_versions_api_documents__document_id__versions_get"];
+        put?: never;
+        /** Create Version */
+        post: operations["create_version_api_documents__document_id__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/versions/{version_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore Version */
+        post: operations["restore_version_api_versions__version_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/versions/{version_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Version */
+        delete: operations["delete_version_api_versions__version_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare Documents */
+        post: operations["compare_documents_api_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{document_id}/markdown-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Markdown Edits
+         * @description Changes nothing: the interface applies what the user accepts, so Undo covers it.
+         */
+        post: operations["review_markdown_edits_api_documents__document_id__markdown_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/snapshots/{snapshot_id}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Score */
+        put: operations["set_score_api_snapshots__snapshot_id__score_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jargon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Jargon */
+        get: operations["list_jargon_api_jargon_get"];
+        /** Save Jargon */
+        put: operations["save_jargon_api_jargon_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Application */
+        Application: {
+            /** Company */
+            company: string;
+            /**
+             * Role
+             * @default
+             */
+            role: string;
+            /** Deadline */
+            deadline?: string | null;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+            /**
+             * Posting
+             * @default
+             */
+            posting: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Direction Id */
+            direction_id?: string | null;
+            /** Added Terms */
+            added_terms?: string[];
+            /** Ignored Terms */
+            ignored_terms?: string[];
+            /** Id */
+            id: string;
+            /**
+             * Version
+             * @description Optimistic lock: send back the version you loaded
+             */
+            version: number;
+            /**
+             * Archived
+             * @default false
+             */
+            archived: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ApplicationInput */
+        ApplicationInput: {
+            /** Company */
+            company: string;
+            /**
+             * Role
+             * @default
+             */
+            role: string;
+            /** Deadline */
+            deadline?: string | null;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+            /**
+             * Posting
+             * @default
+             */
+            posting: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Direction Id */
+            direction_id?: string | null;
+            /** Added Terms */
+            added_terms?: string[];
+            /** Ignored Terms */
+            ignored_terms?: string[];
+        };
+        /** ApplicationUpdate */
+        ApplicationUpdate: {
+            /** Company */
+            company: string;
+            /**
+             * Role
+             * @default
+             */
+            role: string;
+            /** Deadline */
+            deadline?: string | null;
+            /**
+             * Url
+             * @default
+             */
+            url: string;
+            /**
+             * Posting
+             * @default
+             */
+            posting: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Direction Id */
+            direction_id?: string | null;
+            /** Added Terms */
+            added_terms?: string[];
+            /** Ignored Terms */
+            ignored_terms?: string[];
+            /** Base Version */
+            base_version: number;
+        };
+        /** ArchiveApplicationInput */
+        ArchiveApplicationInput: {
+            /** Archived */
+            archived: boolean;
+        };
         /** ArchiveInput */
         ArchiveInput: {
             /** Archived */
             archived: boolean;
+        };
+        /** BaseDocumentInput */
+        BaseDocumentInput: {
+            /** Base Document Id */
+            base_document_id: string;
         };
         /** Body_restore_api_restore_post */
         Body_restore_api_restore_post: {
@@ -663,6 +1047,84 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** CompareInput */
+        CompareInput: {
+            left: components["schemas"]["CompareSide"];
+            right: components["schemas"]["CompareSide"];
+        };
+        /** CompareRow */
+        CompareRow: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "profile" | "section" | "entry" | "bullet" | "text" | "skill" | "letter";
+            status: components["schemas"]["CompareStatus"];
+            /**
+             * Moved
+             * @description In both, in a different place
+             * @default false
+             */
+            moved: boolean;
+            /**
+             * Section
+             * @description Title of the section it is in
+             */
+            section: string;
+            /**
+             * Under
+             * @description The entry a bullet belongs to
+             * @default
+             */
+            under: string;
+            /**
+             * Left
+             * @default
+             */
+            left: string;
+            /**
+             * Right
+             * @default
+             */
+            right: string;
+            /**
+             * Parts
+             * @description Word by word, for changed rows
+             */
+            parts?: components["schemas"]["DiffPart"][];
+            /**
+             * Facts Differ
+             * @description An organization, title or date is not the same
+             * @default false
+             */
+            facts_differ: boolean;
+        };
+        /** CompareSide */
+        CompareSide: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "document" | "version" | "export";
+            /** Id */
+            id: string;
+        };
+        /**
+         * CompareStatus
+         * @enum {string}
+         */
+        CompareStatus: "same" | "changed" | "left_only" | "right_only";
+        /** Comparison */
+        Comparison: {
+            /** Left Title */
+            left_title: string;
+            /** Right Title */
+            right_title: string;
+            /** Rows */
+            rows: components["schemas"]["CompareRow"][];
+            /** Layout Changes */
+            layout_changes: string[];
+        };
         /** DateRange */
         DateRange: {
             start?: components["schemas"]["PartialDate"] | null;
@@ -672,6 +1134,98 @@ export interface components {
              * @default false
              */
             present: boolean;
+        };
+        /** DiffPart */
+        DiffPart: {
+            /** Text */
+            text: string;
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "same" | "added" | "removed";
+        };
+        /** Direction */
+        Direction: {
+            /** Name */
+            name: string;
+            /**
+             * Summary Id
+             * @description Library text used as the summary
+             */
+            summary_id?: string | null;
+            /**
+             * Section Order
+             * @description Section titles that come first, in this order
+             */
+            section_order?: string[];
+            /**
+             * Key Terms
+             * @description Looked for along with the terms of a posting
+             */
+            key_terms?: string[];
+            /** Id */
+            id: string;
+            /**
+             * Version
+             * @description Optimistic lock: send back the version you loaded
+             */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * DirectionInput
+         * @description A kind of work the user is aiming for, such as 'Data analyst, public sector'.
+         */
+        DirectionInput: {
+            /** Name */
+            name: string;
+            /**
+             * Summary Id
+             * @description Library text used as the summary
+             */
+            summary_id?: string | null;
+            /**
+             * Section Order
+             * @description Section titles that come first, in this order
+             */
+            section_order?: string[];
+            /**
+             * Key Terms
+             * @description Looked for along with the terms of a posting
+             */
+            key_terms?: string[];
+        };
+        /** DirectionUpdate */
+        DirectionUpdate: {
+            /** Name */
+            name: string;
+            /**
+             * Summary Id
+             * @description Library text used as the summary
+             */
+            summary_id?: string | null;
+            /**
+             * Section Order
+             * @description Section titles that come first, in this order
+             */
+            section_order?: string[];
+            /**
+             * Key Terms
+             * @description Looked for along with the terms of a posting
+             */
+            key_terms?: string[];
+            /** Base Version */
+            base_version: number;
         };
         /** Dismissal */
         Dismissal: {
@@ -960,12 +1514,33 @@ export interface components {
              * @default false
              */
             changed_since_export: boolean;
+            /** Direction Id */
+            direction_id?: string | null;
+            /** Application Id */
+            application_id?: string | null;
         };
         /**
          * DocumentType
          * @enum {string}
          */
         DocumentType: "resume" | "cv" | "cover_letter" | "linkedin";
+        /**
+         * DocumentVersion
+         * @description A saved state of one document, named by the user.
+         */
+        DocumentVersion: {
+            /** Id */
+            id: string;
+            /** Document Id */
+            document_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /**
          * EntryCategory
          * @enum {string}
@@ -1049,6 +1624,29 @@ export interface components {
              * @default
              */
             company: string;
+        };
+        /**
+         * ExternalScore
+         * @description A score another service gave an exported file. The user types it in.
+         */
+        ExternalScore: {
+            /**
+             * Source
+             * @default VMock
+             */
+            source: string;
+            /** Score */
+            score: number;
+            /**
+             * Out Of
+             * @default 100
+             */
+            out_of: number;
+            /**
+             * Recorded At
+             * @description Set by the server
+             */
+            recorded_at?: string | null;
         };
         /** Finding */
         Finding: {
@@ -1239,11 +1837,60 @@ export interface components {
              * @default false
              */
             changed_since_export: boolean;
+            /** Direction Id */
+            direction_id?: string | null;
+            /** Application Id */
+            application_id?: string | null;
             /**
              * Keeps Own Text
              * @description True when a library edit does not reach this document: every copy is edited
              */
             keeps_own_text: boolean;
+        };
+        /** JargonWord */
+        JargonWord: {
+            /** Word */
+            word: string;
+            /**
+             * Instead
+             * @description A plainer way to say it
+             * @default
+             */
+            instead: string;
+        };
+        /** JobTerm */
+        JobTerm: {
+            /** Term */
+            term: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "posting" | "direction" | "added";
+            /**
+             * Sentence
+             * @description The posting sentence it was found in
+             * @default
+             */
+            sentence: string;
+            /**
+             * Heading
+             * @description The posting heading above that sentence
+             * @default
+             */
+            heading: string;
+            /**
+             * Mentions
+             * @default 1
+             */
+            mentions: number;
+            /** Places */
+            places?: components["schemas"]["TermPlace"][];
+            /**
+             * In Library
+             * @description Filled only when `places` is empty
+             */
+            in_library?: components["schemas"]["TermHit"][];
         };
         /** LayoutSettings */
         LayoutSettings: {
@@ -1424,6 +2071,79 @@ export interface components {
             /** Url */
             url: string;
         };
+        /**
+         * MarkdownChange
+         * @description One field whose returned text differs from the document. Applied only when accepted.
+         */
+        MarkdownChange: {
+            /**
+             * Item Id
+             * @description Section id when `field` is 'section_title'
+             */
+            item_id: string;
+            /**
+             * Field
+             * @description 'text', 'section_title', 'label', 'items', or an entry field such as 'title'
+             */
+            field: string;
+            /**
+             * Label
+             * @description What it belongs to, such as 'Analyst, Moss Agency'
+             */
+            label: string;
+            /**
+             * Before
+             * @description The document now
+             */
+            before: string;
+            /**
+             * After
+             * @description The returned text
+             */
+            after: string;
+            /**
+             * Value
+             * @description The new field value: text, a list of text, or a date range object
+             */
+            value: unknown;
+            /** Parts */
+            parts: components["schemas"]["DiffPart"][];
+            /**
+             * Highlights
+             * @description Changed names, dates and numbers to check
+             */
+            highlights?: string[];
+            /**
+             * Is Fact
+             * @description Changes an organization, title or date
+             * @default false
+             */
+            is_fact: boolean;
+            /**
+             * Changed Since Export
+             * @description The document was edited too, so the user picks one
+             * @default false
+             */
+            changed_since_export: boolean;
+            /**
+             * Exported
+             * @description The text as it was exported
+             * @default
+             */
+            exported: string;
+            /**
+             * Suspicious
+             * @description Why the match may be wrong, such as swapped markers
+             * @default
+             */
+            suspicious: string;
+            /**
+             * Preselected
+             * @description False for facts, numbers, conflicts and suspicious matches
+             * @default true
+             */
+            preselected: boolean;
+        };
         /** MarkdownExport */
         MarkdownExport: {
             /** Text */
@@ -1447,6 +2167,11 @@ export interface components {
         MarkdownInput: {
             document: components["schemas"]["DocumentInput"];
             /**
+             * Document Id
+             * @description With markers: remembers them, so edits can be brought back
+             */
+            document_id?: string | null;
+            /**
              * Markers
              * @description True for 'Copy for AI', false for a clean file
              */
@@ -1456,6 +2181,55 @@ export interface components {
              * @default false
              */
             include_contact: boolean;
+        };
+        /**
+         * MarkdownReview
+         * @description A pasted text compared with the document. Nothing has been changed yet.
+         */
+        MarkdownReview: {
+            /** Changes */
+            changes: components["schemas"]["MarkdownChange"][];
+            /** Unplaced */
+            unplaced: components["schemas"]["MarkdownUnplaced"][];
+            /**
+             * Not Returned
+             * @description Labels of items missing from the text. Kept as is
+             */
+            not_returned: string[];
+            /** Unchanged */
+            unchanged: number;
+            /**
+             * Matched By Marker
+             * @description False when the text came without markers this document knows
+             */
+            matched_by_marker: boolean;
+            /** Warnings */
+            warnings: string[];
+        };
+        /**
+         * MarkdownUnplaced
+         * @description Returned text with no certain match. The user places it or leaves it out.
+         */
+        MarkdownUnplaced: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "section" | "entry" | "bullet" | "text" | "skill";
+            /** Text */
+            text: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Section Id
+             * @description Known section it was returned under
+             */
+            section_id?: string | null;
+            /**
+             * Entry Id
+             * @description Known entry it was returned under
+             */
+            entry_id?: string | null;
         };
         /**
          * PageSpot
@@ -1639,6 +2413,21 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** RestoreVersionInput */
+        RestoreVersionInput: {
+            /**
+             * Version
+             * @description The document version the user was looking at
+             */
+            version: number;
+        };
+        /** ReviewInput */
+        ReviewInput: {
+            /** Text */
+            text: string;
+            /** @description The document as it is now, saved or not */
+            document: components["schemas"]["DocumentInput"];
+        };
         /** RuleInfo */
         RuleInfo: {
             /** Id */
@@ -1661,6 +2450,11 @@ export interface components {
              * @default false
              */
             experimental: boolean;
+        };
+        /** ScoreInput */
+        ScoreInput: {
+            /** @description None removes it */
+            score: components["schemas"]["ExternalScore"] | null;
         };
         /**
          * SectionKind
@@ -1722,6 +2516,7 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            external_score?: components["schemas"]["ExternalScore"] | null;
         };
         /** SourceLine */
         SourceLine: {
@@ -1731,6 +2526,21 @@ export interface components {
             text: string;
             /** Page */
             page?: number | null;
+        };
+        /** StartApplicationInput */
+        StartApplicationInput: {
+            application: components["schemas"]["ApplicationInput"];
+            /**
+             * Base Document Id
+             * @description Copied and aimed at the application. None makes no document
+             */
+            base_document_id?: string | null;
+        };
+        /** StartedApplication */
+        StartedApplication: {
+            application: components["schemas"]["Application"];
+            /** Document Id */
+            document_id: string | null;
         };
         /** Status */
         Status: {
@@ -1756,6 +2566,59 @@ export interface components {
             /** Fonts */
             fonts: string[];
             layout_minimums: components["schemas"]["LayoutSettings"];
+        };
+        /**
+         * TermHit
+         * @description A library item that has a term the document lacks.
+         */
+        TermHit: {
+            /** Library Id */
+            library_id: string;
+            /** Excerpt */
+            excerpt: string;
+        };
+        /**
+         * TermPlace
+         * @description Where a term appears in the document.
+         */
+        TermPlace: {
+            /** Section Id */
+            section_id?: string | null;
+            /**
+             * Item Id
+             * @description 'profile' for the contact details
+             */
+            item_id?: string | null;
+            /** Excerpt */
+            excerpt: string;
+            /**
+             * Written
+             * @description The words as the document has them
+             */
+            written: string;
+            /**
+             * Match
+             * @enum {string}
+             */
+            match: "exact" | "inflected" | "alias";
+        };
+        /**
+         * TermReport
+         * @description What was found, never a percentage or a prediction.
+         */
+        TermReport: {
+            /** Terms */
+            terms: components["schemas"]["JobTerm"][];
+            /**
+             * Ignored
+             * @description Terms the user hid that the posting still contains
+             */
+            ignored: string[];
+            /**
+             * Skipped Headings
+             * @description Parts of the posting not searched, such as benefits and legal text
+             */
+            skipped_headings: string[];
         };
         /**
          * TextContent
@@ -1809,6 +2672,11 @@ export interface components {
              * @description The document version the user was looking at
              */
             version: number;
+        };
+        /** VersionNameInput */
+        VersionNameInput: {
+            /** Name */
+            name: string;
         };
     };
     responses: never;
@@ -3055,6 +3923,673 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_directions_api_directions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Direction"][];
+                };
+            };
+        };
+    };
+    create_direction_api_directions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Direction"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_direction_api_directions__direction_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                direction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Direction"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_direction_api_directions__direction_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                direction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_applications_api_applications_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_application_api_applications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartApplicationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartedApplication"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_application_document_api_applications__application_id__documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BaseDocumentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_application_api_applications__application_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_application_api_applications__application_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_application_api_applications__application_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_application_api_applications__application_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveApplicationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Application"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    job_terms_api_applications__application_id__terms_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_documents__document_id__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentVersion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_version_api_documents__document_id__versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionNameInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_version_api_versions__version_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestoreVersionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Document-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_version_api_versions__version_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_documents_api_compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comparison"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_markdown_edits_api_documents__document_id__markdown_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkdownReview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_score_api_snapshots__snapshot_id__score_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoreInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_jargon_api_jargon_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JargonWord"][];
+                };
+            };
+        };
+    };
+    save_jargon_api_jargon_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JargonWord"][];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JargonWord"][];
+                };
             };
             /** @description Validation Error */
             422: {

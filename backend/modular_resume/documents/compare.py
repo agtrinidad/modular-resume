@@ -1,0 +1,200 @@
+"""Shows how two documents differ, matched by the library item each line comes from."""
+
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import dataclass
+from difflib import SequenceMatcher
+from typing import Literal
+
+from ..schema import (
+    FACT_FIELDS,
+    CompareRow,
+    CompareStatus,
+    Comparison,
+    DateRange,
+    EntryContent,
+    LayoutSettings,
+    PartialDate,
+    ProfileContent,
+    ResolvedDocument,
+)
+from .worddiff import word_diff
+
+Kind = Literal["profile", "section", "entry", "bullet", "text", "skill", "letter"]
+
+LAYOUT_NAMES = {
+    "paper": "Paper",
+    "font": "Font",
+    "font_size_pt": "Font size",
+    "line_spacing": "Line spacing",
+    "section_spacing_pt": "Space between sections",
+    "entry_spacing_pt": "Space between entries",
+    "margin_x_in": "Side margins",
+    "margin_y_in": "Top and bottom margins",
+    "date_format": "Date format",
+    "page_limit": "Page limit",
+}
+
+
+@dataclass(frozen=True)
+class _Line:
+    key: str
+    kind: Kind
+    text: str
+    section: str = ""
+    under: str = ""
+    # The owner's key, so a bullet that changed employer counts as moved.
+    parent: str = ""
+    entry: EntryContent | None = None
+
+
+def compare(
+    left: ResolvedDocument, right: ResolvedDocument, left_title: str, right_title: str
+) -> Comparison:
+    a, b = _lines(left), _lines(right)
+    ours, theirs = {x.key: x for x in a}, {x.key: x for x in b}
+    moved = _moved(a, b)
+    rows = []
+    for key in _reading_order(a, b):
+        one, two = ours.get(key), theirs.get(key)
+        rows.append(_row(one, two, moved=key in moved))
+    return Comparison(
+        left_title=left_title,
+        right_title=right_title,
+        rows=rows,
+        layout_changes=_layout(left.layout, right.layout),
+    )
+
+
+def _row(one: _Line | None, two: _Line | None, *, moved: bool) -> CompareRow:
+    line = two or one
+    assert line is not None  # noqa: S101
+    before, after = one.text if one else "", two.text if two else ""
+    if one is None or two is None:
+        status = CompareStatus.right_only if one is None else CompareStatus.left_only
+    else:
+        status = CompareStatus.same if before == after else CompareStatus.changed
+    return CompareRow(
+        kind=line.kind,
+        status=status,
+        moved=moved,
+        section=line.section,
+        under=line.under,
+        left=before,
+        right=after,
+        parts=word_diff(before, after) if status is CompareStatus.changed else [],
+        facts_differ=bool(
+            one
+            and two
+            and one.entry
+            and two.entry
+            and any(getattr(one.entry, f) != getattr(two.entry, f) for f in FACT_FIELDS)
+        ),
+    )
+
+
+def _lines(document: ResolvedDocument) -> list[_Line]:
+    found: list[_Line] = []
+    seen: Counter[str] = Counter()
+
+    def add(name: str, kind: Kind, text: str, **place: str | EntryContent | None) -> str:
+        # The same item can be placed twice in one document.
+        seen[name] += 1
+        key = f"{name}#{seen[name]}"
+        found.append(_Line(key, kind, text, **place))  # type: ignore[arg-type]
+        return key
+
+    if document.profile is not None:
+        add("profile", "profile", _profile(document.profile))
+    for section in document.sections:
+        title = section.title
+        # Section ids survive duplication, but a title is what the reader recognizes.
+        owner = add(f"section:{title.strip().casefold()}", "section", title, section=title)
+        for entry in section.entries:
+            name = ", ".join(x for x in (entry.content.organization, entry.content.title) if x)
+            job = add(
+                entry.library_id,
+                "entry",
+                _entry(entry.content),
+                section=title,
+                parent=owner,
+                entry=entry.content,
+            )
+            for bullet in () if section.condensed else entry.bullets:
+                add(bullet.library_id, "bullet", bullet.text, section=title, under=name, parent=job)
+        for bullet in section.bullets:
+            add(bullet.library_id, "bullet", bullet.text, section=title, parent=owner)
+        for text in section.texts:
+            add(text.library_id, "text", text.text, section=title, parent=owner)
+        for skill in section.skills:
+            items = ", ".join(skill.content.items)
+            label = skill.content.label
+            shown = f"{label}: {items}" if label else items
+            add(skill.library_id, "skill", shown, section=title, parent=owner)
+    if document.letter is not None:
+        for paragraph in document.letter.paragraphs:
+            add("letter", "letter", paragraph, section="Letter")
+    return found
+
+
+def _reading_order(a: list[_Line], b: list[_Line]) -> list[str]:
+    """The right document's order, with lines only the left has beside their old neighbors."""
+    order = [x.key for x in b]
+    placed = set(order)
+    previous = ""
+    for line in a:
+        if line.key not in placed:
+            order.insert(order.index(previous) + 1 if previous else 0, line.key)
+            placed.add(line.key)
+        previous = line.key
+    return order
+
+
+def _moved(a: list[_Line], b: list[_Line]) -> set[str]:
+    parents_a, parents_b = {x.key: x.parent for x in a}, {x.key: x.parent for x in b}
+    both = parents_a.keys() & parents_b.keys()
+    moved = {key for key in both if parents_a[key] != parents_b[key]}
+    # Order is judged among siblings, so moving an entry does not mark all of its bullets.
+    for parent in {parents_b[key] for key in both}:
+        first, second = (
+            [k for k, p in parents.items() if p == parent and k in both and k not in moved]
+            for parents in (parents_a, parents_b)
+        )
+        blocks = SequenceMatcher(None, first, second, autojunk=False).get_matching_blocks()
+        steady = {key for block in blocks for key in first[block.a : block.a + block.size]}
+        moved |= set(first) - steady
+    return moved
+
+
+def _profile(p: ProfileContent) -> str:
+    links = [f"{x.label} {x.url}".strip() for x in p.links]
+    return " | ".join(x for x in (p.name, p.headline, p.location, p.email, p.phone, *links) if x)
+
+
+def _entry(c: EntryContent) -> str:
+    title = f"{c.title} ({c.descriptor})" if c.descriptor else c.title
+    parts = (c.organization, title, c.location, _range(c.dates), c.url, c.scope_line, *c.details)
+    return " | ".join(x for x in parts if x)
+
+
+def _range(dates: DateRange) -> str:
+    end = "Present" if dates.present else _date(dates.end)
+    return " to ".join(x for x in (_date(dates.start), end) if x)
+
+
+def _date(date: PartialDate | None) -> str:
+    if date is None:
+        return ""
+    return f"{date.year}-{date.month:02}" if date.month else str(date.year)
+
+
+def _layout(a: LayoutSettings, b: LayoutSettings) -> list[str]:
+    def show(value: object) -> str:
+        return "none" if value is None else f"{value:g}" if isinstance(value, float) else str(value)
+
+    return [
+        f"{name}: {show(getattr(a, field))} to {show(getattr(b, field))}"
+        for field, name in LAYOUT_NAMES.items()
+        if getattr(a, field) != getattr(b, field)
+    ]

@@ -4,23 +4,18 @@ from __future__ import annotations
 
 import time
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 from urllib.parse import quote, urlsplit
 
-from fastapi import APIRouter, Depends, FastAPI, File, Query, Request, UploadFile
+from fastapi import APIRouter, FastAPI, File, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import Field
 
 from ..interfaces import (
     ConflictError,
-    Exporter,
-    Importer,
     InvalidInputError,
     NotFoundError,
-    Renderer,
-    Store,
 )
 from ..schema import (
     CheckReport,
@@ -38,6 +33,7 @@ from ..schema import (
     LibraryItemInput,
     LibraryRevision,
     MarkdownExport,
+    MarkdownRecord,
     Model,
     Preview,
     ResolvedDocument,
@@ -48,27 +44,14 @@ from ..schema import (
     new_id,
 )
 from .limits import BodyLimit
+from .services import S, Services
+from .tailoring import router as tailoring_router
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 MAX_RESTORE_BYTES = 500 * 1024 * 1024
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "[::1]", "testserver"}
 
 
-@dataclass
-class Services:
-    store: Store
-    renderer: Renderer
-    importers: list[Importer]
-    exporters: dict[ExportFormat, Exporter]
-
-
-def services(request: Request) -> Services:
-    found = request.app.state.services
-    assert isinstance(found, Services)  # noqa: S101
-    return found
-
-
-S = Annotated[Services, Depends(services)]
 router = APIRouter(prefix="/api")
 
 
@@ -107,6 +90,9 @@ class CheckInput(Model):
 
 class MarkdownInput(Model):
     document: DocumentInput
+    document_id: str | None = Field(
+        default=None, description="With markers: remembers them, so edits can be brought back"
+    )
     markers: bool = Field(description="True for 'Copy for AI', false for a clean file")
     include_contact: bool = False
 
@@ -250,18 +236,28 @@ def check_draft(s: S, body: CheckInput) -> CheckReport:
         renderer=s.renderer,
         preset=presets.get(body.preset_id) if body.preset_id else None,
         dismissals=s.store.list_dismissals(body.document_id) if body.document_id else [],
+        jargon=s.store.list_jargon(),
     )
 
 
 @router.post("/drafts/markdown")
 def markdown_draft(s: S, body: MarkdownInput) -> MarkdownExport:
-    from ..exporters.markdown import to_markdown
+    from ..exporters.markdown import to_markdown_with_map
 
-    return to_markdown(
-        s.store.resolve(body.document),
-        markers=body.markers,
-        include_contact=body.include_contact,
+    resolved = s.store.resolve(body.document)
+    export, aliases = to_markdown_with_map(
+        resolved, markers=body.markers, include_contact=body.include_contact
     )
+    if body.markers and body.document_id:
+        s.store.save_markdown_record(
+            MarkdownRecord(
+                export_id=export.export_id,
+                document_id=body.document_id,
+                aliases=aliases,
+                original=resolved,
+            )
+        )
+    return export
 
 
 # Checks
@@ -483,6 +479,7 @@ def create_app(found: Services | None = None, web_dir: Path | None = None) -> Fa
         app.add_exception_handler(error, handler)
 
     app.include_router(router)
+    app.include_router(tailoring_router)
 
     if web_dir is not None and (web_dir / "index.html").is_file():
         root = web_dir.resolve()

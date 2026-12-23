@@ -160,5 +160,7 @@ def test_precision_gates(
 
 def test_experimental_marks_match_the_evidence(outcomes: dict[str, list[Outcome]]) -> None:
     for info in rule_infos():
+        if info.id == "jargon":
+            continue  # Finds only words the user listed, so there is no judgment to measure.
         positives = sum(expected for _, expected, _, _ in outcomes.get(info.id, []))
         assert info.experimental == (positives < MIN_POSITIVES), (info.id, positives)

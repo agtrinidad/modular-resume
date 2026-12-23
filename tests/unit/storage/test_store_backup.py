@@ -173,6 +173,7 @@ def test_migration_copies_the_old_file_first(path: Path, monkeypatch: pytest.Mon
     item = bullet(old)
     archive = old.backup()
     old.close()
+    released = len(migrations.MIGRATIONS)
     step = ("ALTER TABLE presets ADD COLUMN note TEXT",)
     monkeypatch.setattr(migrations, "MIGRATIONS", [*migrations.MIGRATIONS, step])
     store = SqliteStore(path)
@@ -181,7 +182,7 @@ def test_migration_copies_the_old_file_first(path: Path, monkeypatch: pytest.Mon
         copies = list(path.parent.glob("*.bak"))
         assert len(copies) == 1
         with closing(sqlite3.connect(copies[0])) as raw:
-            assert raw.execute("PRAGMA user_version").fetchone()[0] == 1
+            assert raw.execute("PRAGMA user_version").fetchone()[0] == released
             assert raw.execute("SELECT count(*) FROM items").fetchone()[0] == 1
         # A backup from the older version is migrated while staged.
         store.restore(archive)
