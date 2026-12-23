@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { saveDocument } from "../api/calls";
 import type { Schema } from "../api/client";
+import { whenAppReturns } from "../app/presence";
 import { record, redo, startHistory, undo, type History } from "../document/history";
 import { SaveQueue, type SaveState } from "../document/save-queue";
 import { toDraft, type Draft } from "../document/types";
@@ -22,6 +23,7 @@ export function useDocumentState(initial: Schema["Document-Output"]) {
       ),
   );
   useEffect(() => () => queue.stopTimer(), [queue]);
+  useEffect(() => whenAppReturns(() => void queue.flush()), [queue]);
 
   const commit = useCallback(
     (next: History<Draft>) => {

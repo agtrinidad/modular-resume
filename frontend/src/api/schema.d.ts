@@ -843,6 +843,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quit App
+         * @description Requests under way are finished first.
+         */
+        post: operations["quit_app_api_quit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2686,6 +2706,16 @@ export interface components {
             renderer: string;
             /** Has Documents */
             has_documents: boolean;
+            /**
+             * Instance
+             * @description Differs at every start, so a caller can tell copies apart
+             */
+            instance: string;
+            /**
+             * Stops After Seconds
+             * @description How long the app stays without an open tab. Null when it stays until told
+             */
+            stops_after_seconds: number | null;
         };
         /**
          * StudyKind
@@ -4770,6 +4800,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    quit_app_api_quit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

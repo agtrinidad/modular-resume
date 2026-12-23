@@ -44,6 +44,8 @@ from ..schema import (
     VerifyResult,
     new_id,
 )
+from .lifecycle import CountRequests, L, Lifecycle
+from .lifecycle import router as lifecycle_router
 from .limits import BodyLimit
 from .services import S, Services
 from .tailoring import router as tailoring_router
@@ -105,16 +107,22 @@ class Status(Model):
     version: str
     renderer: str
     has_documents: bool
+    instance: str = Field(description="Differs at every start, so a caller can tell copies apart")
+    stops_after_seconds: float | None = Field(
+        description="How long the app stays without an open tab. Null when it stays until told"
+    )
 
 
 @router.get("/status")
-def status(s: S) -> Status:
+def status(s: S, lifecycle: L) -> Status:
     from importlib.metadata import version
 
     return Status(
         version=version("modular-resume"),
         renderer=s.renderer.name_version,
         has_documents=bool(s.store.list_documents()),
+        instance=lifecycle.instance,
+        stops_after_seconds=lifecycle.idle_seconds,
     )
 
 
@@ -440,8 +448,13 @@ def _host_of(origin: str) -> str | None:
         return None
 
 
-def create_app(found: Services | None = None, web_dir: Path | None = None) -> FastAPI:
+def create_app(
+    found: Services | None = None,
+    web_dir: Path | None = None,
+    lifecycle: Lifecycle | None = None,
+) -> FastAPI:
     app = FastAPI(title="Modular Resume", docs_url=None, redoc_url=None)
+    app.state.lifecycle = lifecycle or Lifecycle()
     if found is not None:
         app.state.services = found
 
@@ -452,6 +465,8 @@ def create_app(found: Services | None = None, web_dir: Path | None = None) -> Fa
         message="That is larger than 15 MB, the most this app accepts",
         larger={"/api/restore": (MAX_RESTORE_BYTES, "That backup is larger than 500 MB")},
     )
+
+    app.add_middleware(CountRequests, lifecycle=app.state.lifecycle)
 
     @app.middleware("http")
     async def local_only(
@@ -482,6 +497,7 @@ def create_app(found: Services | None = None, web_dir: Path | None = None) -> Fa
 
     app.include_router(router)
     app.include_router(tailoring_router)
+    app.include_router(lifecycle_router)
 
     if web_dir is not None and (web_dir / "index.html").is_file():
         root = web_dir.resolve()

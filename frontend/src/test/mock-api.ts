@@ -70,12 +70,31 @@ export class MockServer {
       throw new Refusal(status, message);
     },
   });
+  /** False makes every request fail, as when the app has stopped. */
+  running = true;
+  build = "one";
+  private tabs = new Set<ReadableStreamDefaultController<Uint8Array>>();
   /** Every request seen, as "METHOD /path". */
   log: string[] = [];
   private failures: { match: RegExp; status: number; detail: string; skip: number }[] = [];
   private held: { match: RegExp; until: Promise<void> } | null = null;
   /** Lets the request stopped by `holdNext` go on. */
   release = () => {};
+
+  stop() {
+    this.running = false;
+    for (const tab of this.tabs) tab.close();
+    this.tabs.clear();
+  }
+
+  private openTab(signal: AbortSignal): Response {
+    let tab: ReadableStreamDefaultController<Uint8Array>;
+    const body = new ReadableStream<Uint8Array>({
+      start: (controller) => void this.tabs.add((tab = controller)),
+    });
+    signal.addEventListener("abort", () => this.tabs.delete(tab) && tab.error(signal.reason));
+    return new Response(body, { headers: { "X-App-Build": this.build } });
+  }
 
   /** Makes the next request whose "METHOD /path" matches fail, after letting `skip` of them through. */
   failNext(match: string, status = 500, detail = "The mock was told to fail", skip = 0) {
@@ -107,6 +126,7 @@ export class MockServer {
     if (!url.pathname.startsWith("/api/")) throw new Error(`The mock has no answer for ${url.pathname}`);
     const line = `${request.method} ${url.pathname}`;
     this.log.push(line);
+    if (!this.running) throw new TypeError("Failed to fetch");
     if (this.held?.match.test(line)) {
       const { until } = this.held;
       this.held = null;
@@ -138,7 +158,15 @@ export class MockServer {
     if (tailored) return tailored.value;
     switch (`${request.method} ${area}`) {
       case "GET status":
-        return { version: "0.1.0", renderer: "mock", has_documents: this.documents.size > 0 };
+        return {
+          version: "0.1.0", renderer: "mock", has_documents: this.documents.size > 0,
+          instance: "mock", stops_after_seconds: 600,
+        };
+      case "POST presence":
+        return this.openTab(request.signal);
+      case "POST quit":
+        this.stop();
+        return undefined;
       case "GET library":
         if (action === "revisions") return [...(this.revisions.get(key) ?? [])].reverse();
         if (action === "usage") {

@@ -2376,6 +2376,18 @@
      }
     }
    }
+  },
+  "/api/quit": {
+   "post": {
+    "summary": "Quit App",
+    "description": "Requests under way are finished first.",
+    "operationId": "quit_app_api_quit_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
   }
  },
  "components": {
@@ -6310,6 +6322,23 @@
      "has_documents": {
       "type": "boolean",
       "title": "Has Documents"
+     },
+     "instance": {
+      "type": "string",
+      "title": "Instance",
+      "description": "Differs at every start, so a caller can tell copies apart"
+     },
+     "stops_after_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stops After Seconds",
+      "description": "How long the app stays without an open tab. Null when it stays until told"
      }
     },
     "additionalProperties": false,
@@ -6317,7 +6346,9 @@
     "required": [
      "version",
      "renderer",
-     "has_documents"
+     "has_documents",
+     "instance",
+     "stops_after_seconds"
     ],
     "title": "Status"
    },
