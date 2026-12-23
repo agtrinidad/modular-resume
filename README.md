@@ -57,8 +57,8 @@ Your library lives in your user data folder, printed when the app starts. It is 
 
 - Import reads layout by rules, so check the review screen. Scanned PDFs are not supported.
 - The bundled fonts do not cover Chinese, Japanese, Korean, Arabic or Hebrew.
-- The checks were tuned on fictional resumes. They look at form, not at whether something is true or persuasive.
-- The double-click program is for Windows only.
+- The checks were tuned on fictional resumes.
+- The double-click launcher is Windows only.
 
 ## License
 
