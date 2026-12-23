@@ -227,10 +227,12 @@ function DatePart({ label, value, onChange, name }: {
   );
 }
 
-export function DateRangeFields({ value, onChange, uncertain }: {
+export function DateRangeFields({ value, onChange, uncertain, canBeCurrent = true }: {
   value: DateRange | undefined;
   onChange: (value: DateRange) => void;
   uncertain?: boolean;
+  /** False hides "Still current", unless it is on and has to be turned off. */
+  canBeCurrent?: boolean;
 }) {
   const dates = { start: value?.start ?? null, end: value?.end ?? null, present: value?.present ?? false };
   return (
@@ -245,11 +247,13 @@ export function DateRangeFields({ value, onChange, uncertain }: {
       </legend>
       <DatePart label="Start" name="dates" value={dates.start} onChange={(start) => onChange({ ...dates, start })} />
       {!dates.present && <DatePart label="End" value={dates.end} onChange={(end) => onChange({ ...dates, end })} />}
-      <CheckField
-        label="Still current"
-        checked={dates.present}
-        onChange={(present) => onChange({ ...dates, present, end: present ? null : dates.end })}
-      />
+      {(canBeCurrent || dates.present) && (
+        <CheckField
+          label="Still current"
+          checked={dates.present}
+          onChange={(present) => onChange({ ...dates, present, end: present ? null : dates.end })}
+        />
+      )}
     </fieldset>
   );
 }

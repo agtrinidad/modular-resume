@@ -38,7 +38,7 @@ main > .state { padding: var(--space-6) var(--space-4); }
 .beside { display: grid; gap: var(--space-4); padding: var(--space-4) 0; border-top: 1px solid var(--line); }
 .beside > * { min-width: 0; }
 .import-fields { display: grid; gap: var(--space-3); min-width: 0; justify-items: start; }
-.import-fields > * { width: 100%; }
+.import-fields > :not(.visually-hidden) { width: 100%; }
 .import-fields > .btn, .import-fields .stack-small > .btn, section.stack > .btn { width: auto; justify-self: start; }
 .source { overflow-wrap: anywhere; }
 .source-title { font-weight: 600; font-size: 14px; }

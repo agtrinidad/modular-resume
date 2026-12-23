@@ -7,11 +7,11 @@ import { SelectField, TextField } from "../ui/fields";
 import { SeverityIcon } from "../ui/Icons";
 import { ErrorNote, Loading } from "../ui/States";
 import { useAction } from "../ui/useAction";
-import { useDebouncedRequest } from "../ui/useDebouncedRequest";
 import { useEditor } from "./EditorContext";
 import { usePresets } from "./PresetControls";
 import { TermsPane } from "./TermsPane";
 import { useFactEdit } from "./useFactEdit";
+import { useServerRequest } from "./useServerRequest";
 
 type Finding = Schema["Finding"];
 const CHECKS_DELAY_MS = 700;
@@ -108,7 +108,7 @@ type Report = ReturnType<typeof useReport>;
 function useReport() {
   const { draft, documentId } = useEditor();
   const input = useMemo(() => ({ document: draft, document_id: documentId }), [draft, documentId]);
-  return useDebouncedRequest(input, (body, signal) => unwrap(api.POST("/api/drafts/checks", { body, signal })), CHECKS_DELAY_MS);
+  return useServerRequest(input, (body, signal) => unwrap(api.POST("/api/drafts/checks", { body, signal })), CHECKS_DELAY_MS);
 }
 
 function CheckList({ report }: { report: Report }) {

@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { KIND_NAMES, contentLabel } from "../document/content";
+import { KIND_NAMES, contentLabel, sameValue } from "../document/content";
 import { withoutBlankParts } from "../document/study";
 import type { ContentKind, EntryContent, LibraryItem } from "../document/types";
+import { useConfirm } from "../ui/Confirm";
 import { ContentFields, blankContent, isBlank } from "../ui/ContentFields";
 import { Dialog } from "../ui/Dialog";
 import { SelectField } from "../ui/fields";
@@ -26,10 +27,21 @@ export function AddDialog({ kind, category, onClose, onCreated }: {
   onCreated: (item: LibraryItem) => void;
 }) {
   const { create, library } = useEditor();
-  const [content, setContent] = useState(() => blankContent(kind, category));
+  const [blank] = useState(() => blankContent(kind, category));
+  const [content, setContent] = useState(blank);
+  const confirm = useConfirm();
   const [parent, setParent] = useState("");
   const { busy, error, run } = useAction();
   const entries = [...library.values()].filter((i) => i.content.kind === "entry" && !i.archived);
+  const close = async () => {
+    const discard = {
+      title: `Discard ${kind === "profile" ? "these" : "this"} ${KIND_NAMES[kind].toLowerCase()}?`,
+      body: <p>What you typed here is not saved yet.</p>,
+      confirm: "Discard",
+      cancel: "Keep editing",
+    };
+    if (sameValue(content, blank) || (await confirm(discard))) onClose();
+  };
   const save = async () => {
     const done = await run(async () => onCreated(await create(withoutBlankParts(content), parent || null)));
     if (done) onClose();
@@ -37,10 +49,10 @@ export function AddDialog({ kind, category, onClose, onCreated }: {
   return (
     <Dialog
       title={`New ${KIND_NAMES[kind].toLowerCase()}`}
-      onClose={onClose}
+      onClose={() => void close()}
       actions={
         <>
-          <button type="button" className="btn" onClick={onClose}>
+          <button type="button" className="btn" onClick={() => void close()}>
             Cancel
           </button>
           <button type="button" className="btn btn-primary" disabled={busy || isBlank(content)} onClick={() => void save()}>

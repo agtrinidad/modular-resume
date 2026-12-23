@@ -20,6 +20,15 @@ export function Dialog({ title, onClose, children, actions, wide }: Props) {
     dialog?.showModal();
     return () => dialog?.close();
   }, []);
+  const actionsRow = useRef<HTMLDivElement>(null);
+  // The buttons stay in view over the fields, so a field that gets focus must stop above them.
+  useLayoutEffect(() => {
+    const row = actionsRow.current;
+    if (!row || !("ResizeObserver" in globalThis)) return;
+    const observer = new ResizeObserver(() => ref.current?.style.setProperty("scroll-padding-bottom", `${row.offsetHeight + 8}px`));
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
   return (
     <dialog
       ref={ref}
@@ -30,10 +39,18 @@ export function Dialog({ title, onClose, children, actions, wide }: Props) {
         event.preventDefault();
         onClose();
       }}
+      // Escape is answered here because a browser that gets it twice in a row closes every open
+      // dialog without asking, and with it any typed text.
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing) return;
+        if ((event.target as Element).closest("dialog") !== ref.current) return;
+        event.preventDefault();
+        onClose();
+      }}
     >
       <h2 id={titleId}>{title}</h2>
       <div className="dialog-body">{children}</div>
-      <div className="row dialog-actions">
+      <div ref={actionsRow} className="row dialog-actions">
         {actions ?? (
           <button type="button" className="btn" onClick={onClose}>
             Close

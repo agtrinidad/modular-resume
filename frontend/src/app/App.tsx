@@ -9,7 +9,9 @@ import { SettingsScreen } from "../settings/SettingsScreen";
 import { StartScreen } from "../start/StartScreen";
 import { ConfirmProvider } from "../ui/Confirm";
 import { useKeepFocus } from "../ui/keepFocus";
+import { AppAway } from "../ui/States";
 import { AppStopped } from "./AppStopped";
+import { useAppState } from "./presence";
 import { usePath } from "./router";
 
 const NAV = [
@@ -42,6 +44,7 @@ export function App() {
   const path = usePath();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
+  const app = useAppState();
   useKeepFocus(main);
   // Choosing what to compare changes the address, but it is still the same screen.
   const screen = path.startsWith("/compare") ? "/compare" : path;
@@ -69,7 +72,9 @@ export function App() {
       </header>
       <AppStopped />
       <main ref={main} tabIndex={-1}>
-        <Screen path={path} />
+        <AppAway value={app === "stopped" || app === "quit"}>
+          <Screen path={path} />
+        </AppAway>
       </main>
     </ConfirmProvider>
   );

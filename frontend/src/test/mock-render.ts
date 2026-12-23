@@ -75,7 +75,7 @@ function linesOf(doc: Doc): Line[] {
       lines.push({ text: place || title, size, bold: true, right, spot: [entry.item_id, null, "organization"] });
       if (c.organization && title) lines.push({ text: second, size, spot: [entry.item_id, null, "title"] });
       if (c.scope_line) paragraph(c.scope_line, { italic: true });
-      for (const line of printed.lines ?? []) lines.push({ text: line, size, spot: [entry.item_id, null, "study"] });
+      (printed.lines ?? []).forEach((text, n) => lines.push({ text, size, spot: [entry.item_id, null, `study.${n}`] }));
       for (const detail of c.details ?? []) paragraph(detail);
       for (const item of entry.bullets ?? []) bullet(item);
     });

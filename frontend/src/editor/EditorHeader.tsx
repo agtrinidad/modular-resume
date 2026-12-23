@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { NewApplicationDialog } from "../applications/NewApplicationDialog";
 import type { SaveState } from "../document/save-queue";
 import { TextField } from "../ui/fields";
 import { AlertIcon } from "../ui/Icons";
+import { AppAway } from "../ui/States";
 import { CopyForAiDialog } from "./CopyForAiDialog";
 import { useEditor } from "./EditorContext";
 import { ExportDialog } from "./ExportDialog";
@@ -51,6 +52,7 @@ export function EditorHeader({ state, holding, save, message, onReload, onKeepMi
   const { saveState, queue, canUndo, canRedo, undo, redo } = state;
   const [dialog, setDialog] = useState<"export" | "copy" | "paste" | "versions" | "apply" | null>(null);
   const [busy, setBusy] = useState(false);
+  const away = useContext(AppAway);
   const settle = async (work: () => Promise<unknown>) => {
     setBusy(true);
     await work();
@@ -91,7 +93,8 @@ export function EditorHeader({ state, holding, save, message, onReload, onKeepMi
           </button>
         </div>
       </div>
-      {saveState.status === "failed" && (
+      {/* The notice about the stopped app says this already, and saving resumes by itself. */}
+      {saveState.status === "failed" && !away && (
         <div role="alert" className="notice">
           <AlertIcon />
           <p>Your changes are not saved: {saveState.message}</p>

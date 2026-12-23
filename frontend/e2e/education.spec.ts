@@ -75,6 +75,7 @@ test("an entry added on the import screen gets the form of its section", async (
   await page.goto("/");
   await page.getByLabel("Resume file").setInputFiles(file("rowan.pdf"));
   const section = page.getByRole("region", { name: "Education", exact: true });
+  await expect(section).toBeVisible();
   const schools = await section.getByLabel("School").count();
   await button(page, "Add entry to Education").click();
   await expect(section.getByLabel("School")).toHaveCount(schools + 1);
@@ -186,6 +187,121 @@ test("asks about each new fact, and refusing one keeps the rest", async ({ page 
   await expect(savedStatus(page)).toHaveText("Saved");
 });
 
+test("offers the change everywhere first, and does not ask again about a line already changed here", async ({ page }) => {
+  await openSample(page);
+  await addDegree(page);
+  await open(page, "Oak College");
+  const entry = card(page, "Oak College");
+  const dialog = page.getByRole("dialog");
+  const leave = () => entry.getByText("More fields").focus();
+  await field(page, "Major").fill("Finanse");
+  await leave();
+  await expect(button(page, "Change it everywhere")).toHaveClass(/btn-primary/);
+  await expect(button(page, "Yes, change it here")).not.toHaveClass(/btn-primary/);
+  await button(page, "Yes, change it here").click();
+  await expect(entry.getByText("Edited here")).toBeVisible();
+  await field(page, "Major").fill("Finance");
+  await leave();
+  await expect(entry.getByRole("group", { name: "Prints as" })).toContainText("Major in Finance");
+  await page.waitForTimeout(600);
+  await expect(dialog).toHaveCount(0);
+  await expect(savedStatus(page)).toHaveText("Saved");
+  await field(page, "GPA").fill("3.9/4.0");
+  await leave();
+  await expect(button(page, "Change it everywhere")).toHaveCount(0);
+  await expect(dialog).toContainText('open More on this entry afterwards and choose "Update everywhere"');
+  await expect(button(page, "Yes, change it here")).toHaveClass(/btn-primary/);
+  await button(page, "Yes, change it here").click();
+  await entry.getByLabel("School").fill("Oak University");
+  await entry.getByLabel("Degree or program").fill("Bachelor of Science");
+  await leave();
+  await expect(dialog.locator("dt")).toHaveText(["School", "Degree or program"]);
+});
+
+test("a change meant for everywhere says what to do when the app is stopped", async ({ page }) => {
+  await openSample(page);
+  await addDegree(page);
+  await open(page, "Oak College");
+  const entry = card(page, "Oak College");
+  await expect(savedStatus(page)).toHaveText("Saved");
+  await mock(page, (s) => s.stop());
+  await field(page, "Major").fill("Finance");
+  await entry.getByText("More fields").focus();
+  await button(page, "Change it everywhere").click();
+  await expect(page.getByText(/^Changed only in this document: .* open More on this entry and choose "Update everywhere"\.$/).first()).toBeAttached();
+  await expect(field(page, "Major")).toHaveValue("Finance");
+});
+
+test("closing a new entry asks only when something was typed", async ({ page }) => {
+  await openSample(page);
+  const form = page.getByRole("dialog", { name: "New entry" });
+  const ask = page.getByRole("dialog", { name: "Discard this entry?" });
+  await button(page, "New entry in Education").click();
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+  await button(page, "New entry in Education").click();
+  await form.getByLabel("School").fill("Oak College");
+  // More than once, because a browser may close a dialog by itself on a repeated Escape.
+  for (let n = 0; n < 3; n++) {
+    await page.keyboard.press("Escape");
+    await expect(ask).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(ask).toHaveCount(0);
+    await expect(form.getByLabel("School")).toHaveValue("Oak College");
+    await expect(form).toBeVisible();
+  }
+  await button(page, "Cancel").click();
+  await button(page, "Discard").click();
+  await expect(form).toHaveCount(0);
+});
+
+test("a closed card says a degree is expected or unfinished, and hiding a line is announced", async ({ page }) => {
+  await openSample(page);
+  await addDegree(page);
+  await open(page, "Oak College");
+  const entry = card(page, "Oak College");
+  await button(page, "Hide minor in this document").click();
+  await expect(page.getByRole("status").filter({ hasText: "Hidden in this document: Minor in Psychology" })).toBeAttached();
+  await entry.getByLabel("Still studying").check();
+  await entry.getByText("More fields").focus();
+  await button(page, "Yes, change it here").click();
+  await expect(entry.getByRole("button", { name: /^Change dates: Expected 2025/ })).toBeVisible();
+  await entry.getByLabel("Left before finishing").check();
+  await entry.getByText("More fields").focus();
+  await button(page, "Yes, change it here").click();
+  await open(page, "Oak College");
+  await expect(entry.getByRole("button", { name: /^Change dates: Until 2025/ })).toBeVisible();
+  await expect(entry.locator(".item-head").first()).toContainText("Coursework toward Bachelor of Arts");
+});
+
+for (const [width, height] of [[1440, 900], [360, 780], [720, 450]] as const) {
+  test(`dialog buttons stay in view at ${width}x${height} and never cover the focused field`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height });
+    await openSample(page);
+    await button(page, "New entry in Education").click();
+    const form = page.getByRole("dialog");
+    await form.getByLabel("School").fill("Oak College");
+    await form.getByLabel("Left before finishing").check();
+    const add = button(page, "Add to library and this document");
+    await form.getByLabel("School").focus();
+    const row = form.locator(".dialog-actions");
+    for (let n = 0; n < 40; n++) {
+      await page.keyboard.press("Tab");
+      const hidden = await row.evaluate((actions) => {
+        const focused = document.activeElement as HTMLElement;
+        if (focused === actions.parentElement || actions.contains(focused) || !actions.parentElement!.contains(focused)) return null;
+        const over = focused.getBoundingClientRect().bottom - actions.getBoundingClientRect().top;
+        return over > 1 ? focused.outerHTML.slice(0, 100) : null;
+      });
+      expect(hidden).toBeNull();
+      await expect(add).toBeInViewport({ ratio: 1 });
+      await expect(button(page, "Cancel")).toBeInViewport({ ratio: 1 });
+    }
+    await form.getByLabel("Degree or program").focus();
+    await page.screenshot({ path: info.outputPath("dialog.png") });
+  });
+}
+
 test("old detail lines move only when asked, and a repeated major can be left out", async ({ page }) => {
   await openSample(page);
   await open(page, "Three Rivers University");
@@ -193,6 +309,7 @@ test("old detail lines move only when asked, and a repeated major can be left ou
   await expect(entry.getByText("These detail lines have fields of their own now: GPA: 3.8/4.0")).toBeVisible();
   await button(page, "Move to education fields").click();
   await expect(field(page, "GPA")).toHaveValue("3.8/4.0");
+  await expect(field(page, "GPA")).toBeFocused();
   await field(page, "Major").fill("Data Analytics");
   await expect(entry.getByText("Your degree already says Data Analytics.")).toBeVisible();
   await button(page, "Hide the major line here").click();
@@ -233,6 +350,16 @@ test("a format shows each change before it is made", async ({ page }) => {
   expect(await mock(page, (s) => [...s.documents.values()].map((d) => [d.preset_id, d.sections!.map((x) => x.title)]))).toEqual([["graduate-student", ["Education", "Experience", "Projects", "Skills"]]]);
   await button(page, "Stop comparing").click();
   await expect(page.getByLabel("Compare with a format")).toHaveValue("");
+});
+
+test("a format applied with nothing ticked says it is only compared", async ({ page }) => {
+  await openSample(page);
+  await button(page, "Layout").click();
+  await button(page, "Apply format Graduate student").click();
+  const dialog = page.getByRole("dialog");
+  for (const box of await dialog.getByRole("checkbox").all()) await box.uncheck();
+  await dialog.locator(".btn-primary").click();
+  await expect(page.getByRole("status").filter({ hasText: "Checks now compare with Graduate student. The layout was not changed." })).toBeAttached();
 });
 
 test("sections: common ones in one click, condensed ones can show location", async ({ page }) => {

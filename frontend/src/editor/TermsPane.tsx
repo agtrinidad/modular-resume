@@ -6,9 +6,9 @@ import { applicationName } from "../applications/words";
 import { TextField } from "../ui/fields";
 import { ErrorNote, Loading } from "../ui/States";
 import { useAction } from "../ui/useAction";
-import { useDebouncedRequest } from "../ui/useDebouncedRequest";
 import { useEditor } from "./EditorContext";
 import { TermDialog } from "./TermDialog";
+import { useServerRequest } from "./useServerRequest";
 
 type JobTerm = Schema["JobTerm"];
 const TERMS_DELAY_MS = 700;
@@ -86,7 +86,7 @@ function TermList({ application }: { application: Application }) {
   const [note, setNote] = useState("");
   // The application is part of the input, so a term added or hidden there is looked up again.
   const input = useMemo(() => ({ draft, application }), [draft, application]);
-  const report = useDebouncedRequest(input, (now, signal) => jobTerms(now.application.id, now.draft, signal), TERMS_DELAY_MS);
+  const report = useServerRequest(input, (now, signal) => jobTerms(now.application.id, now.draft, signal), TERMS_DELAY_MS);
   const save = (patch: Partial<Schema["ApplicationInput"]>) =>
     run(async () => {
       try {

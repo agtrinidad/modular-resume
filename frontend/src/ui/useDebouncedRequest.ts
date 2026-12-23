@@ -38,6 +38,10 @@ export function useDebouncedRequest<I, T>(
       controller.abort();
     };
   }, [input, delay, attempt]);
-  const refresh = useCallback(() => setAttempt((n) => n + 1), []);
+  const refresh = useCallback(() => {
+    // The old error is about the attempt before this one.
+    setResult((old) => ({ data: old.data, pending: true }));
+    setAttempt((n) => n + 1);
+  }, []);
   return { ...result, refresh };
 }

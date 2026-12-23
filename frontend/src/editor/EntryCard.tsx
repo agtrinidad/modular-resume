@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { contentLabel, contentOf, dateText } from "../document/content";
-import { updateItem } from "../document/edit";
-import { hiddenPartsOf, hidePart, partLine, withoutBlankParts } from "../document/study";
+import { findPlace, updateItem } from "../document/edit";
+import {
+  hiddenPartsOf, hidePart, partLine, printStudy, printedTitle, withStatus, withoutBlankParts, type StudyPart,
+} from "../document/study";
 import type { DocItem, EntryContent } from "../document/types";
 import { EntryFactFields, MoreEntryFields, factPatch } from "../ui/ContentFields";
 import { AddContent } from "./AddContent";
@@ -12,6 +14,15 @@ import { LineItem } from "./LineItem";
 import { SortableList, SortableRow } from "./SortableList";
 import { useFactEdit } from "./useFactEdit";
 
+/** Hides or shows one line of a degree in this document, and says so. */
+function useHidePart(item: DocItem) {
+  const { change, say } = useEditor();
+  return (part: StudyPart, hide: boolean) => {
+    change((old) => updateItem(old, item.id, (i) => ({ ...i, hidden_parts: hidePart(i.hidden_parts, part.id ?? "", hide) })));
+    say(`${hide ? "Hidden in this document" : "Shown again"}: ${partLine(part)}`);
+  };
+}
+
 /** Longer than useKeepFocus takes to put the focus back. */
 const FOCUS_SETTLES_MS = 400;
 
@@ -20,7 +31,9 @@ const FOCUS_SETTLES_MS = 400;
  * the group.
  */
 function FactEditor({ item, content }: { item: DocItem; content: EntryContent }) {
-  const { draft, change, hold } = useEditor();
+  const { draft, hold, say } = useEditor();
+  const onHide = useHidePart(item);
+  const section = findPlace(draft, item.id)?.section;
   const edit = useFactEdit();
   const [local, setLocal] = useState<EntryContent | null>(null);
   const [version, setVersion] = useState(0);
@@ -73,7 +86,9 @@ function FactEditor({ item, content }: { item: DocItem; content: EntryContent })
         inDocument={{
           hidden: item.hidden_parts,
           layout: draft.layout,
-          onHide: (id, hide) => change((old) => updateItem(old, item.id, (i) => ({ ...i, hidden_parts: hidePart(i.hidden_parts, id, hide) }))),
+          section,
+          onHide,
+          say,
         }}
       />
       <p className="hint">These apply when you leave the fields.</p>
@@ -83,7 +98,7 @@ function FactEditor({ item, content }: { item: DocItem; content: EntryContent })
 
 /** Parts left out of this document only. Said on the closed entry too, or a missing minor looks like a loss. */
 function HiddenParts({ item, content }: { item: DocItem; content: EntryContent }) {
-  const { change } = useEditor();
+  const onHide = useHidePart(item);
   const hidden = hiddenPartsOf(content, item.hidden_parts);
   if (hidden.length === 0) return null;
   return (
@@ -95,7 +110,7 @@ function HiddenParts({ item, content }: { item: DocItem; content: EntryContent }
             type="button"
             className="btn btn-plain"
             aria-label={`Show ${partLine(part)} again`}
-            onClick={() => change((old) => updateItem(old, item.id, (i) => ({ ...i, hidden_parts: hidePart(i.hidden_parts, part.id ?? "", false) })))}
+            onClick={() => onHide(part, false)}
           >
             Show
           </button>
@@ -110,10 +125,13 @@ export function EntryCard(placed: PlacedProps) {
   const { library, change, editContent, collapsed, draft, goTo } = useEditor();
   const [actions, setActions] = useState(false);
   const content = contentOf(item, library);
-  const name = contentLabel(content);
+  const unfinished = content?.kind === "entry" && content.status === "not_completed";
+  // An unfinished degree under its bare title would read as an earned one.
+  const name = unfinished ? [content.organization, printedTitle(content)].filter(Boolean).join(", ") : contentLabel(content);
   const condensed = draft.sections.find((s) => s.id === placed.listId)?.condensed;
   const rows = item.children.map((c) => ({ id: c.id, name: contentLabel(contentOf(c, library), c.phrasing_id) }));
   if (content?.kind !== "entry") return null;
+  const dates = withStatus(dateText(content.dates), printStudy(content));
   return (
     <SortableRow
       row={{ id: item.id, name }}
@@ -127,14 +145,14 @@ export function EntryCard(placed: PlacedProps) {
             <h3>{name}</h3>
           </div>
           <div className="item-head entry-meta">
-            {dateText(content.dates) && (
+            {dates && (
               <button
                 type="button"
                 className="btn btn-plain entry-dates"
-                aria-label={`Change dates: ${dateText(content.dates)}, ${name}`}
+                aria-label={`Change dates: ${dates}, ${name}`}
                 onClick={() => goTo({ item_id: item.id, section_id: null, field: "dates" })}
               >
-                {dateText(content.dates)}
+                {dates}
               </button>
             )}
             <StateLabel item={item} />

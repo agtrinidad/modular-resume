@@ -158,7 +158,7 @@ def test_spots_reach_the_new_lines(renderer, organization):
     doc = resolved(entry(**fields), layout=RIGHT)
     spots = renderer.preview(doc).spots
     assert [s.field for s in spots] == [
-        "title", "organization", "location", "title", "dates", "study", "study", "details",
+        "title", "organization", "location", "title", "dates", "study.0", "study.1", "details",
     ]  # fmt: skip
     # Same top edge: otherwise a click on a wrapped name would open its location.
     assert spots[1].y == spots[2].y and spots[1].x < spots[2].x

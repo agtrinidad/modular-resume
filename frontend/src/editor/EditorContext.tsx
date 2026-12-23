@@ -2,8 +2,8 @@ import { createContext, useContext } from "react";
 import type { Schema } from "../api/client";
 import type { Content, DocItem, Draft, Library, LibraryItem } from "../document/types";
 
-/** `excerpt` picks one line when the field holds several. */
-export type FieldTarget = Pick<Schema["Finding"], "item_id" | "section_id" | "field"> & { excerpt?: string };
+/** `excerpt` or `part_id` picks one line when the field holds several. */
+export type FieldTarget = Pick<Schema["Finding"], "item_id" | "section_id" | "field"> & { excerpt?: string; part_id?: string };
 
 export interface EditorApi {
   documentId: string;

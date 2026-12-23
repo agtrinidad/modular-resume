@@ -31,7 +31,11 @@ export function ApplyFormatDialog({ preset, onClose }: { preset: Schema["FormatP
       template_id: chosen.includes("template_id") ? preset.template_id : old.template_id,
       preset_id: preset.id ?? null,
     }));
-    say(`Applied format ${preset.name}. Checks now compare with it.`);
+    say(
+      chosen.length === 0
+        ? `Checks now compare with ${preset.name}. The layout was not changed.`
+        : `Applied format ${preset.name}. Checks now compare with it.`,
+    );
     onClose();
   };
   return (

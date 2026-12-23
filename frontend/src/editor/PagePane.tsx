@@ -7,8 +7,8 @@ import { SelectField } from "../ui/fields";
 import { AlertIcon } from "../ui/Icons";
 import { ErrorNote, Loading } from "../ui/States";
 import { useAction } from "../ui/useAction";
-import { useDebouncedRequest } from "../ui/useDebouncedRequest";
 import { useEditor } from "./EditorContext";
+import { useServerRequest } from "./useServerRequest";
 
 const PREVIEW_DELAY_MS = 150;
 const PAPER_PT = { "us-letter": [612, 792], a4: [595.28, 841.89] } as const;
@@ -145,7 +145,7 @@ export function PagePane() {
   const [zoom, setZoom] = useState<Zoom>("fit");
   const [report, setReport] = useState<Schema["FitResult"] | null>(null);
   const fit = useAction();
-  const preview = useDebouncedRequest(
+  const preview = useServerRequest(
     draft,
     (body, signal) => unwrap(api.POST("/api/drafts/preview", { body, signal })),
     PREVIEW_DELAY_MS,
