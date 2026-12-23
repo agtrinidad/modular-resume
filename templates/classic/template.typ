@@ -79,34 +79,60 @@
 // Records where a field starts, so a click on the preview can find it. Prints nothing.
 #let mark(item, field, section: none) = [#metadata((item: item, section: section, field: field))<spot>]
 
-// Text on the left, dates on the right.
-#let dated(body, dates) = context grid(columns: (1fr, auto), column-gutter: 12pt,
-  break-long(column - measure(dates).width - 12pt, body), dates)
+// Text on the left, a date or place on the right. `low` lines the right side up with the last
+// line of a long name: beside the first line, software would read it in the middle of the name.
+#let sided(item, body, field, value, low: false) = context grid(
+  columns: (1fr, auto), column-gutter: 12pt, align: if low { bottom } else { auto },
+  break-long(column - measure(value).width - 12pt, body),
+  if low { place(top, mark(item, field)) } else { mark(item, field) } + value)
 
-#let entry(e, condensed) = {
+// Wording about degrees comes ready in `e.printed`. Building it here could contradict the text export.
+#let entry(e, s) = {
   let c = e.content
-  let role = c.title + if c.descriptor != "" { " (" + c.descriptor + ")" }
-  let dates = show-range(c.dates)
-  let named = c.organization != ""
-  if condensed {
-    let parts = (if named { strong(c.organization) }, role)
-    dated(mark(e.item_id, "organization") + live(c.url, filled(parts).join(", ")),
-      mark(e.item_id, "dates") + dates)
+  let id = e.item_id
+  let dates = filled((e.printed.before_date, show-range(c.dates), e.printed.after_date)).join(" ")
+  let names = (("organization", c.organization), ("title", e.printed.title))
+  if s.title_first { names = names.rev() }
+  names = names.filter(((_, value)) => value != "")
+  if s.condensed {
+    let bold = if s.title_first and e.printed.title != "" { "title" } else { "organization" }
+    let parts = names.map(((field, value)) => if field == bold { strong(value) } else { value })
+    if s.condensed_location { parts.push(c.location) }
+    sided(id, mark(id, bold) + live(c.url, filled(parts).join(", ")), "dates", dates,
+      low: s.title_first or s.condensed_location)
   } else {
-    let main = if named { c.organization } else { role }
-    let place = if c.location != "" { if main != "" { ", " } + c.location }
     // Sticky lines stay with what follows. The last line of an entry must not be sticky, or
     // a list of one-line entries would move to the next page as a whole.
-    let more = c.scope_line != "" or c.details.len() > 0 or e.bullets.len() > 0
-    let second = named and role != ""
-    if main + place + dates != "" {
-      block(sticky: more or second, dated(
-        mark(e.item_id, if named { "organization" } else { "title" }) + live(c.url, strong(main) + place),
-        if dates != "" { mark(e.item_id, "dates") + dates }))
+    let more = (c.scope_line != "" or e.printed.lines.len() > 0 or c.details.len() > 0
+      or e.bullets.len() > 0)
+    let row(n, apart, side) = {
+      let (field, value) = names.at(n, default: ("title", ""))
+      // The place belongs to the organization, on whichever line that is.
+      let place = if not apart and c.location != "" and (field == "organization" or names.len() < 2) {
+        if value != "" { ", " } + c.location
+      }
+      let body = mark(id, field) + if n == 0 { live(c.url, strong(value) + place) } else { value + place }
+      block(sticky: more or n + 1 < names.len(), if side == none { body } else {
+        sided(id, body, ..side, low: apart or s.title_first)
+      })
     }
-    if second { block(sticky: more, mark(e.item_id, "title") + role) }
-    if c.scope_line != "" { block(mark(e.item_id, "scope_line") + emph(c.scope_line)) }
-    for d in c.details { block(mark(e.item_id, "details") + d) }
+    let rows(apart) = {
+      let when = ("dates", dates)
+      if names.len() > 0 or c.location != "" or dates != none {
+        row(0, apart, if apart { ("location", c.location) } else { when })
+      }
+      if names.len() > 1 { row(1, apart, if apart and dates != none { when }) }
+    }
+    // One name with a place and dates stays on one line: a second would be empty on the left.
+    let two-sided = (lay.location_place == "right" and c.location != ""
+      and (names.len() > 1 or names.len() == 1 and dates == none))
+    if two-sided {
+      // A place too long for the right side goes back beside the organization.
+      context rows(measure(c.location).width <= column * 0.4)
+    } else { rows(false) }
+    if c.scope_line != "" { block(mark(id, "scope_line") + emph(c.scope_line)) }
+    for l in e.printed.lines { block(mark(id, "study") + l) }
+    for d in c.details { block(mark(id, "details") + d) }
     for b in e.bullets { bullet(mark(b.item_id, "text") + bullet-text(b)) }
   }
 }
@@ -147,7 +173,7 @@
   if s.title != "" { heading(level: 1, mark(none, "title", section: s.id) + s.title) }
   for (i, e) in s.entries.enumerate() {
     if i > 0 and not s.condensed { gap(lay.entry_spacing_pt) }
-    entry(e, s.condensed)
+    entry(e, s)
   }
   for b in s.bullets { bullet(mark(b.item_id, "text") + bullet-text(b)) }
   for t in s.texts { block(mark(t.item_id, "text") + t.text) }

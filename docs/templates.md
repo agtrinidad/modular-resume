@@ -28,6 +28,7 @@ Everything must be inside the folder. System fonts, files elsewhere on the compu
   "description": "One sentence shown when choosing a template.",
   "document_types": ["resume", "cv"],
   "fonts": ["PT Serif"],
+  "supports": ["study", "location_right", "title_first"],
   "layout_minimums": { "font_size_pt": 9, "margin_x_in": 0.5 }
 }
 ```
@@ -36,6 +37,11 @@ Everything must be inside the folder. System fonts, files elsewhere on the compu
 - Raise `version` whenever the layout changes.
 - `fonts` lists the families a person can choose. A document that asks for another font is refused with an explanation. Do not list fonts that only fill gaps (see "Fallback fonts").
 - `layout_minimums` is how far "Fit to page" may go. It accepts any number from `LayoutSettings` in `backend/modular_resume/schema/document.py`. A setting you leave out uses the normal default as its minimum, so it is never reduced below that.
+
+- `supports` names the optional features the template prints. Leave out what yours does not do. Without this line, the template counts as supporting none of them.
+  - `study`: majors, minors, GPA and the words that say whether a degree was finished
+  - `location_right`: the location on the right, with the dates below it
+  - `title_first`: the title above the organization
 
 A folder with a damaged manifest is skipped, and the reason is written to the log.
 
@@ -54,15 +60,29 @@ The shape is `RenderInput` in the schema. The main parts are:
 | Value | Contents |
 |---|---|
 | `doc.type` | `resume`, `cv`, `cover_letter` or `linkedin` |
-| `lay` | paper, font, sizes, spacing, margins and `date_format` |
+| `lay` | paper, font, sizes, spacing, margins, `date_format` and `location_place` (`beside` or `right`) |
 | `doc.profile` | `name`, `headline`, `email`, `phone`, `location`, `links`; or `none` |
-| `doc.sections` | list of sections, each with a `title`, `kind` and `condensed` |
+| `doc.sections` | list of sections, each with a `title`, `kind`, `condensed`, `condensed_location` and `title_first` |
 | `section.entries` | jobs and degrees: facts in `entry.content`, plus `entry.bullets` |
+| `entry.printed` | the finished wording: `title`, `lines`, `before_date` and `after_date` |
 | `section.bullets`, `.texts` | print `.text`, which already has the chosen wording |
 | `section.skills` | `content.label` and `content.items` |
 | `doc.letter` | recipient, date, salutation, paragraphs and closing; or `none` |
 
 Text that was left blank is `""`. A missing date, profile or letter is `none`. Check for both, or an unfinished document will show stray commas and gaps. A date may have a year and no month: print only the year.
+
+## Degrees and unfinished study
+
+Print `entry.printed` as it is. The text export uses the same words, so the two always agree.
+
+- Print `printed.title` in place of `content.title` and `content.descriptor`. For a degree that was not finished it reads "Coursework toward Bachelor of Arts". Printing `content.title` would claim the degree.
+- Print `printed.before_date` and `printed.after_date` around the dates, as in "Expected May 2027". Either can appear without any dates, as in "In progress".
+- Print each of `printed.lines` on its own line, before `content.details`.
+- In a condensed section, still print the title and both date words. Classic leaves out `lines` there, as it does details and bullets. Add the location when `condensed_location` is on.
+
+`lay.study_style` is already applied to these values, so a template can ignore it.
+
+When the location goes on the right, a long name can wrap onto a second line. Line the location up with the last line of the name, as `sided` in Classic does. Next to the first line, software reads it as part of the name.
 
 ## User text is never source
 
@@ -86,7 +106,7 @@ Finish the file with this line. The app uses it to measure how full the page is:
 
 ## Let people click the page
 
-Optional. In the preview, a click opens the field that printed the text. Classic does this with `mark(item_id, field)` just before each piece of text, and lists the marks in the last line of the file. Copy both. Leave no space before `<spot>`: it would print in the middle of a line. A template without marks works, but clicks do nothing.
+Optional. In the preview, a click opens the field that printed the text. Classic does this with `mark(item_id, field)` just before each piece of text, and lists the marks in the last line of the file. Copy both. Use `study` as the field for `printed.lines`. Leave no space before `<spot>`: it would print in the middle of a line. A template without marks works, but clicks do nothing.
 
 ## Details that are easy to miss
 

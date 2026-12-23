@@ -85,3 +85,22 @@ def test_reports_what_is_missing_or_misplaced() -> None:
     assert problems(head + good.replace("Birch Clinic", ""), document) == ["Birch Clinic"]
     swapped = "Birch Clinic 2018 - 2020 Nurse Alder Bank 2015 - 2017 Teller"
     assert problems(head + swapped, document) == ["Birch Clinic"]
+
+
+def test_a_location_on_the_right_is_looked_for() -> None:
+    document = sample()
+    document.layout.location_place = "right"
+    for placed in document.sections[1].entries:
+        placed.content.location = "Pittsburgh, PA"
+    assert found(document, "text_extraction", renderer=RENDERER) == []
+
+    job = entry(organization="Alder Bank", title="Teller", when=dates(2015, 2017))
+    job.content.location = "Erie, PA"
+    text = "Rowan Lind rowan@example.com EXPERIENCE Alder Bank Teller 2015 - 2017"
+    beside = resume(section(job))
+    right = resume(section(job), layout=LayoutSettings(location_place="right"))
+    assert problems(text, beside) == []
+    assert problems(text, right) == ["Alder Bank"]
+    assert problems(text.replace("Bank", "Bank Erie, PA"), right) == []
+    right.sections[0].condensed = True
+    assert problems(text, right) == []

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import shutil
 import zipfile
 from datetime import UTC, datetime
@@ -79,6 +80,19 @@ def test_a_broken_template_folder_does_not_hide_the_others(tmp_path):
     (tmp_path / "bad").mkdir()
     (tmp_path / "bad" / "manifest.json").write_text("{")
     assert [t.id for t in TypstRenderer(tmp_path).templates()] == ["classic"]
+
+
+def test_templates_say_which_features_they_print(renderer, tmp_path):
+    assert renderer.templates()[0].supports == ["study", "location_right", "title_first"]
+    folder = tmp_path / "older"
+    shutil.copytree(repo_or_package_dir("templates", "_templates") / "classic", folder)
+    manifest = folder / "manifest.json"
+    values = json.loads(manifest.read_text("utf-8"))
+    del values["supports"]
+    manifest.write_text(json.dumps(values), "utf-8")
+    older = TypstRenderer(tmp_path)
+    assert older.templates()[0].supports == []
+    assert older.pdf(DOC, timestamp=5) == renderer.pdf(DOC, timestamp=5)
 
 
 class FakeStore:

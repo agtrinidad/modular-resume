@@ -24,6 +24,7 @@ from modular_resume.schema import (
     ResolvedSection,
     ResolvedSkill,
     SectionKind,
+    print_study,
 )
 
 SAMPLE = Path(__file__).resolve().parents[3] / "fixtures" / "sample" / "import-draft.json"
@@ -89,7 +90,9 @@ def test_text(document) -> None:
 
 def test_text_condensed_origin_and_letter(document) -> None:
     document.sections[1].condensed = True
-    document.sections[1].entries[0].content.descriptor = "Contract"
+    first = document.sections[1].entries[0]
+    first.content.descriptor = "Contract"
+    first.printed = print_study(first.content)
     document.sections[2] = ResolvedSection(
         id="x", kind=SectionKind.bullets, title="Highlights", bullets=[bullet("Did it", "at Moss")]
     )

@@ -34,13 +34,17 @@ def _places(needle: str, text: str, start: int) -> Iterator[int]:
         position = text.find(needle, position + 1)
 
 
-def _entry_position(entry: ResolvedEntry, text: str, start: int) -> tuple[int, str | None]:
+def _entry_position(
+    entry: ResolvedEntry, text: str, start: int, *, location: bool
+) -> tuple[int, str | None]:
     """Where the entry is, or the reason it was not found whole."""
     # The printed title: an unfinished degree reads "Coursework toward ...".
     content, title = entry.content, entry.printed.title
     anchor = _compact(content.organization or title)
     years = [str(d.year) for d in (content.dates.start, content.dates.end) if d]
-    facts = {"title": _compact(title), "dates": years}
+    facts: dict[str, str | list[str]] = {"title": _compact(title), "dates": years}
+    if location:
+        facts["location"] = _compact(content.location)
     size = sum(len(_compact(f)) for f in (title, content.location))
     reach = len(anchor) + size + NEARBY
     problem: str | None = None
@@ -76,14 +80,18 @@ def _sections(document: ResolvedDocument, text: str) -> Iterator[Finding]:
                 )
             else:
                 position = found + len(heading)
-        yield from _entries(section, text, position)
+        # On the right, a location can come out in the middle of a long name.
+        apart = document.layout.location_place == "right" and not section.condensed
+        yield from _entries(section, text, position, location=apart)
 
 
-def _entries(section: ResolvedSection, text: str, position: int) -> Iterator[Finding]:
+def _entries(
+    section: ResolvedSection, text: str, position: int, *, location: bool
+) -> Iterator[Finding]:
     for entry in section.entries:
         if not comparable(entry.content.organization or entry.content.title):
             continue
-        position, problem = _entry_position(entry, text, position)
+        position, problem = _entry_position(entry, text, position, location=location)
         if problem:
             yield PLUGIN.finding(
                 f"Software reading this PDF may misplace {entry_name(entry)}: {problem}.",
@@ -117,8 +125,8 @@ PLUGIN = CheckRule(
         "text_extraction",
         "Readable by software",
         "Reads the finished PDF back as plain text and looks for your name, email, headings and "
-        "each entry's organization, title and dates, in order. It does not imitate any particular "
-        "hiring system.",
+        "each entry's organization, title and dates, in order, and for locations placed on the "
+        "right. It does not imitate any particular hiring system.",
         CheckCategory.extraction,
         Severity.suggestion,
         PRINTED,
