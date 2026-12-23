@@ -79,6 +79,6 @@ def require_drawable(document: ResolvedDocument, covered: frozenset[int]) -> Non
         else:
             what = f"the character{'s' if len(missing) > 1 else ''} {shown}"
         raise InvalidInputError(
-            f"{document.layout.font} cannot print {what}, found in {where}. "
+            f"This template's fonts cannot print {what}, found in {where}. "
             "Replace them with characters it has, such as a romanized spelling or a plain bullet."
         )

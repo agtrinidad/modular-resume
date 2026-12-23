@@ -61,8 +61,7 @@ class _Engine:
             folder / SOURCE, root=folder, font_paths=fonts, ignore_system_fonts=True
         )
         self._lock = Lock()
-        self.families: dict[str, str] = {name.lower(): name for name in fonts.families()}
-        # A character must exist in every style of a family. Typst then falls back to others.
+        # A character must exist in every style of a family. Any family may supply it.
         styles: dict[str, frozenset[int]] = {}
         for font in fonts.fonts():
             if font.path:
@@ -136,8 +135,9 @@ class TypstRenderer:
             engine = self._engines.get(folder)
             if engine is None:
                 engine = self._engines[folder] = _Engine(folder)
-        if document.layout.font.lower() not in engine.families:
-            choices = " or ".join(engine.families.values())
+        # The folder can hold more fonts than the manifest offers: those only fill gaps.
+        if document.layout.font not in info.fonts:
+            choices = " or ".join(info.fonts)
             raise InvalidInputError(
                 f"The {info.name} template does not include the font "
                 f"{document.layout.font}. Choose {choices}."

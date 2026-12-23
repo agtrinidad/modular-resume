@@ -34,7 +34,7 @@ Everything must be inside the folder. System fonts, files elsewhere on the compu
 
 - `id` must be unique. Documents store it, so do not change it later.
 - Raise `version` whenever the layout changes.
-- `fonts` lists the family names inside the font files. A document that asks for another font is refused with an explanation.
+- `fonts` lists the families a person can choose. A document that asks for another font is refused with an explanation. Do not list fonts that only fill gaps (see "Fallback fonts").
 - `layout_minimums` is how far "Fit to page" may go. It accepts any number from `LayoutSettings` in `backend/modular_resume/schema/document.py`. A setting you leave out uses the normal default as its minimum, so it is never reduced below that.
 
 A folder with a damaged manifest is skipped, and the reason is written to the log.
@@ -89,8 +89,31 @@ Finish the file with this line. The app uses it to measure how full the page is:
 - **Spacing.** Use the numbers in `lay`. "Fit to page" works by changing them, so a fixed size in the template cannot be reduced.
 - **Page breaks.** `block(sticky: true, ...)` keeps a heading with the next line. Do not make the last line of an entry sticky, or a list of short entries moves to the next page as a whole.
 - **Long words.** Typst does not break a long address by itself. Classic's `break-long` does.
-- **Missing characters.** The app checks the fonts first and refuses text they cannot draw. PT Serif covers Western and Central European languages and Russian. It has no Arabic, Hebrew, Chinese, Japanese, Korean or Vietnamese, and only a few Greek letters.
+- **Missing characters.** The app checks every font in the folder first and refuses text none of them can draw. Classic covers Latin (including Vietnamese), Greek, Cyrillic and common symbols. It has no Arabic, Hebrew, Chinese, Japanese or Korean.
 - **Reading order.** Software that reads resumes follows the order of the source. Write things in the order a person should read them, and avoid `place` for text.
+
+## Fallback fonts
+
+A name such as "Nguyễn" needs letters that PT Serif does not have. Classic lists other fonts after the main one, and Typst uses them only for characters the earlier fonts lack:
+
+```typst
+#set text(font: (lay.font, "Noto Serif", "Noto Sans Symbols", "Noto Sans Symbols 2"),
+  top-edge: 1.039em, bottom-edge: -0.286em)
+```
+
+The two edges are the main font's own ascender and descender. Write them as numbers. With `"ascender"` and `"descender"`, a line with a fallback letter grows taller and pushes everything below it down.
+
+| Files in `classic/fonts` | Source | License |
+|---|---|---|
+| `PT_Serif-Web-*` | PT Serif | `OFL.txt` |
+| `NotoSerif-*` | notofonts/latin-greek-cyrillic | `OFL-NotoSerif.txt` |
+| `NotoSansSymbols*` | notofonts/symbols | `OFL-NotoSansSymbols.txt` |
+
+The Noto files are the complete, unmodified `unhinted/ttf` builds from the `notofonts/notofonts.github.io` repository on GitHub (commit `fbe71b8`). Only the symbol file names were changed, by adding `-Regular` where it was missing.
+
+Classic also has a short list named `whole`: letters such as "ế" that PT Serif could only build from two pieces, which would not copy correctly out of the PDF. Those always come from Noto Serif.
+
+Each export stores a copy of the template, so keep fonts to the styles you use.
 
 ## Check it
 

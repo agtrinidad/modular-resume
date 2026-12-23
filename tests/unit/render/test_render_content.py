@@ -76,7 +76,7 @@ def test_text_reads_back_in_order_in_two_libraries(renderer):
         "• First task",
         "• Second task",
         "HIGHLIGHTS",
-        "• Ran 26 workshops (Marlowe Library)",
+        "• Ran 26 workshops (at Marlowe Library)",
         "SKILLS",
         "Tools: Python, SQL",
         "Spanish",
@@ -212,15 +212,41 @@ def test_letter(renderer):
     [
         ("محمد", "Arabic characters"),
         ("山田 Taro", "Chinese, Japanese or Korean characters"),
-        ("Nguyễn", "the character ễ"),
-        ("Rowan ➢", "the character ➢"),
+        ("שרה", "Hebrew characters"),
+        ("Rowan \U0001f9ff", "the character \U0001f9ff"),
     ],
 )
 def test_text_the_font_lacks_is_refused(renderer, name, expected):
     doc = document(profile=ProfileContent(name=name))
     for call in (renderer.preview, lambda d: renderer.pdf(d, timestamp=1)):
-        with pytest.raises(InvalidInputError, match=f"PT Serif cannot print {expected}.*your name"):
+        with pytest.raises(InvalidInputError, match=f"fonts cannot print {expected}.*your name"):
             call(doc)
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["Nguyễn Thị Ánh Quế", "Ĝŵĩŋ Ǻșț", "Ελένη Παπαδοπούλου", "Ґанна Ӣқ", "→ ✓ ➢ ▪ ● ◦ ★ ✉ ☎"],
+)
+def test_fallback_fonts_fill_gaps_without_moving_lines(renderer, value):
+    def positions(middle):
+        body = section("S", bullet("Before"), bullet(middle), bullet("After"))
+        doc = document(body, section("T", text(middle), text("Last")), profile=None)
+        pdf = renderer.pdf(doc, timestamp=1)
+        return pdf, [r["baseline"] for r in lines(pages(pdf)[0])]
+
+    pdf, with_fallback = positions(value)
+    assert with_fallback == positions("Plain")[1]
+    found = pages(pdf)[0].extract_text().split("\n")
+    assert found[2] == f"• {value}" and found[5] == value
+    assert value in pypdf.PdfReader(io.BytesIO(pdf)).pages[0].extract_text()
+
+
+def test_fallback_name_keeps_the_header_height(renderer):
+    def baselines(name):
+        doc = document(work(1), profile=PROFILE.model_copy(update={"name": name}))
+        return [r["baseline"] for r in lines(pages(renderer.pdf(doc, timestamp=1))[0])]
+
+    assert baselines("Nguyễn Ελένη") == baselines("Rowan")
 
 
 def test_cyrillic_and_pasted_characters_print(renderer):

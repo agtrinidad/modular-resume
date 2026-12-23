@@ -52,8 +52,14 @@
   }
   body
 }
-#set text(font: lay.font, size: base, lang: "en", hyphenate: false, kerning: false,
-  ligatures: false, top-edge: "ascender", bottom-edge: "descender")
+// Later fonts only supply characters the first one lacks. The line edges are PT Serif's own
+// ascender and descender, written out so that a taller fallback font cannot stretch a line.
+// PT Serif would build the letters in `whole` from a base and a separate accent, which then
+// copy as garbage. They come from Noto Serif, which has each as one character.
+#let whole = "ǗǘǺǻǼǽǾǿ΅ΏḈḉḖḗḮḯṌṍṒṓẂẃẤấẮắẾếỐố"
+#set text(font: ((name: lay.font, covers: regex("[^" + whole + "]")), "Noto Serif", "Noto Sans Symbols", "Noto Sans Symbols 2"),
+  size: base, lang: "en", hyphenate: false, kerning: false, ligatures: false,
+  top-edge: 1.039em, bottom-edge: -0.286em)
 #set par(leading: (lay.line_spacing - 1) * natural, spacing: (lay.line_spacing - 1) * natural,
   justify: false, linebreaks: "simple")
 #set block(spacing: (lay.line_spacing - 1) * natural)
@@ -68,7 +74,7 @@
 #let bullet(body) = block(breakable: true, grid(
   columns: (18.7pt, 1fr), h(1.1pt) + sym.bullet, break-long(column - 18.7pt, body)))
 
-#let bullet-text(b) = b.text + if b.origin != "" { " (" + b.origin + ")" }
+#let bullet-text(b) = b.text + if b.origin != "" { " (at " + b.origin + ")" }
 
 // Text on the left, dates on the right.
 #let dated(body, dates) = context grid(columns: (1fr, auto), column-gutter: 12pt,
