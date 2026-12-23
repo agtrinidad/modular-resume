@@ -144,7 +144,7 @@
   for b in s.bullets { bullet(bullet-text(b)) }
   for t in s.texts { block(t.text) }
   // The reference layout leaves room for a rule after plain-text sections.
-  if s.texts.len() > 0 { v(0.75pt) }
+  if s.texts.len() > 0 or s.skills.len() > 0 { v(0.75pt) }
   for k in s.skills {
     block(if k.content.label != "" { strong(k.content.label + ": ") } + k.content.items.join(", "))
   }

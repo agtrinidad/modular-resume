@@ -1,6 +1,6 @@
 {
   "id": "classic",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Classic",
   "description": "Single column with centered name, underlined capital headings and dates on the right. Matches the layout of a common university resume format.",
   "document_types": ["resume", "cv", "cover_letter"],

@@ -16,9 +16,9 @@ _SPLIT = re.compile(r"\s+[|•·\u2013\u2014-]\s+|\s*\|\s*")
 _EDGES = " :,|•·\u2013\u2014-"
 
 _CATEGORIES = [
+    (EntryCategory.project, r"project"),  # before education: 'Academic Projects'
     (EntryCategory.education, r"education|academic"),
     (EntryCategory.volunteering, r"volunteer|community|service|civic"),
-    (EntryCategory.project, r"project"),
     (EntryCategory.award, r"award|hono|fellowship|scholarship|grant|achievement|accomplishment"),
     (EntryCategory.certification, r"certif|licens"),
     (EntryCategory.publication, r"publication|presentation|patent|conference"),
@@ -159,7 +159,11 @@ def _read_header(group: Group) -> Header:
             if dated and dated[0] == i:
                 header.date = dated[1]
                 runs = _without(runs, dated[1].start, dated[1].end)
-            for part in _parts(runs):
+            pieces = _parts(runs)
+            if header.parts and dated is None and _is_one_phrase(line, pieces):
+                # 'Master of Public Policy - Data Analytics' under a school is one title.
+                pieces = [Part(clean(line.text), pieces[0].style)]
+            for part in pieces:
                 rest, place = split_place(part.text)
                 if (
                     not place
@@ -181,6 +185,17 @@ def _read_header(group: Group) -> Header:
     else:
         header.place_guess = None
     return header
+
+
+def _is_one_phrase(line: Line, pieces: list[Part]) -> bool:
+    """Whether dashes on this line are punctuation and not separators between fields."""
+    return (
+        len(line.cells) == 1
+        and len(pieces) > 1
+        and len({p.style for p in pieces}) == 1
+        and not re.search(r"[|•·]", line.text)
+        and not any(is_place(p.text) or split_place(p.text)[1] for p in pieces)
+    )
 
 
 def _may_be_place(text: str) -> bool:

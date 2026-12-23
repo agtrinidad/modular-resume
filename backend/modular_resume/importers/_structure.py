@@ -22,7 +22,7 @@ from ..schema import (
     SourceLine,
 )
 from ._dates import find_date
-from ._entries import Joined, group_lines, line_date, parse_section
+from ._entries import LONGEST_HEADER, Joined, group_lines, line_date, parse_section
 from ._fields import (
     CONTACT_LABEL,
     EMAIL,
@@ -328,7 +328,9 @@ def _continues(group: list[Line], line: Line) -> bool:
         return False
     if group[0].bullet:
         return line.hanging or (line.wrapped and line.style == above.style)
-    return line.wrapped and line.style == above.style and line_date(above) is None
+    # A date inside a full line of prose does not end the paragraph.
+    prose = len(above.text) > LONGEST_HEADER and len(above.cells) == 1
+    return line.wrapped and line.style == above.style and (prose or line_date(above) is None)
 
 
 def _read_section(section: _Section, joiner: _Joiner, warnings: list[str]) -> ImportSection:
@@ -363,7 +365,12 @@ def _kind(section: _Section, items: list[Joined]) -> SectionKind:
     if section.role == "skills":
         return SectionKind.skills
     if section.role == "entries":
-        return SectionKind.bullets if all_bullets else SectionKind.entries
+        if all_bullets:
+            return SectionKind.bullets
+        paragraphs = not bulleted and all(
+            len(text) > LONGEST_HEADER and len(lines[0].cells) == 1 for text, lines in items
+        )
+        return SectionKind.text if items and paragraphs else SectionKind.entries
     # Awards or an unfamiliar title: entries only when set out like entries.
     if all_bullets:
         return SectionKind.bullets
