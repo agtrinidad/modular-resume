@@ -14,6 +14,7 @@ _BULLET = re.compile(
     r"|\(?\d{1,2}[.)]|o(?=\s))\s+"
 )
 _INLINE_BULLET = re.compile(r"\s[\u2022\u00b7\u25aa\u25cf\u25e6\u25a0]\s*")
+_SYMBOLS = re.compile(r"(?:[\u2190-\u2bff\U0001f000-\U0001faff]\ufe0f?\s*)+")  # emoji as bullets
 _MARKDOWN_HEADING = re.compile(r"(#{1,6})\s+(.*)")
 _BOLD_LINE = re.compile(r"(\*\*|__|\*|_)(?=\S)([^*]+)(?<=\S)\1(:?)")
 _LINK = re.compile(r"\[([^\[\]]*)\]\([^()\s]*\)")
@@ -34,6 +35,7 @@ _NOT_THE_JOB = re.compile(
     r"|\bpaid (?:time off|holidays|vacation|parental)|parental leave|\bPTO\b"
     r"|\b(?:health|medical|dental|vision|life)\b.{0,40}\b(?:insurance|coverage|vision|benefits)\b"
     r"|tuition (?:reimbursement|assistance|support|help)|^we (?:also )?offer\b|benefits include"
+    r"|\bwe(?:'ll| will) (?:pay|cover|reimburse)\b"
     r"|\bto apply\b|^apply\b|\bsend (?:a|an|your|us)\b|background check|e-verify|\bvisas?\b"
     r"|\S@\S|https?://|\bwww\.",
     re.IGNORECASE,
@@ -74,6 +76,12 @@ def _parse(raw: str) -> list[_Line]:
         return [_Line(_clean(heading[2].rstrip("# ")), style=f"#{len(heading[1])}")]
     if bold := _BOLD_LINE.fullmatch(text):
         return [_Line(_clean(bold[2] + bold[3]), style="bold")]
+    if symbols := _SYMBOLS.match(text):
+        body = _clean(text[symbols.end() :])
+        if kind_of(body) != "unknown":
+            return [_Line(body, style="symbol")]
+        if len(body) < _FLAT_LINE:
+            return [_Line(body, bullet=True)]
     marker = _BULLET.match(text)
     body = _clean(text[marker.end() :] if marker else text)
     if len(body) < _FLAT_LINE and not _INLINE_BULLET.search(body):

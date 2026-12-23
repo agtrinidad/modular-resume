@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from ._finding import Match, find, longest
+from ._headings import kind_of
 from ._phrases import only_what_is_asked, skill_phrases
 from ._posting import Posting, Sentence
 from ._skills import Concept, Index, same_noun, skills
@@ -25,8 +26,9 @@ def terms_of(posting: Posting, wanted: Iterable[Concept]) -> list[Found]:
     texts = [(s, Text(only_what_is_asked(s.text))) for s in posting.sentences]
     extra = {c.key: c for c in wanted if c.key[0] == "typed"}
     known = [_known_matches(text) for _, text in texts]
-    for (_, text), matches in zip(texts, known, strict=True):
-        extra |= {c.key: c for c in _new_phrases(text, matches)}
+    for (sentence, text), matches in zip(texts, known, strict=True):
+        about_job = kind_of(sentence.heading) == "searched"
+        extra |= {c.key: c for c in _new_phrases(text, matches, about_job)}
     index = Index(extra.values())
 
     found: dict[tuple[str, ...], Found] = {}
@@ -52,8 +54,9 @@ def _only_a_verb(text: Text, match: Match) -> bool:
     return alone and lower != word.lower and not same_noun(match.name, lower)
 
 
-def _new_phrases(text: Text, matches: list[Match]) -> Iterable[Concept]:
-    for start, end in skill_phrases(text.raw, capitals_tell=not text.mostly_capitals):
+def _new_phrases(text: Text, matches: list[Match], about_job: bool) -> Iterable[Concept]:
+    spans = skill_phrases(text.raw, about_job=about_job, capitals_tell=not text.mostly_capitals)
+    for start, end in spans:
         inside = [n for n, w in enumerate(text.words) if w.start < end and w.end > start]
         if any(match.start in inside or match.end - 1 in inside for match in matches):
             continue  # The skill list already covers it.

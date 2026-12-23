@@ -117,7 +117,8 @@ def _clear_by_itself(text: Text, match: Match) -> bool:
         if before != "in" and _INITIAL.match(text.raw, text.words[end - 1].end):
             return False
         short = len(written) <= 2 and before in _BEFORE and ends
-        return after in _AFTER or short
+        office = written.lower() in _OFFICE and before in _BEFORE | {"on", "of"}
+        return after in _AFTER or short or (office and _ends_item(text, end))
     if after in _AFTER or (before in _BEFORE | _LEVELS and _ends_item(text, end)):
         return True
     if not capital or (before in _VERB_FOLLOWS and not _ends_item(text, end)):

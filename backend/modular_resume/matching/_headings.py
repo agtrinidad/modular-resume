@@ -16,6 +16,7 @@ _SKIPPED = re.compile(
     r"|(?:mission|vision|values|culture)(?: and (?:mission|vision|values|culture))*"
     r"|why (?!you(?:'re| are) (?:a |right)|this (?:role|job)).+"
     r"|what (?:we|you'll|you will|you can expect to|you) (?:offer|give|provide|get|receive|enjoy)\b.*"
+    r"|the (?:good|fun) stuff|rate|hourly rate"
     r"|what's in it for you|(?:we|also) offer.*|offered|perks\b.*|in return"
     r"|how to (?:apply|be considered)|(?:ready )?to (?:apply|be considered)|apply(?: now| today| here)?"
     r"|(?:our |the )?(?:hiring|interview|interviewing|recruitment|selection|application) "
