@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { KIND_NAMES, contentLabel } from "../document/content";
-import type { ContentKind, LibraryItem } from "../document/types";
+import { withoutBlankParts } from "../document/study";
+import type { ContentKind, EntryContent, LibraryItem } from "../document/types";
 import { ContentFields, blankContent, isBlank } from "../ui/ContentFields";
 import { Dialog } from "../ui/Dialog";
 import { SelectField } from "../ui/fields";
@@ -17,14 +18,20 @@ const NEEDS: Record<ContentKind, string> = {
 };
 
 /** Creates a library item from a filled form, then places it. */
-export function AddDialog({ kind, onClose, onCreated }: { kind: ContentKind; onClose: () => void; onCreated: (item: LibraryItem) => void }) {
+export function AddDialog({ kind, category, onClose, onCreated }: {
+  kind: ContentKind;
+  /** For an entry: what its section holds, which decides the form. */
+  category?: EntryContent["category"];
+  onClose: () => void;
+  onCreated: (item: LibraryItem) => void;
+}) {
   const { create, library } = useEditor();
-  const [content, setContent] = useState(() => blankContent(kind));
+  const [content, setContent] = useState(() => blankContent(kind, category));
   const [parent, setParent] = useState("");
   const { busy, error, run } = useAction();
   const entries = [...library.values()].filter((i) => i.content.kind === "entry" && !i.archived);
   const save = async () => {
-    const done = await run(async () => onCreated(await create(content, parent || null)));
+    const done = await run(async () => onCreated(await create(withoutBlankParts(content), parent || null)));
     if (done) onClose();
   };
   return (
@@ -51,7 +58,7 @@ export function AddDialog({ kind, onClose, onCreated }: { kind: ContentKind; onC
         />
       )}
       <ContentFields content={content} onChange={setContent} />
-      {isBlank(content) && <p className="hint">{NEEDS[kind]}</p>}
+      {isBlank(content) && <p className="hint">{content.kind === "entry" && content.category === "education" ? "Enter a school or a degree first" : NEEDS[kind]}</p>}
       {error && <ErrorNote error={error} />}
     </Dialog>
   );

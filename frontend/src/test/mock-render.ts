@@ -1,9 +1,10 @@
 import type { Schema } from "../api/client";
+import { dateText } from "../document/content";
+import { printStudy, withStatus } from "../document/study";
 
 /** A rough stand-in for the real renderer: right shape and size, approximate line breaks. */
 
 type Doc = Schema["ResolvedDocument"];
-type Layout = Schema["LayoutSettings"];
 
 interface Line {
   text: string;
@@ -20,22 +21,6 @@ interface Line {
 }
 
 export const PAPER = { "us-letter": [612, 792], a4: [595.28, 841.89] } as const;
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
-  "September", "October", "November", "December"];
-
-function date(value: Schema["PartialDate"] | null | undefined, format: Layout["date_format"]) {
-  if (!value) return "";
-  if (!value.month || format === "yyyy") return String(value.year);
-  const month = MONTHS[value.month - 1]!;
-  if (format === "mm_yyyy") return `${String(value.month).padStart(2, "0")}/${value.year}`;
-  return `${format === "mon_yyyy" ? month.slice(0, 3) : month} ${value.year}`;
-}
-
-function dates(range: Schema["DateRange"] | undefined, format: Layout["date_format"]) {
-  const end = range?.present ? "Present" : date(range?.end, format);
-  return [date(range?.start, format), end].filter(Boolean).join(" - ");
-}
 
 function wrap(text: string, width: number, size: number): string[] {
   const limit = Math.max(10, Math.floor(width / (size * 0.47)));
@@ -77,16 +62,20 @@ function linesOf(doc: Doc): Line[] {
     if (section.title) lines.push({ text: section.title.toUpperCase(), size: size + 1, bold: true, spot: [null, section.id, "title"] });
     (section.entries ?? []).forEach((entry, index) => {
       const c = entry.content;
-      const right = dates(c.dates, layout.date_format);
+      const printed = entry.printed ?? printStudy(c, layout.study_style === "compact");
+      const right = withStatus(dateText(c.dates, layout.date_format), printed);
+      const title = printed.title ?? "";
       if (index > 0 && !section.condensed) lines.push({ text: "", size: layout.entry_spacing_pt });
-      const place = [c.organization, c.location].filter(Boolean).join(", ");
+      const place = [section.title_first ? title : c.organization, c.location].filter(Boolean).join(", ");
+      const second = section.title_first ? c.organization : title;
       if (section.condensed) {
-        lines.push({ text: [c.organization, c.title].filter(Boolean).join(", "), size, right });
+        lines.push({ text: [c.organization, title, section.condensed_location && c.location].filter(Boolean).join(", "), size, right });
         return;
       }
-      lines.push({ text: place || c.title, size, bold: true, right, spot: [entry.item_id, null, "organization"] });
-      if (c.organization && c.title) lines.push({ text: c.title, size, spot: [entry.item_id, null, "title"] });
+      lines.push({ text: place || title, size, bold: true, right, spot: [entry.item_id, null, "organization"] });
+      if (c.organization && title) lines.push({ text: second, size, spot: [entry.item_id, null, "title"] });
       if (c.scope_line) paragraph(c.scope_line, { italic: true });
+      for (const line of printed.lines ?? []) lines.push({ text: line, size, spot: [entry.item_id, null, "study"] });
       for (const detail of c.details ?? []) paragraph(detail);
       for (const item of entry.bullets ?? []) bullet(item);
     });

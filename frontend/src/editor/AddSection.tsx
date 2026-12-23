@@ -10,6 +10,10 @@ const COMMON: [string, SectionKind][] = [
   ["Experience", "entries"],
   ["Projects", "entries"],
   ["Skills", "skills"],
+  ["Leadership", "entries"],
+  ["Research", "entries"],
+  ["Honors", "entries"],
+  ["Publications", "entries"],
 ];
 
 const KINDS: [SectionKind, string][] = [

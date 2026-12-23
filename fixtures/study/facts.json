@@ -1,0 +1,14 @@
+[
+  {"name": "nothing", "new": {}, "old": {}, "changed": []},
+  {"name": "a minor left out", "new": {}, "old": {"study": [{"kind": "minor", "text": "Law"}]}, "changed": []},
+  {"name": "a minor added", "new": {"study": [{"kind": "minor", "text": "Law"}]}, "old": {}, "changed": ["study"]},
+  {"name": "a major reworded", "new": {"study": [{"kind": "major", "text": "Law"}]}, "old": {"study": [{"kind": "major", "text": "Art"}]}, "changed": ["study"]},
+  {"name": "spaces and order", "new": {"study": [{"kind": "gpa", "text": " 3.8/4.0 "}, {"kind": "minor", "text": "Law"}]}, "old": {"study": [{"kind": "minor", "text": "Law"}, {"kind": "gpa", "text": "3.8/4.0"}]}, "changed": []},
+  {"name": "a minor now in progress", "new": {"study": [{"kind": "minor", "text": "Law", "in_progress": true}]}, "old": {"study": [{"kind": "minor", "text": "Law"}]}, "changed": ["study"]},
+  {"name": "another label", "new": {"study": [{"kind": "minor", "label": "Track", "text": "Law"}]}, "old": {"study": [{"kind": "minor", "text": "Law"}]}, "changed": ["study"]},
+  {"name": "coursework, thesis and other lines are not claims", "new": {"study": [{"kind": "coursework", "text": "Law"}, {"kind": "thesis", "text": "Rivers"}, {"kind": "other", "text": "Lyon"}, {"kind": "honors", "text": " "}]}, "old": {}, "changed": []},
+  {"name": "status", "new": {"status": "completed"}, "old": {}, "changed": ["status"]},
+  {"name": "wording of an unfinished degree", "new": {"status": "not_completed", "unfinished_wording": "Two years"}, "old": {"status": "not_completed"}, "changed": ["status"]},
+  {"name": "wording that is not in use", "new": {"unfinished_wording": "Two years"}, "old": {}, "changed": []},
+  {"name": "names and dates", "new": {"title": "A", "organization": "B", "dates": {"end": {"year": 2020, "month": 5}}}, "old": {"dates": {"end": {"year": 2020}}}, "changed": ["dates", "organization", "title"]}
+]

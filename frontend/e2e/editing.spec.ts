@@ -346,6 +346,7 @@ test("lays out, fits and keeps the last page when the preview fails", async ({ p
   await page.getByRole("button", { name: "Save this format" }).click();
   await page.getByLabel("Font size (pt)").fill("9");
   await page.getByRole("button", { name: "Apply format Large print" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^Apply \d+ changes?$/ }).click();
   await expect(page.getByLabel("Font size (pt)")).toHaveValue("13");
 
   await mock(page, (s) => s.failNext("preview", 500, "The page could not be drawn"));
@@ -367,10 +368,10 @@ test("a check leads to its field, and can be dismissed and restored", async ({ p
   await checks.getByRole("button", { name: "Dismiss: This bullet has no number" }).click();
   await checks.getByLabel("Reason (optional)").fill("The amount is private");
   await checks.getByRole("button", { name: "Dismiss", exact: true }).click();
-  await expect(checks.getByText("3 open")).toBeVisible();
+  await expect(checks.getByText("4 open")).toBeVisible();
   await checks.getByText("Dismissed (1)").click();
   await checks.getByRole("button", { name: "Restore this check" }).click();
-  await expect(checks.getByText("4 open")).toBeVisible();
+  await expect(checks.getByText("5 open")).toBeVisible();
 });
 
 test("copies for AI exactly what it shows", async ({ page }) => {

@@ -4,6 +4,7 @@ import { itemUsage, updateLibraryItem } from "../api/calls";
 import { api, unwrap } from "../api/client";
 import { setLeaveGuard } from "../app/router";
 import { KIND_NAMES, contentLabel, sameValue } from "../document/content";
+import { withoutBlankParts } from "../document/study";
 import type { Content, LibraryItem } from "../document/types";
 import { useConfirm } from "../ui/Confirm";
 import { ContentFields } from "../ui/ContentFields";
@@ -142,7 +143,7 @@ export function LibraryEditor({ item, onClose }: { item: LibraryItem; onClose: (
             type="button"
             className="btn btn-primary"
             disabled={busy || !changed || newer}
-            onClick={() => void finish(() => updateLibraryItem(base, { content, tags, evidence_note: note }))}
+            onClick={() => void finish(() => updateLibraryItem(base, { content: withoutBlankParts(content), tags, evidence_note: note }))}
           >
             Save everywhere
           </button>

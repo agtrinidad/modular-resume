@@ -1,5 +1,6 @@
 import type { Schema } from "../api/client";
-import { splitItems } from "../document/content";
+import { categoryFor, splitItems } from "../document/content";
+import { withoutBlankParts } from "../document/study";
 import type { EntryContent } from "../document/types";
 import { blankContent } from "../ui/ContentFields";
 
@@ -22,6 +23,8 @@ export function changeSection(draft: ImportDraft, index: number, change: (s: Imp
 export function changeEntry(section: ImportSection, index: number, change: (e: ImportEntry) => ImportEntry): ImportSection {
   return { ...section, entries: (section.entries ?? []).map((e, i) => (i === index ? change(e) : e)) };
 }
+
+export const categoryOf = (section: ImportSection) => categoryFor(section.title, (section.entries ?? []).map((e) => e.content.category));
 
 const nameOf = (entry: ImportEntry) => entry.content.organization || entry.content.title || "Untitled entry";
 
@@ -65,7 +68,7 @@ export function placeLine(draft: ImportDraft, lineNumber: number, target: string
       }));
     }
     if (section.kind === "entries") {
-      const entry = newEntry({ title: text });
+      const entry = newEntry({ title: text, category: categoryOf(section) });
       return { ...section, entries: [...(section.entries ?? []), { ...entry, source_lines: [lineNumber] }] };
     }
     const source_lines = [...(section.source_lines ?? []), lineNumber];
@@ -78,6 +81,14 @@ export function newEntry(patch: Partial<EntryContent> = {}): ImportEntry {
   const content = { ...(blankContent("entry") as EntryContent), ...patch };
   return { content, bullets: [], source_lines: [], uncertain_fields: [] };
 }
+
+export const withoutBlanks = (draft: ImportDraft): ImportDraft => ({
+  ...draft,
+  sections: (draft.sections ?? []).map((s) => ({
+    ...s,
+    entries: (s.entries ?? []).map((e) => ({ ...e, content: withoutBlankParts(e.content) })),
+  })),
+});
 
 export function countDraft(draft: ImportDraft) {
   const sections = draft.sections ?? [];

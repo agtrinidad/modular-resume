@@ -3,9 +3,12 @@ import type { Schema } from "../api/client";
 import { reviewMarkdown } from "../api/tailoring";
 import { applyChanges, replaceWords } from "../document/apply-review";
 import { contentLabel, contentOf, splitItems } from "../document/content";
-import { addItems, newItem, type MoveTarget } from "../document/edit";
+import { addItems, findPlace, newItem, type MoveTarget } from "../document/edit";
 import { homesFor, isAtHome } from "../document/homes";
-import type { Content, DocItem, LibraryItem } from "../document/types";
+import {
+  STATUS_NAMES, USUAL_WORDING, hiddenPartsOf, printStudy, withoutHidden, type StudyPart,
+} from "../document/study";
+import type { Content, DocItem, EntryContent, LibraryItem } from "../document/types";
 import { loseText, useConfirm } from "../ui/Confirm";
 import { Dialog } from "../ui/Dialog";
 import { AreaField, CheckField, SelectField } from "../ui/fields";
@@ -22,9 +25,57 @@ const FIELD_NAMES: Record<string, string> = {
   section_title: "Section title", organization: "Organization", title: "Title", dates: "Dates", location: "Location",
   descriptor: "Clarifier", scope_line: "Scope", url: "Link", details: "Detail lines", label: "Group name", items: "Skills",
   name: "Name", headline: "Headline", email: "Email", phone: "Phone", links: "Links",
+  study: "Majors, minors, GPA and similar", status: "Finished or not", unfinished_wording: "Wording for an unfinished degree",
 };
 
+/** The lines of one side, with the ones the other side lacks marked. */
+function Lines({ lines, others, mark: Mark }: { lines: string[]; others: string[]; mark: "del" | "ins" }) {
+  if (lines.length === 0) return <p className="hint">Empty</p>;
+  return lines.map((text, index) => <p key={index}>{others.includes(text) ? text : <Mark>{text}</Mark>}</p>);
+}
+
+/**
+ * These fields hold codes and lists, so both sides are put in the words the page prints.
+ * Hidden parts are not compared, because accepting a change never touches them.
+ */
+function studyWords(change: Change, item: DocItem, content: EntryContent): { before: string[]; after: string[]; hidden: number } | null {
+  const parts = (study: StudyPart[]) => printStudy(withoutHidden({ ...content, title: "", status: "not_stated", study }, item.hidden_parts)).lines;
+  const wording = (text: string) => [text.trim() || USUAL_WORDING];
+  const statusName = (status: unknown) => [STATUS_NAMES[status as EntryContent["status"]] ?? String(status)];
+  switch (change.field) {
+    case "study":
+      return { before: parts(content.study ?? []), after: parts((change.value ?? []) as StudyPart[]), hidden: hiddenPartsOf(content, item.hidden_parts).length };
+    case "status":
+      return { before: statusName(content.status), after: statusName(change.value), hidden: 0 };
+    case "unfinished_wording":
+      return { before: wording(content.unfinished_wording), after: wording(String(change.value ?? "")), hidden: 0 };
+    default:
+      return null;
+  }
+}
+
 function Diff({ change }: { change: Change }) {
+  const { draft, library } = useEditor();
+  const item = findPlace(draft, change.item_id)?.item;
+  const content = item && contentOf(item, library);
+  const words = item && content?.kind === "entry" ? studyWords(change, item, content) : null;
+  if (words) {
+    return (
+      <>
+        <div className="diff">
+          <div>
+            <p className="hint">Now</p>
+            <Lines lines={words.before} others={words.after} mark="del" />
+          </div>
+          <div>
+            <p className="hint">Returned</p>
+            <Lines lines={words.after} others={words.before} mark="ins" />
+          </div>
+        </div>
+        {words.hidden > 0 && <p className="hint">Lines hidden in this document stay as they are.</p>}
+      </>
+    );
+  }
   const side = (mine: "removed" | "added") =>
     change.parts
       .filter((p) => p.change === "same" || p.change === mine)
@@ -46,7 +97,8 @@ function Diff({ change }: { change: Change }) {
 function ChangeRow({ change, accepted, onChange }: { change: Change; accepted: boolean; onChange: (accepted: boolean) => void }) {
   const field = FIELD_NAMES[change.field];
   const words = change.before.split(/\s+/);
-  const start = change.before && !change.is_fact ? `"${words.slice(0, 6).join(" ")}${words.length > 6 ? "..." : ""}"` : "";
+  const coded = ["study", "status", "unfinished_wording"].includes(change.field);
+  const start = change.before && !change.is_fact && !coded ? `"${words.slice(0, 6).join(" ")}${words.length > 6 ? "..." : ""}"` : "";
   const name = [change.label, field, start].filter(Boolean).join(": ");
   const cautions = [
     change.suspicious,

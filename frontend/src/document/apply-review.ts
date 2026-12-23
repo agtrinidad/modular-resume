@@ -1,6 +1,7 @@
 import type { Schema } from "../api/client";
 import { contentOf, withWording } from "./content";
 import { overrideItem, updateItem, updateSection } from "./edit";
+import { mergeStudy, type StudyPart } from "./study";
 import type { Content, DocItem, Draft, Library } from "./types";
 
 type Change = Schema["MarkdownChange"];
@@ -8,6 +9,9 @@ type Change = Schema["MarkdownChange"];
 function withField(content: Content, item: DocItem, change: Change): Content {
   const { kind } = content;
   if (kind === "bullet" || kind === "text") return withWording(content, item.phrasing_id, String(change.value));
+  if (kind === "entry" && change.field === "study") {
+    return { ...content, study: mergeStudy(content.study ?? [], change.value as StudyPart[], item.hidden_parts) };
+  }
   // The server built the value for this field of this kind of content.
   return { ...content, [change.field]: change.value } as Content;
 }

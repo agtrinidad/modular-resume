@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { categoryFor, contentOf } from "../document/content";
 import { addItems, newItem } from "../document/edit";
 import type { ContentKind, LibraryItem } from "../document/types";
 import { AreaField } from "../ui/fields";
@@ -71,8 +72,13 @@ export function Composer({ kind, onAdd, onDone }: { kind: ContentKind; onAdd: (t
 }
 
 export function AddContent({ listId, kind, place, parentId }: Props) {
-  const { change, create } = useEditor();
+  const { change, create, draft, library } = useEditor();
   const [open, setOpen] = useState<"new" | "library" | null>(null);
+  const section = draft.sections.find((s) => s.id === listId);
+  const categories = (section?.items ?? []).flatMap((item) => {
+    const content = contentOf(item, library);
+    return content?.kind === "entry" ? [content.category] : [];
+  });
   const isLine = kind === "bullet" || kind === "text";
   const put = (source: LibraryItem) =>
     change((old) => addItems(old, listId, [newItem(source, { show_origin: kind === "bullet" && !parentId && !!source.parent_id })]));
@@ -97,7 +103,7 @@ export function AddContent({ listId, kind, place, parentId }: Props) {
           </button>
         </div>
       )}
-      {open === "new" && !inline && <AddDialog kind={kind} onClose={() => setOpen(null)} onCreated={put} />}
+      {open === "new" && !inline && <AddDialog kind={kind} category={categoryFor(section?.title ?? "", categories)} onClose={() => setOpen(null)} onCreated={put} />}
       {open === "library" && (
         <LibraryPicker
           kind={kind}

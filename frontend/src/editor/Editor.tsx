@@ -179,7 +179,7 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
 
   // Opens whatever hides the field first; the effect below then finds it in the page.
   const goTo = useCallback<EditorApi["goTo"]>(
-    ({ item_id: wanted, section_id, field }) => {
+    ({ item_id: wanted, section_id, field, excerpt }) => {
       // The page and the job terms do not know the id of the placed contact details.
       const item_id = wanted === "profile" ? draft.profile?.id : wanted;
       setView((old) => {
@@ -194,7 +194,7 @@ export function Editor({ initial, library, note = "", onReload }: Props) {
       const open = [section_id, place?.section.id, place?.entry?.id, item_id];
       setCollapsed((old) => new Set([...old].filter((id) => !open.includes(id))));
       setPanel("content");
-      setTarget({ field: { item_id, section_id, field } });
+      setTarget({ field: { item_id, section_id, field, excerpt } });
     },
     [draft],
   );

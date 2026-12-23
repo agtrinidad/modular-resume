@@ -1,7 +1,7 @@
 import type { Schema } from "../api/client";
 import { EntryDetailFields, EntryFactFields, SkillFields } from "../ui/ContentFields";
 import { AreaField, TextField } from "../ui/fields";
-import { changeEntry, newEntry, type ImportEntry, type ImportSection } from "./draft";
+import { categoryOf, changeEntry, newEntry, type ImportEntry, type ImportSection } from "./draft";
 import { SourceBeside } from "./SourceBeside";
 
 type Source = Schema["SourceLine"][];
@@ -35,7 +35,8 @@ function EntryReview({ entry, source, onChange, onRemove }: {
 }) {
   const uncertain = entry.uncertain_fields ?? [];
   const setContent = (content: ImportEntry["content"]) => onChange({ ...entry, content });
-  const hiddenDoubt = uncertain.some((field) => !/^(organization|title|dates)/.test(field));
+  const shown = entry.content.category === "education" ? /^(organization|title|dates|study|status|unfinished|location)/ : /^(organization|title|dates|study|status|unfinished)/;
+  const hiddenDoubt = uncertain.some((field) => !shown.test(field));
   return (
     <SourceBeside source={source} lines={entry.source_lines ?? []}>
       <EntryFactFields content={entry.content} uncertain={uncertain} onChange={setContent} />
@@ -81,7 +82,7 @@ export function ImportSectionFields({ section, source, onChange, onRemove }: {
               onRemove={() => patch({ entries: without(section.entries, index) })}
             />
           ))}
-          <button type="button" className="btn" onClick={() => patch({ entries: [...(section.entries ?? []), newEntry()] })}>
+          <button type="button" className="btn" onClick={() => patch({ entries: [...(section.entries ?? []), newEntry({ category: categoryOf(section) })] })}>
             Add entry to {name}
           </button>
         </>

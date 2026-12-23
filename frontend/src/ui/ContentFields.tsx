@@ -3,6 +3,7 @@ import { useDirections } from "../api/tailoring";
 import { CATEGORY_NAMES } from "../document/content";
 import { newId, type Content, type EntryContent, type ProfileContent, type WordedContent } from "../document/types";
 import { AreaField, DateRangeFields, ListField, SelectField, TextField } from "./fields";
+import { MajorField, PrintsAs, StatusFields, StudyParts, type InDocument } from "./StudyFields";
 
 interface Props<C> {
   content: C;
@@ -13,35 +14,71 @@ interface Props<C> {
 
 const CATEGORIES = Object.entries(CATEGORY_NAMES) as [EntryContent["category"], string][];
 
-export function EntryFactFields({ content, onChange, uncertain = [] }: Props<EntryContent>) {
-  const study = content.category === "education";
+interface EntryProps extends Props<EntryContent> {
+  inDocument?: InDocument;
+}
+
+/** School or employer, dates and what was studied. A document asks before one of these changes. */
+export function EntryFactFields({ content, onChange, uncertain = [], inDocument }: EntryProps) {
   const set = (patch: Partial<EntryContent>, field: string) => onChange({ ...content, ...patch }, field);
+  const text = (key: "organization" | "title" | "location", label: string, hint?: string) => (
+    <TextField
+      label={label}
+      name={key}
+      hint={hint}
+      value={content[key]}
+      uncertain={uncertain.includes(key)}
+      onChange={(value) => set({ [key]: value }, key)}
+    />
+  );
+  const dates = (
+    <DateRangeFields
+      value={content.dates}
+      uncertain={uncertain.some((field) => field.startsWith("dates"))}
+      onChange={(value) => set({ dates: value }, "dates")}
+    />
+  );
+  const study = { content, onChange, uncertain, inDocument };
+  if (content.category !== "education") {
+    const hasStudy = (content.study ?? []).length > 0;
+    const hasStatus = (content.status ?? "not_stated") !== "not_stated";
+    return (
+      <>
+        {text("organization", "Organization")}
+        {text("title", "Title")}
+        {dates}
+        {hasStudy && <StudyParts {...study} canAdd={false} />}
+        {hasStatus && <StatusFields {...study} />}
+        {(hasStudy || hasStatus) && <PrintsAs content={content} inDocument={inDocument} />}
+      </>
+    );
+  }
   return (
     <>
-      <TextField
-        label={study ? "School" : "Organization"}
-        name="organization"
-        value={content.organization}
-        uncertain={uncertain.includes("organization")}
-        onChange={(organization) => set({ organization }, "organization")}
-      />
-      <TextField
-        label={study ? "Degree" : "Title"}
-        name="title"
-        value={content.title}
-        uncertain={uncertain.includes("title")}
-        onChange={(title) => set({ title }, "title")}
-      />
-      <DateRangeFields
-        value={content.dates}
-        uncertain={uncertain.some((field) => field.startsWith("dates"))}
-        onChange={(dates) => set({ dates }, "dates")}
-      />
+      <div className="field-pair">
+        {text("organization", "School")}
+        {text("location", "Location")}
+      </div>
+      {text("title", "Degree or program", "As your transcript words it. Leave it empty if there is none.")}
+      <MajorField {...study} />
+      {dates}
+      <StatusFields {...study} />
+      <StudyParts {...study} />
+      <PrintsAs content={content} inDocument={inDocument} />
     </>
   );
 }
 
+/** Fields `EntryFactFields` edits, so a form that holds them back takes over nothing else. */
+export const factPatch = (c: EntryContent): Partial<EntryContent> => ({
+  organization: c.organization, title: c.title, dates: c.dates, study: c.study, status: c.status, unfinished_wording: c.unfinished_wording,
+  ...(c.category === "education" && { location: c.location, details: c.details }),
+});
+
+const WORKPLACES: EntryContent["category"][] = ["work", "volunteering"];
+
 export function EntryDetailFields({ content, onChange, uncertain = [] }: Props<EntryContent>) {
+  const education = content.category === "education";
   const text = (key: "location" | "descriptor" | "scope_line" | "url", label: string, hint?: string) => (
     <TextField
       label={label}
@@ -62,20 +99,33 @@ export function EntryDetailFields({ content, onChange, uncertain = [] }: Props<E
         uncertain={uncertain.includes("category")}
         onChange={(category) => onChange({ ...content, category }, "category")}
       />
-      {text("location", "Location")}
-      {text("descriptor", "Clarifier", "Printed in brackets after the title")}
-      {text("scope_line", "Scope", "Team size, budget or region")}
+      {!education && text("location", "Location", WORKPLACES.includes(content.category) ? "Write Remote if you worked from home" : undefined)}
+      {text("descriptor", "Clarifier", `Printed in brackets after the ${education ? "degree" : "title"}`)}
+      {(!education || content.scope_line) && text("scope_line", "Scope", "Team size, budget or region")}
       {text("url", "Link")}
       <ListField
         label="Detail lines"
         name="details"
-        hint="One per line, such as GPA or coursework"
+        hint="Short lines without a bullet, one per line"
         as="lines"
         value={content.details ?? []}
         uncertain={uncertain.includes("details")}
         onChange={(details) => onChange({ ...content, details }, "details")}
       />
     </>
+  );
+}
+
+/** Education shows its own fields first; what is left rarely applies to a degree. */
+export function MoreEntryFields({ open, ...props }: Props<EntryContent> & { open?: boolean }) {
+  if (props.content.category !== "education") return <EntryDetailFields {...props} />;
+  return (
+    <details className="more-fields" open={open || undefined}>
+      <summary>More fields</summary>
+      <div className="stack-small">
+        <EntryDetailFields {...props} />
+      </div>
+    </details>
   );
 }
 
@@ -195,7 +245,7 @@ export function ContentFields({ content, onChange, uncertain }: Props<Content>) 
       return (
         <>
           <EntryFactFields content={content} onChange={onChange} uncertain={uncertain} />
-          <EntryDetailFields content={content} onChange={onChange} uncertain={uncertain} />
+          <MoreEntryFields content={content} onChange={onChange} uncertain={uncertain} />
         </>
       );
     case "skill":
@@ -213,6 +263,7 @@ export function SkillFields({ content, onChange }: Props<Extract<Content, { kind
         label="Skills, separated by commas"
         name="items"
         as="commas"
+        hint={!content.items?.length || /language/i.test(content.label) ? "You can add a level, such as Spanish (working proficiency)" : undefined}
         value={content.items ?? []}
         onChange={(items) => onChange({ ...content, items }, "items")}
       />
@@ -221,13 +272,13 @@ export function SkillFields({ content, onChange }: Props<Extract<Content, { kind
 }
 
 /** Empty content of each kind, for forms that create something new. */
-export function blankContent(kind: Content["kind"]): Content {
+export function blankContent(kind: Content["kind"], category: EntryContent["category"] = "work"): Content {
   switch (kind) {
     case "profile":
       return { kind, name: "", headline: "", email: "", phone: "", location: "", links: [] };
     case "entry":
       return {
-        kind, category: "work", organization: "", title: "", descriptor: "", location: "",
+        kind, category, organization: "", title: "", descriptor: "", location: "",
         dates: { start: null, end: null, present: false }, url: "", scope_line: "", details: [],
         study: [], status: "not_stated", unfinished_wording: "",
       };
