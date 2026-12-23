@@ -48,6 +48,7 @@ _NOT_NAMES = frozenset(
     "senior junior director manager department office agency program midwest northeast south "
     "north east west i you we".split()
 )
+_LONGEST_LIST = 400
 _NAME_WORD = re.compile(r"[A-Z][\w+#.]*|\d+(?:\.\d+)?")
 _PLAIN_WORD = re.compile(r"[A-Za-z][a-z]+(?:-[a-z]+)*")
 
@@ -63,7 +64,7 @@ _DEGREE = re.compile(
 
 _NOT_ASKED = re.compile(
     r"\b(?:no|without)\s[^,;.]{1,60}?\b(?:needed|required|necessary)\b"
-    r"|[^,;.]+\b(?:not|n't)\s(?:needed|required|necessary)\b",
+    r"|(?:^|(?<=[,;.]))[^,;.]{1,200}\b(?:not|n't)\s(?:needed|required|necessary)\b",
     re.IGNORECASE,
 )
 
@@ -84,9 +85,10 @@ def only_what_is_asked(sentence: str) -> str:
 def skill_phrases(sentence: str, *, capitals_tell: bool) -> Iterator[tuple[int, int]]:
     """Positions of likely skills. `capitals_tell` is False in lines set in capitals."""
     for trigger in _TRIGGER.finditer(sentence):
-        stop = _STOP.search(sentence, trigger.end())
-        end = stop.start() if stop else len(sentence)
         start = trigger.end()
+        limit = min(len(sentence), start + _LONGEST_LIST)
+        stop = _STOP.search(sentence, start, limit)
+        end = stop.start() if stop else limit
         for between in [*_BETWEEN.finditer(sentence, start, end), None]:
             item_end = between.start() if between else end
             if found := _skill_in(sentence, start, item_end, capitals_tell):

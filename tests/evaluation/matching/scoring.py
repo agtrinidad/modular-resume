@@ -132,7 +132,9 @@ def score(cases: list[Case]) -> tuple[Score, Score]:
             expected = {n for name, n in case.matches if name in label}
             found = {int(place.item_id or 0) for place in term.places}
             places.right += len(found & expected)
-            places.wrong += [f"{case.name}: {term.term} in {case.resume[n - 1]!r}" for n in found - expected]
+            places.wrong += [
+                f"{case.name}: {term.term} in {case.resume[n - 1]!r}" for n in found - expected
+            ]
         terms.missed += [f"{case.name}: {' | '.join(sorted(names))}" for names in unseen]
         reported = {
             (same(term.term), int(place.item_id or 0))

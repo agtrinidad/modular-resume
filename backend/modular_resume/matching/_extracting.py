@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from ._finding import Match, find, longest
-from ._phrases import skill_phrases, only_what_is_asked
+from ._phrases import only_what_is_asked, skill_phrases
 from ._posting import Posting, Sentence
 from ._skills import Concept, Index, same_noun, skills
 from ._words import Text
@@ -65,10 +65,10 @@ def _new_phrases(text: Text, matches: list[Match]) -> Iterable[Concept]:
 def _written(text: Text, match: Match) -> str:
     """The posting's own spelling, unless its capitals say nothing about the word."""
     written = text.span(match.start, match.end)
-    for name in match.concept.names:
-        if name.text.lower() == written.lower() and not name.text.islower():
-            return name.text  # Product names and acronyms keep their usual capitals.
     everyday = all(word.stem for word in match.name.words)
+    for name in match.concept.names:
+        if not everyday and name.text.lower() == written.lower():
+            return name.text  # Product names and acronyms keep their usual capitals.
     if everyday and (text.mostly_capitals or (match.start == 0 and written[1:].islower())):
         return written.lower()
     return written

@@ -116,7 +116,7 @@ Hadoop
 ?Hive = Apache Hive
 Kafka = Apache Kafka
 ?Airflow = Apache Airflow
-^dbt = data build tool
+^dbt
 Informatica
 Talend
 Fivetran
@@ -393,7 +393,7 @@ big data
 software development = software engineering
 web development
 mobile development = mobile app development
-full stack development = full-stack development
+full stack development
 front-end development = frontend development
 back-end development = backend development
 object-oriented programming = OOP

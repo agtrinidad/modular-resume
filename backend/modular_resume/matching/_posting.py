@@ -187,6 +187,8 @@ class _Reader:
             if not self.skip_line:
                 self.skip_style = ""
                 self._add(text)  # A job title or a one-line skill can look like a heading.
+        elif style == "plain" and not self.skip_style:
+            self._add(text)
         self._search(text)
 
     def _same_level(self, style: str, line: _Line) -> bool:

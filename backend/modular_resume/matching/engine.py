@@ -51,9 +51,7 @@ def match_posting(
                 concepts[concept.key] = concept
                 terms[concept.key] = JobTerm(term=typed, source=source, mentions=0)
 
-    ignored = [
-        typed for concept, typed in _concepts(ignored_terms) if terms.pop(concept.key, None)
-    ]
+    ignored = [typed for concept, typed in _concepts(ignored_terms) if terms.pop(concept.key, None)]
     _add_places(terms, concepts, document)
     _add_library(terms, concepts, library)
     return TermReport(
@@ -128,5 +126,3 @@ def _kind(text: Text, match: Match, term: Text) -> _Kind:
     if text.stems(match.start, match.end) == term.stems(0, size):
         return "inflected"
     return "alias"
-
-

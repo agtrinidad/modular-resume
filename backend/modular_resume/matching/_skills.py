@@ -81,6 +81,8 @@ class Skills:
     def __init__(self, concepts: list[Concept]) -> None:
         self.concepts = concepts
         self.index = Index(concepts)
+        # "dbt" the program and "DBT" the therapy differ only in capitals.
+        self._by_spelling = {n.text: c for c in concepts for n in c.names if n.mark == "^"}
         self._by_words: dict[tuple[str, ...], Concept] = {}
         self._by_stems: dict[tuple[str, ...], Concept] = {}
         for concept in concepts:
@@ -95,7 +97,11 @@ class Skills:
         size = len(text.words)
         if not size:
             return None
-        known = self._by_words.get(text.lowers(0, size)) or self._by_stems.get(text.stems(0, size))
+        known = (
+            self._by_spelling.get(text.span(0, size))
+            or self._by_words.get(text.lowers(0, size))
+            or self._by_stems.get(text.stems(0, size))
+        )
         if known:
             return known
         name = make_name(text.span(0, size), typed=True)

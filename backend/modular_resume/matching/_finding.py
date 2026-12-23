@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -21,8 +22,12 @@ _AFTER = frozenset(
 # Words that make the next one a verb: "able to Excel", "you will Excel".
 _VERB_FOLLOWS = frozenset({"to", "will", "can", "we", "you", "i", "they", "who", "not"})
 _VERB_PRECEDES = frozenset({"in", "at", "to", "as", "off", "out", "when", "under", "quickly"})
+# "Work with R. Alder" names a person, "Work with R. You will" does not.
+_INITIAL = re.compile(
+    r"\.\s+(?!(?:You|We|The|This|A|An|Our|Must|Strong|Experience|Knowledge)\b)[A-Z]"
+)
 _SENTENCE_END = (".", "!", "?", ":", "\u2022")
-_LONGEST_NAME = 6
+_LONGEST_NAME = 4
 # "word, excel and access" in lowercase: each is doubtful alone, together they are programs.
 _OFFICE = frozenset({"word", "excel", "outlook", "access"})
 
@@ -109,6 +114,8 @@ def _clear_by_itself(text: Text, match: Match) -> bool:
             return False
         # Only one-letter names and Go: "in Access Services" and "with Julia" are not tools.
         ends = _ends_item(text, end) or after in _LINKS
+        if before != "in" and _INITIAL.match(text.raw, text.words[end - 1].end):
+            return False
         short = len(written) <= 2 and before in _BEFORE and ends
         return after in _AFTER or short
     if after in _AFTER or (before in _BEFORE | _LEVELS and _ends_item(text, end)):

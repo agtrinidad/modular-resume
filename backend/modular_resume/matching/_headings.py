@@ -29,7 +29,7 @@ _SKIPPED = re.compile(
 )
 _SEARCHED = re.compile(
     rf"about {_ABOUT_JOB}.*"
-    r"|(?:what|who|how) you\b.*|you(?:'ll| will| have| bring| are|'re)\b.*|your .+"
+    r"|(?:what|who|how) you\b.*|you(?:'ll| will| have| bring| are|'re)(?: \w+){0,2}|your(?: \w+){1,3}"
     r"|(?:the|this) (?:role|job|position|opportunity|work)"
     r"|what (?:we(?:'re| are) (?:looking|seeking)|we (?:look|need)|the (?:job|role)) ?.*"
     r"|(?:must|nice|good)[ -](?:to[ -])?ha(?:ve|ves)|bonus(?: points| skills)?|needed|pluses"
@@ -50,7 +50,7 @@ _FILLER = frozenset(
     "basic required desired additional essential main principal technical tech general "
     "commitment work professional specific ideal candidate".split()
 )
-_MOST_WORDS = 10
+_MOST_WORDS, _LONGEST = 10, 100
 
 _MULTI = (
     r"about (?:the (?:role|job|position|team|company)|this (?:role|job|position)|us|you)"
@@ -67,7 +67,7 @@ _SINGLE = (
     r"responsibilities|duties|requirements|qualifications|overview|summary|skills|tools"
     r"|benefits|perks|compensation|salary|pay"
 )
-_INLINE_LABEL = re.compile(rf"(?<!\w)(?P<label>{_MULTI}|{_SINGLE})(?P<colon>\s?:)?(?=\s)", re.I)
+_INLINE_LABEL = re.compile(rf"(?<!\w)(?P<label>{_MULTI}|{_SINGLE})(?P<colon>\s?:)?(?=\s|$)", re.I)
 _SINGLE_ONLY = re.compile(_SINGLE, re.IGNORECASE)
 _NOT_A_HEADING_BEFORE = re.compile(
     r"\s+(?:administration|analysts?|analysis|managers?|management|specialists?|equity|programs?)\b",
@@ -83,7 +83,7 @@ def _plain(heading: str) -> str:
 def kind_of(heading: str) -> Kind:
     text = _plain(heading)
     words = text.split()
-    if not words or len(words) > _MOST_WORDS:
+    if not words or len(words) > _MOST_WORDS or len(text) > _LONGEST:
         return "unknown"
     if _SKIPPED.fullmatch(text):
         return "skipped"
@@ -118,7 +118,9 @@ def _opens_part(line: str, match: re.Match[str]) -> bool:
         return True
     rest = line[match.end() :]
     follows = rest.lstrip()[:1]
-    if not (follows.isupper() or follows.isdigit() or follows in ("\u2022", "-", "*", "$")):
+    if follows and not (
+        follows.isupper() or follows.isdigit() or follows in ("\u2022", "-", "*", "$")
+    ):
         return False
     if _NOT_A_HEADING_BEFORE.match(rest):
         return False
