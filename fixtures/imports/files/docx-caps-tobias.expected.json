@@ -1,0 +1,133 @@
+{
+ "file": "docx-caps-tobias.docx",
+ "split": "dev",
+ "columns": 1,
+ "profile": {
+  "name": "Tobias Venn",
+  "email": "tobias.venn@example.com",
+  "phone": "555-555-0112",
+  "location": "Columbus, OH",
+  "links": [
+   "example.com/tobias"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "SUMMARY",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Mechanical engineer with 9 years of experience in pump design and field service. Comfortable leading small teams and explaining trade-offs to customers who are not engineers."
+   ],
+   "skills": []
+  },
+  {
+   "title": "PROFESSIONAL EXPERIENCE",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Bracken Pump Company",
+     "title": "Senior Mechanical Engineer",
+     "location": "Columbus, OH",
+     "dates": {
+      "start": [
+       2019,
+       3
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Led the redesign of a 40 hp slurry pump that lowered bearing failures from 11 a year to 2",
+      "Wrote the test plan and ran 60 hours of endurance testing with 2 technicians",
+      "Trained 5 new engineers on tolerance analysis"
+     ]
+    },
+    {
+     "organization": "Aldergate Fluid Systems",
+     "title": "Field Service Engineer",
+     "location": "Dayton, OH",
+     "dates": {
+      "start": [
+       2015,
+       6
+      ],
+      "end": [
+       2019,
+       2
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Diagnosed vibration problems at 35 customer sites across 4 states",
+      "Built a parts forecast in Excel that reduced emergency shipments by 18 percent"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "EDUCATION",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Ohio Valley Institute of Technology",
+     "title": "Bachelor of Science in Mechanical Engineering",
+     "location": "Athens, OH",
+     "dates": {
+      "start": [
+       2011,
+       8
+      ],
+      "end": [
+       2015,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "CERTIFICATIONS",
+   "kind": "bullets",
+   "entries": [],
+   "texts": [
+    "Professional Engineer, State of Ohio",
+    "Certified Maintenance and Reliability Professional"
+   ],
+   "skills": []
+  },
+  {
+   "title": "TECHNICAL SKILLS",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Software",
+     "items": [
+      "SolidWorks",
+      "ANSYS",
+      "MATLAB"
+     ]
+    },
+    {
+     "label": "Shop",
+     "items": [
+      "MIG welding",
+      "CNC setup"
+     ]
+    }
+   ]
+  }
+ ]
+}

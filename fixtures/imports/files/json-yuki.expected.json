@@ -1,0 +1,159 @@
+{
+ "file": "json-yuki.json",
+ "split": "dev",
+ "columns": 1,
+ "profile": {
+  "name": "Yuki Farrow",
+  "email": "yuki.farrow@example.com",
+  "phone": "555.555.0145",
+  "location": "Durham, NC",
+  "links": [
+   "example.com/yukifarrow"
+  ],
+  "headline": "Applicant"
+ },
+ "sections": [
+  {
+   "title": "Education",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Carolina Piedmont University",
+     "title": "Ph.D., Ecology",
+     "location": "",
+     "dates": {
+      "start": [
+       2018,
+       8
+      ],
+      "end": [
+       2023,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    },
+    {
+     "organization": "Blue Ridge College",
+     "title": "B.S., Biology",
+     "location": "",
+     "dates": {
+      "start": [
+       2014,
+       8
+      ],
+      "end": [
+       2018,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Experience",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Longleaf Ecology Lab",
+     "title": "Postdoctoral Researcher",
+     "location": "Durham, NC",
+     "dates": {
+      "start": [
+       2023,
+       7
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Lead a 3-year field study of rodent movement across 26 forest fragments, coordinating the work of 2 graduate students and 5 seasonal technicians",
+      "Developed an open source R package for camera trap data that has been downloaded 1,400 times",
+      "Secured a seed grant from the university to extend monitoring to a fourth season"
+     ]
+    },
+    {
+     "organization": "Carolina Piedmont University",
+     "title": "Graduate Research Assistant",
+     "location": "Durham, NC",
+     "dates": {
+      "start": [
+       2018,
+       8
+      ],
+      "end": [
+       2023,
+       6
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Collected and genotyped 780 tissue samples from live-trapped mice over four field seasons",
+      "Built hierarchical models of dispersal distance in Stan and compared them against simulated data",
+      "Presented results at 6 national and regional conferences"
+     ]
+    },
+    {
+     "organization": "Carolina Piedmont University",
+     "title": "Teaching Assistant, Introductory Statistics",
+     "location": "Durham, NC",
+     "dates": {
+      "start": [
+       2019,
+       1
+      ],
+      "end": [
+       2021,
+       12
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Taught 3 weekly lab sections of 24 students and rewrote the lab manual to use reproducible examples",
+      "Held review sessions before each exam"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Skills",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Programming",
+     "items": [
+      "R",
+      "Stan",
+      "Python",
+      "Git"
+     ]
+    },
+    {
+     "label": "Field",
+     "items": [
+      "Live trapping",
+      "Radio telemetry",
+      "GIS"
+     ]
+    }
+   ]
+  }
+ ],
+ "unassigned_text": [
+  "v1.0.0"
+ ]
+}

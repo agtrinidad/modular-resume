@@ -1,0 +1,67 @@
+{
+  "basics": {
+    "name": "Tobias Venn",
+    "label": "Applicant",
+    "email": "tobias.venn@example.com",
+    "phone": "555-555-0112",
+    "url": "https://example.com/tobias",
+    "location": {
+      "city": "Columbus",
+      "region": "OH"
+    },
+    "summary": "Mechanical engineer with 9 years of experience in pump design and field service. Comfortable leading small teams and explaining trade-offs to customers who are not engineers."
+  },
+  "work": [
+    {
+      "startDate": "2019-03",
+      "name": "Bracken Pump Company",
+      "position": "Senior Mechanical Engineer",
+      "location": "Columbus, OH",
+      "highlights": [
+        "Led the redesign of a 40 hp slurry pump that lowered bearing failures from 11 a year to 2",
+        "Wrote the test plan and ran 60 hours of endurance testing with 2 technicians",
+        "Trained 5 new engineers on tolerance analysis"
+      ]
+    },
+    {
+      "startDate": "2015-06",
+      "endDate": "2019-02",
+      "name": "Aldergate Fluid Systems",
+      "position": "Field Service Engineer",
+      "location": "Dayton, OH",
+      "highlights": [
+        "Diagnosed vibration problems at 35 customer sites across 4 states",
+        "Built a parts forecast in Excel that reduced emergency shipments by 18 percent"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "startDate": "2011-08",
+      "endDate": "2015-05",
+      "institution": "Ohio Valley Institute of Technology",
+      "studyType": "Bachelor of Science",
+      "area": "Mechanical Engineering"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Software",
+      "keywords": [
+        "SolidWorks",
+        "ANSYS",
+        "MATLAB"
+      ]
+    },
+    {
+      "name": "Shop",
+      "keywords": [
+        "MIG welding",
+        "CNC setup"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}

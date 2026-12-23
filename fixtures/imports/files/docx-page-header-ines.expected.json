@@ -1,0 +1,117 @@
+{
+ "file": "docx-page-header-ines.docx",
+ "split": "dev",
+ "columns": 1,
+ "profile": {
+  "name": "Inês Carvalho-Strand",
+  "email": "ines@example.com",
+  "phone": "+1 555 555 0123",
+  "location": "Boston, MA",
+  "links": [
+   "example.com/ines"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "Work Experience",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Copperline Media",
+     "title": "Product Designer",
+     "location": "Boston, MA",
+     "dates": {
+      "start": [
+       2021,
+       null
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Redesigned the subscriber checkout and measured a 12 percent lift in completed orders",
+      "Ran 24 usability sessions with readers aged 60 and older"
+     ]
+    },
+    {
+     "organization": "Nightjar Studio",
+     "title": "Junior Designer",
+     "location": "Providence, RI",
+     "dates": {
+      "start": [
+       2018,
+       null
+      ],
+      "end": [
+       2021,
+       null
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Produced brand guidelines for 9 small businesses",
+      "Set up a shared component library used by 4 designers"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Education",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Narragansett School of Design",
+     "title": "Bachelor of Fine Arts, Graphic Design",
+     "location": "Providence, RI",
+     "dates": {
+      "start": [
+       2014,
+       null
+      ],
+      "end": [
+       2018,
+       null
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Skills",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Design",
+     "items": [
+      "Figma",
+      "Illustrator",
+      "Prototyping"
+     ]
+    },
+    {
+     "label": "Research",
+     "items": [
+      "Interviews",
+      "Surveys",
+      "Card sorting"
+     ]
+    }
+   ]
+  }
+ ],
+ "unassigned_text": [
+  "Open to relocation"
+ ]
+}

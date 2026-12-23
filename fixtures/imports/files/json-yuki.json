@@ -1,0 +1,87 @@
+{
+  "basics": {
+    "name": "Yuki Farrow",
+    "label": "Applicant",
+    "email": "yuki.farrow@example.com",
+    "phone": "555.555.0145",
+    "url": "https://example.com/yukifarrow",
+    "location": {
+      "city": "Durham",
+      "region": "NC"
+    }
+  },
+  "education": [
+    {
+      "startDate": "2018-08",
+      "endDate": "2023-05",
+      "institution": "Carolina Piedmont University",
+      "studyType": "Ph.D.",
+      "area": "Ecology"
+    },
+    {
+      "startDate": "2014-08",
+      "endDate": "2018-05",
+      "institution": "Blue Ridge College",
+      "studyType": "B.S.",
+      "area": "Biology"
+    }
+  ],
+  "work": [
+    {
+      "startDate": "2023-07",
+      "name": "Longleaf Ecology Lab",
+      "position": "Postdoctoral Researcher",
+      "location": "Durham, NC",
+      "highlights": [
+        "Lead a 3-year field study of rodent movement across 26 forest fragments, coordinating the work of 2 graduate students and 5 seasonal technicians",
+        "Developed an open source R package for camera trap data that has been downloaded 1,400 times",
+        "Secured a seed grant from the university to extend monitoring to a fourth season"
+      ]
+    },
+    {
+      "startDate": "2018-08",
+      "endDate": "2023-06",
+      "name": "Carolina Piedmont University",
+      "position": "Graduate Research Assistant",
+      "location": "Durham, NC",
+      "highlights": [
+        "Collected and genotyped 780 tissue samples from live-trapped mice over four field seasons",
+        "Built hierarchical models of dispersal distance in Stan and compared them against simulated data",
+        "Presented results at 6 national and regional conferences"
+      ]
+    },
+    {
+      "startDate": "2019-01",
+      "endDate": "2021-12",
+      "name": "Carolina Piedmont University",
+      "position": "Teaching Assistant, Introductory Statistics",
+      "location": "Durham, NC",
+      "highlights": [
+        "Taught 3 weekly lab sections of 24 students and rewrote the lab manual to use reproducible examples",
+        "Held review sessions before each exam"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Programming",
+      "keywords": [
+        "R",
+        "Stan",
+        "Python",
+        "Git"
+      ]
+    },
+    {
+      "name": "Field",
+      "keywords": [
+        "Live trapping",
+        "Radio telemetry",
+        "GIS"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "basics": {
+    "name": "Saoirse Lindqvist",
+    "label": "Applicant",
+    "email": "saoirse.l@example.com",
+    "phone": "(555) 555-0167",
+    "url": "https://example.com/saoirse",
+    "location": {
+      "city": "Minneapolis",
+      "region": "MN"
+    }
+  },
+  "education": [
+    {
+      "startDate": "2024-09",
+      "endDate": "2026-05",
+      "institution": "Northern Prairie University",
+      "studyType": "Master of Public Administration",
+      "score": "3.85/4.0"
+    },
+    {
+      "startDate": "2016-09",
+      "endDate": "2020-05",
+      "institution": "Saint Brannoc College",
+      "studyType": "Bachelor of Arts",
+      "area": "Economics"
+    }
+  ],
+  "work": [
+    {
+      "startDate": "2022-10",
+      "name": "Hennepin Water Alliance",
+      "position": "Grants Manager",
+      "location": "Minneapolis, MN",
+      "highlights": [
+        "Manage a portfolio of 21 active grants worth $3.4M from federal and private funders",
+        "Rebuilt the reporting calendar so that every report since 2023 has gone out on time",
+        "Coach 7 program leads on writing measurable outcomes and budget narratives, with a short guide that partner groups in two other counties now use"
+      ]
+    },
+    {
+      "startDate": "2020-06",
+      "endDate": "2022-09",
+      "name": "Lakes Region Development Corporation",
+      "position": "Economic Development Associate",
+      "location": "Duluth, MN",
+      "highlights": [
+        "Reviewed 130 small business loan applications and presented recommendations to the loan committee",
+        "Published a quarterly brief on downtown vacancy"
+      ]
+    },
+    {
+      "startDate": "2021-01",
+      "endDate": "2023-12",
+      "name": "Duluth Youth Rowing Club",
+      "position": "Board Treasurer",
+      "location": "Duluth, MN",
+      "highlights": [
+        "Kept the books for a $60,000 annual budget"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Analysis",
+      "keywords": [
+        "Stata",
+        "Excel",
+        "Power BI"
+      ]
+    },
+    {
+      "name": "Languages",
+      "keywords": [
+        "Swedish (fluent)",
+        "Irish (basic)"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}
