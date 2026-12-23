@@ -44,9 +44,7 @@ _REGION = "|".join(
     [*_STATES, *map(re.escape, _STATES.values()), *map(re.escape, _COUNTRIES.split("|"))]
 )
 _CITY = r"[A-ZÀ-Þ][\w.'\u2019-]*(?: (?:[A-ZÀ-Þ][\w.'\u2019-]*|de|del|la|of))*"
-_PLACE = (
-    rf"(?:{_CITY}, )?{_CITY}, (?:{_REGION})(?: \d{{5}}(?:-\d{{4}})?)?(?:, (?:USA|United States))?"
-)
+_PLACE = rf"{_CITY}, (?:{_REGION})(?: \d{{5}}(?:-\d{{4}})?)?(?:, (?:USA|United States))?"
 _REMOTE = r"(?:Remote|Hybrid|On-?site)(?: \([\w ,.]+\)|, [\w ,.]+)?"
 _PLACE_ONLY = re.compile(rf"\(?(?:{_PLACE}|{_REMOTE})\)?")
 _PLACE_END = re.compile(

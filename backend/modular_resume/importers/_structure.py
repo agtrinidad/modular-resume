@@ -131,7 +131,7 @@ def _find_headings(lines: list[Line]) -> set[int]:
     usual, count = common[0]
     chosen = set()
     for x in candidates:
-        same = x.signature == usual
+        same = (*x.signature[:3], x.heading) == (*usual[:3], usual[4])
         if is_known_heading(x.text):
             # A bold 'Languages' under a larger 'SKILLS' is a label, not a section.
             keep = same or count < 2 or (stands_out(x) and x.signature[0] >= usual[0])
@@ -176,6 +176,7 @@ def _read_profile(draft: ImportDraft, preamble: list[Line], contact: list[Line])
     named = [x for x in preamble if _may_be_name(x.cells[0].text)]
     name_line = max(named, key=lambda x: x.size, default=None)
     prose: list[Line] = []
+    named_until = -1
     if name_line is None:
         uncertain.append("name")
         draft.warnings.append("No name was found at the top of the file")
@@ -186,9 +187,14 @@ def _read_profile(draft: ImportDraft, preamble: list[Line], contact: list[Line])
         if line is name_line:
             profile.name = cells.pop(0)
             used.append(line.number)
+            named_until = line.number
             if not cells:
                 continue
         text = "  ".join(cells)
+        if line.number == named_until + 1 and name_line and _continues_name(name_line, line):
+            profile.name += f" {text}"
+            used.append(line.number)
+            continue
         if len(text) > _PROSE and not EMAIL.search(text) and not URL.search(text):
             prose.append(line)
             continue
@@ -198,6 +204,11 @@ def _read_profile(draft: ImportDraft, preamble: list[Line], contact: list[Line])
         used.append(line.number)
         _read_contact(line, cells, profile, uncertain)
     return prose
+
+
+def _continues_name(name: Line, line: Line) -> bool:
+    """A large name can wrap when contact details share its line."""
+    return line.size == name.size > 13 and len(line.cells) == 1 and _may_be_name(line.text)
 
 
 def _may_be_name(text: str) -> bool:

@@ -423,15 +423,16 @@ def _take_bullet(row: _Row) -> bool:
 
 
 def _underlined(row: _Row, page: _Page) -> bool:
-    """A rule as wide as the text. A rule across the page is a divider."""
+    """Rules as wide as the text, perhaps broken around descenders. Wider ones are dividers."""
     height = row.base - row.top
-    return any(
-        row.top + height * 0.6 < r["top"] < row.base + 2.5
-        and abs(r["x0"] - row.x0) < 6
-        and r["x1"] < row.x1 + 6
-        and r["x1"] > row.x0 + (row.x1 - row.x0) * 0.8
+    drawn = sum(
+        r["width"]
         for r in page.rules
+        if row.top + height * 0.6 < r["top"] < row.base + 2.5
+        and r["x0"] > row.x0 - 6
+        and r["x1"] < row.x1 + 6
     )
+    return bool(drawn > (row.x1 - row.x0) * 0.6)
 
 
 def _under(row: _Row, link: Word) -> str:

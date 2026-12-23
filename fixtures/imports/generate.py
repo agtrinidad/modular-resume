@@ -1,7 +1,9 @@
 """Writes the fictional import fixtures and their labelled expected results.
 
 Run from the repo root:  PYTHONPATH=backend python fixtures/imports/generate.py
-Files in the held-out split use people and layouts that no development file uses.
+The held-out split measures files the importers were not tuned on. Four files from the first
+held-out set were moved to development after their mistakes had been examined, and new people
+and layouts replaced them. When you fix a mistake seen in a held-out file, do the same.
 """
 
 from __future__ import annotations
@@ -10,7 +12,9 @@ import copy
 import io
 import json
 import re
+import zipfile
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -48,9 +52,13 @@ PDFS: list[tuple[str, str, str, str, str, int, Data]] = [
     ("pdf-newspaper-desmond", "dev", "desmond", "newspaper", "MMM YYYY", 2, {"split": 2}),
     ("pdf-vmock-saoirse", "held-out", "saoirse", "vmock", "MMMM YYYY", 1, {}),
     ("pdf-two-right-saoirse", "held-out", "saoirse", "two-right", "MMM YYYY", 1, {}),
-    ("pdf-two-right-obafemi", "held-out", "obafemi", "two-right", "MM/YYYY", 1, {"font": "PT Serif", "size": 11}),
-    ("pdf-phrase-wilhelmina", "held-out", "wilhelmina", "phrase", "MMMM YYYY", 1, {}),
-    ("pdf-sidebar-right-obafemi", "held-out", "obafemi", "sidebar-right", "MMM YYYY", 2, {"side": ["Technical Skills"]}),
+    ("pdf-two-right-obafemi", "dev", "obafemi", "two-right", "MM/YYYY", 1, {"font": "PT Serif", "size": 11}),
+    ("pdf-phrase-wilhelmina", "dev", "wilhelmina", "phrase", "MMMM YYYY", 1, {}),
+    ("pdf-sidebar-right-obafemi", "dev", "obafemi", "sidebar-right", "MMM YYYY", 2, {"side": ["Technical Skills"]}),
+    ("pdf-vmock-jonah", "held-out", "jonah", "vmock", "MMM YYYY", 1, {}),
+    ("pdf-margin-heads-marguerite", "held-out", "marguerite", "margin-heads", "MMM YYYY", 1, {}),
+    ("pdf-dates-open-marguerite", "held-out", "marguerite", "dates-open", "MM/YYYY", 1, {}),
+    ("pdf-dates-open-jonah", "held-out", "jonah", "dates-open", "MMMM YYYY", 1, {"font": "PT Serif"}),
 ]  # fmt: skip
 DOCXS: list[tuple[str, str, str, str, str, int]] = [
     ("docx-styles-maren", "dev", "maren", "styles", "MMMM YYYY", 1),
@@ -62,13 +70,16 @@ DOCXS: list[tuple[str, str, str, str, str, int]] = [
     ("docx-typed-bullets-callum", "dev", "callum", "typed-bullets", "MMM YYYY", 1),
     ("docx-sidebar-table-ines", "dev", "ines", "sidebar-table", "YYYY", 2),
     ("docx-controls-saoirse", "held-out", "saoirse", "controls", "MMM YYYY", 1),
-    ("docx-date-table-obafemi", "held-out", "obafemi", "date-table", "MM/YYYY", 1),
+    ("docx-date-table-obafemi", "dev", "obafemi", "date-table", "MM/YYYY", 1),
     ("docx-soft-breaks-wilhelmina", "held-out", "wilhelmina", "soft-breaks", "MMMM YYYY", 1),
     ("docx-styles-wilhelmina", "held-out", "wilhelmina", "styles", "season", 1),
+    ("docx-three-tabs-jonah", "held-out", "jonah", "three-tabs", "MMM YYYY", 1),
+    ("docx-three-tabs-marguerite", "held-out", "marguerite", "three-tabs", "YYYY", 1),
 ]
 JSONS = [("json-tobias", "dev", "tobias"), ("json-yuki", "dev", "yuki"),
          ("json-callum", "dev", "callum"), ("json-ines", "dev", "ines"),
-         ("json-saoirse", "held-out", "saoirse"), ("json-obafemi", "held-out", "obafemi")]  # fmt: skip
+         ("json-saoirse", "held-out", "saoirse"), ("json-obafemi", "held-out", "obafemi"),
+         ("json-marguerite", "held-out", "marguerite")]  # fmt: skip
 
 
 def show_date(iso: str, style: str) -> str:
@@ -204,8 +215,12 @@ def make_pdf(person: Data, layout: str, style: str, options: Data) -> tuple[byte
             e["dates"] = show_range(e["dates"], style)
     shown["contact"] = [person["location"], person["email"], person["phone"], *person["links"]]
     data = json.dumps({**shown, "layout": layout, **options})
-    caps = layout not in ("left-dates", "two-right", "phrase")
+    caps = layout not in ("left-dates", "two-right", "phrase", "dates-open")
     truth = expected(person, style, caps=caps, headline=layout == "left-dates")
+    if layout == "phrase":  # this layout prints no places
+        for s in truth["sections"]:
+            for e in s["entries"]:
+                e["location"] = ""
     if "side" in options:  # reading order is the left column, then the right one
         side = [s.upper() for s in options["side"]]
         left = layout == "sidebar-left"
@@ -349,6 +364,16 @@ def docx_entry(doc: Any, e: Data, layout: str, dates: str) -> None:
         for b in e["bullets"]:
             cell.add_paragraph(b, style="List Bullet")
         return
+    elif layout == "three-tabs":
+        para(
+            doc,
+            (org or title, "b"),
+            (f"\t{title if org else ''}", "i"),
+            (f"\t{dates}", ""),
+            tab=True,
+        )
+        if loc:
+            para(doc, (loc, ""))
     elif layout == "soft-breaks":
         p = para(doc, (title or org, "b"))
         p.runs[0].add_break()
@@ -395,8 +420,13 @@ def wrap_in_controls(doc: Any) -> None:
 
 def save(doc: Any) -> bytes:
     doc.core_properties.author = "Fictional"
-    out = io.BytesIO()
-    doc.save(out)
+    doc.core_properties.modified = doc.core_properties.created = datetime(2026, 1, 1)
+    saved, out = io.BytesIO(), io.BytesIO()
+    doc.save(saved)
+    # Fixed timestamps, so that running this script again changes nothing.
+    with zipfile.ZipFile(saved) as old, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as new:
+        for item in old.infolist():
+            new.writestr(zipfile.ZipInfo(item.filename), old.read(item), zipfile.ZIP_DEFLATED)
     return out.getvalue()
 
 
@@ -421,7 +451,7 @@ def make_json(person: Data) -> tuple[bytes, Data]:
               "volunteer": "Volunteering", "skills": "Skills"}  # fmt: skip
     for s in person["sections"]:
         key = keys.get(s["title"], "work" if s["kind"] == "entries" else "")
-        if s["title"] in ("Summary", "Profile"):
+        if s["title"] in ("Summary", "Profile", "Professional Summary"):
             basics["summary"] = summary = s["texts"][0]
         elif key == "skills":
             root[key] = [{"name": k["label"], "keywords": k["items"]} for k in s["skills"]]

@@ -1,0 +1,141 @@
+{
+ "file": "docx-three-tabs-marguerite.docx",
+ "split": "held-out",
+ "columns": 1,
+ "profile": {
+  "name": "Marguerite Tan-Holloway",
+  "email": "marguerite@example.com",
+  "phone": "(555) 555-0190",
+  "location": "Savannah, GA",
+  "links": [
+   "example.com/marguerite"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "Professional Summary",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Museum registrar with 12 years of collections experience, from small historic houses to a 90,000 object natural history collection."
+   ],
+   "skills": []
+  },
+  {
+   "title": "Relevant Experience",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Telfair Marsh",
+     "title": "Senior Registrar",
+     "location": "Savannah, GA",
+     "dates": {
+      "start": [
+       2018,
+       null
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Track loans of 340 objects a year with 22 lending institutions",
+      "Moved the paper accession files into a searchable catalog with the help of 6 interns, finishing two months early"
+     ]
+    },
+    {
+     "organization": "Oglethorpe and Daughters",
+     "title": "Collections Assistant",
+     "location": "Augusta, GA",
+     "dates": {
+      "start": [
+       2013,
+       null
+      ],
+      "end": [
+       2018,
+       null
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Packed and couriered fragile textiles for 9 traveling exhibitions"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Education",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Coastal Georgia College",
+     "title": "Master of Arts in Museum Studies",
+     "location": "Brunswick, GA",
+     "dates": {
+      "start": [
+       2011,
+       null
+      ],
+      "end": [
+       2013,
+       null
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    },
+    {
+     "organization": "Peach State University",
+     "title": "Bachelor of Arts in Art History",
+     "location": "Macon, GA",
+     "dates": {
+      "start": [
+       2007,
+       null
+      ],
+      "end": [
+       2011,
+       null
+      ],
+      "present": false
+     },
+     "details": [
+      "GPA: 3.6"
+     ],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Skills",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Systems",
+     "items": [
+      "TMS",
+      "PastPerfect",
+      "Excel"
+     ]
+    },
+    {
+     "label": "Handling",
+     "items": [
+      "Crating",
+      "Condition reports"
+     ]
+    }
+   ]
+  }
+ ]
+}

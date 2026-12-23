@@ -1,6 +1,6 @@
 {
  "file": "pdf-sidebar-right-obafemi.pdf",
- "split": "held-out",
+ "split": "dev",
  "columns": 2,
  "profile": {
   "name": "Obafemi Castellanos",

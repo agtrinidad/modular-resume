@@ -651,4 +651,121 @@ PEOPLE: dict[str, Data] = {
             skills=(("Classroom", "Curriculum design; Small group instruction; Family outreach"),),
         ),
     ),
+    # Second held-out set, written after the first one had been examined.
+    "marguerite": person(
+        "Marguerite Tan-Holloway",
+        "marguerite@example.com",
+        "(555) 555-0190",
+        "Savannah, GA",
+        ("example.com/marguerite",),
+        section(
+            "Professional Summary",
+            texts=(
+                "Museum registrar with 12 years of collections experience, from small historic houses to a 90,000 object natural history collection.",
+            ),
+        ),
+        section(
+            "Relevant Experience",
+            job(
+                "Telfair Marsh",
+                "Senior Registrar",
+                "Savannah, GA",
+                "2018-02/now",
+                (),
+                (
+                    "Track loans of 340 objects a year with 22 lending institutions",
+                    "Moved the paper accession files into a searchable catalog with the help of 6 interns, finishing two months early",
+                ),
+            ),
+            job(
+                "Oglethorpe and Daughters",
+                "Collections Assistant",
+                "Augusta, GA",
+                "2013-06/2018-01",
+                (),
+                ("Packed and couriered fragile textiles for 9 traveling exhibitions",),
+            ),
+        ),
+        section(
+            "Education",
+            job(
+                "Coastal Georgia College",
+                "Master of Arts in Museum Studies",
+                "Brunswick, GA",
+                "2011-08/2013-05",
+            ),
+            job(
+                "Peach State University",
+                "Bachelor of Arts in Art History",
+                "Macon, GA",
+                "2007-08/2011-05",
+                ("GPA: 3.6",),
+            ),
+        ),
+        section(
+            "Skills",
+            skills=(
+                ("Systems", "TMS; PastPerfect; Excel"),
+                ("Handling", "Crating; Condition reports"),
+            ),
+        ),
+    ),
+    "jonah": person(
+        "Jonah Abernethy",
+        "jonah.a@example.com",
+        "555-555-0199",
+        "Boise, ID",
+        ("example.com/jonah",),
+        section(
+            "Education",
+            job(
+                "Snake River University",
+                "Bachelor of Business Administration, Finance",
+                "Boise, ID",
+                "/2025-12",
+                ("GPA: 3.44/4.0",),
+            ),
+        ),
+        section(
+            "Internships",
+            job(
+                "Treasure Valley Credit Union",
+                "Finance Intern",
+                "Boise, ID",
+                "2025-05/2025-08",
+                (),
+                (
+                    "Reconciled 1,200 transactions a week and wrote up the 3 most common posting errors",
+                    "Built a cash flow model that the lending team now updates each month",
+                ),
+            ),
+            job(
+                "Sawtooth Outfitters",
+                "Accounting Clerk",
+                "Ketchum, ID",
+                "2024-05/2024-08",
+                (),
+                ("Entered invoices for 85 suppliers with no late payments",),
+            ),
+        ),
+        section(
+            "Leadership and Activities",
+            job(
+                "Student Investment Club",
+                "Vice President",
+                "",
+                "2023-09/2025-05",
+                (),
+                ("Ran weekly meetings for 40 members",),
+            ),
+        ),
+        section("Honors", texts=("Dean's List, 2023 and 2024", "Gem State Scholarship, 2022")),
+        section(
+            "Skills",
+            skills=(
+                ("Software", "Excel; QuickBooks; Python"),
+                ("Languages", "Portuguese (conversational)"),
+            ),
+        ),
+    ),
 }

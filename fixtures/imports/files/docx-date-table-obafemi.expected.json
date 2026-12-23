@@ -1,6 +1,6 @@
 {
  "file": "docx-date-table-obafemi.docx",
- "split": "held-out",
+ "split": "dev",
  "columns": 1,
  "profile": {
   "name": "Obafemi Castellanos",

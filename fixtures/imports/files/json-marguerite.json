@@ -1,0 +1,73 @@
+{
+  "basics": {
+    "name": "Marguerite Tan-Holloway",
+    "label": "Applicant",
+    "email": "marguerite@example.com",
+    "phone": "(555) 555-0190",
+    "url": "https://example.com/marguerite",
+    "location": {
+      "city": "Savannah",
+      "region": "GA"
+    },
+    "summary": "Museum registrar with 12 years of collections experience, from small historic houses to a 90,000 object natural history collection."
+  },
+  "work": [
+    {
+      "startDate": "2018-02",
+      "name": "Telfair Marsh",
+      "position": "Senior Registrar",
+      "location": "Savannah, GA",
+      "highlights": [
+        "Track loans of 340 objects a year with 22 lending institutions",
+        "Moved the paper accession files into a searchable catalog with the help of 6 interns, finishing two months early"
+      ]
+    },
+    {
+      "startDate": "2013-06",
+      "endDate": "2018-01",
+      "name": "Oglethorpe and Daughters",
+      "position": "Collections Assistant",
+      "location": "Augusta, GA",
+      "highlights": [
+        "Packed and couriered fragile textiles for 9 traveling exhibitions"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "startDate": "2011-08",
+      "endDate": "2013-05",
+      "institution": "Coastal Georgia College",
+      "studyType": "Master of Arts",
+      "area": "Museum Studies"
+    },
+    {
+      "startDate": "2007-08",
+      "endDate": "2011-05",
+      "institution": "Peach State University",
+      "studyType": "Bachelor of Arts",
+      "area": "Art History",
+      "score": "3.6"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Systems",
+      "keywords": [
+        "TMS",
+        "PastPerfect",
+        "Excel"
+      ]
+    },
+    {
+      "name": "Handling",
+      "keywords": [
+        "Crating",
+        "Condition reports"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}

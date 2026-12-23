@@ -1,6 +1,6 @@
 {
  "file": "pdf-phrase-wilhelmina.pdf",
- "split": "held-out",
+ "split": "dev",
  "columns": 1,
  "profile": {
   "name": "Wilhelmina Oduya",
@@ -29,7 +29,7 @@
     {
      "organization": "Tabor Hill Elementary School",
      "title": "Fourth Grade Teacher",
-     "location": "Portland, OR",
+     "location": "",
      "dates": {
       "start": [
        2017,
@@ -48,7 +48,7 @@
     {
      "organization": "Willamette Reading Program",
      "title": "Literacy Tutor",
-     "location": "Salem, OR",
+     "location": "",
      "dates": {
       "start": [
        2015,
@@ -76,7 +76,7 @@
     {
      "organization": "Cascadia Teachers College",
      "title": "Master of Education",
-     "location": "Portland, OR",
+     "location": "",
      "dates": {
       "start": [
        2015,
@@ -94,7 +94,7 @@
     {
      "organization": "Umpqua College",
      "title": "Bachelor of Arts in History",
-     "location": "Eugene, OR",
+     "location": "",
      "dates": {
       "start": [
        2011,

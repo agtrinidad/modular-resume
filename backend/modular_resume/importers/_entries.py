@@ -161,7 +161,13 @@ def _read_header(group: Group) -> Header:
                 runs = _without(runs, dated[1].start, dated[1].end)
             for part in _parts(runs):
                 rest, place = split_place(part.text)
-                if not place and i > 0 and not header.place and _may_be_place(rest):
+                if (
+                    not place
+                    and i > 0
+                    and header.parts
+                    and not header.place
+                    and _may_be_place(rest)
+                ):
                     rest, place, header.place_guessed = "", rest, True
                 if place and not header.place:
                     header.place = place

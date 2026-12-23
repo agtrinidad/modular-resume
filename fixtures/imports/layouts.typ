@@ -147,6 +147,37 @@
     plain-kinds(s)
   }
 }
-#(("title-first": title-first, "left-dates": left-dates, "one-line": one-line,
+// Section names in the margin at the left, with everything else to the right of them.
+#let margin-heads() = {
+  text(21pt, weight: "bold", d.name)
+  block(d.contact.join(" | "))
+  for s in d.sections {
+    block(above: 1.6em, grid(columns: (100pt, 1fr), column-gutter: 12pt, strong(upper(s.title)), {
+      for e in s.entries {
+        row(strong(filled((e.title, e.org)).join(", ")), e.dates)
+        if e.loc != "" { block(spacing: 0.55em, emph(e.loc)) }
+        for x in e.details { block(spacing: 0.55em, x) }
+        bullets(e.bullets)
+        v(0.4em)
+      }
+      plain-kinds(s)
+    }))
+  }
+}
+// Dates open each entry; headings sit in shaded bands.
+#let dates-open() = {
+  align(right, text(20pt, d.name))
+  align(right, d.contact.join(" | "))
+  for s in d.sections {
+    block(above: 1.4em, below: 0.7em, fill: luma(225), width: 100%, inset: 3pt, strong(s.title))
+    for e in s.entries {
+      block(above: 1em, below: 0.5em, e.dates + ": " + strong(filled((e.title, e.org)).join(", ")) + if e.loc != "" { ", " + e.loc })
+      for x in e.details { block(spacing: 0.5em, x) }
+      bullets(e.bullets, mark: "▪")
+    }
+    plain-kinds(s, mark: "▪")
+  }
+}
+#(("margin-heads": margin-heads, "dates-open": dates-open, "title-first": title-first, "left-dates": left-dates, "one-line": one-line,
   "sidebar-left": () => sidebar(true), "sidebar-right": () => sidebar(false),
   "newspaper": newspaper, "two-right": two-right, "phrase": phrase).at(L))()
