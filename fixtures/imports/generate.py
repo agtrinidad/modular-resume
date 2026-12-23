@@ -81,11 +81,21 @@ DOCXS: list[tuple[str, str, str, str, str, int]] = [
     ("docx-styles-wilhelmina", "held-out", "wilhelmina", "styles", "season", 1),
     ("docx-three-tabs-jonah", "held-out", "jonah", "three-tabs", "MMM YYYY", 1),
     ("docx-three-tabs-marguerite", "dev", "marguerite", "three-tabs", "YYYY", 1),
+    ("docx-clauses-linnea", "dev", "linnea", "clauses", "MMMM YYYY", 1),
 ]
+# How the detail lines that name a part of a degree should be read.
+STUDY = {
+    "GPA": ("gpa", ""),
+    "Concentration": ("concentration", ""),
+    "Minor": ("minor", ""),
+    "Relevant Coursework": ("coursework", "Relevant Coursework"),
+    "Dissertation": ("thesis", "Dissertation"),
+    "Honors": ("honors", "Honors"),
+}
 JSONS = [("json-noor", "held-out", "noor"), ("json-tobias", "dev", "tobias"), ("json-yuki", "dev", "yuki"),
          ("json-callum", "dev", "callum"), ("json-ines", "dev", "ines"),
          ("json-saoirse", "held-out", "saoirse"), ("json-obafemi", "held-out", "obafemi"),
-         ("json-marguerite", "held-out", "marguerite")]  # fmt: skip
+         ("json-marguerite", "held-out", "marguerite"), ("json-linnea", "dev", "linnea")]  # fmt: skip
 
 
 def show_date(iso: str, style: str) -> str:
@@ -122,17 +132,37 @@ def expected_dates(dates: str, style: str) -> Data:
     return {"start": one(start), "end": one(end), "present": end == "now"}
 
 
+def split_study(details: list[str]) -> tuple[list[str], list[Data]]:
+    """(lines that stay details, parts of a degree)"""
+    rest, study = [], []
+    for line in details:
+        found = re.fullmatch(rf"({'|'.join(STUDY)})(?:: | in )(.+)", line)
+        if found:
+            kind, label = STUDY[found[1]]
+            study.append({"kind": kind, "label": label, "text": found[2]})
+        elif line.lower().endswith("cum laude"):
+            study.append({"kind": "honors", "label": "", "text": line})
+        else:
+            rest.append(line)
+    return rest, study
+
+
+def expected_entry(s: Data, e: Data, style: str) -> Data:
+    details, study = split_study(e["details"]) if s["title"] == "Education" else (e["details"], [])
+    return {
+        "organization": e["org"], "title": e["title"], "location": e["loc"],
+        "dates": expected_dates(e["dates"], style), "details": details, "study": study,
+        "status": "expected" if e.get("goal") else "not_stated", "bullets": e["bullets"],
+    }  # fmt: skip
+
+
 def expected(person: Data, style: str, *, caps: bool = False, headline: bool = False) -> Data:
     sections = []
     for s in person["sections"]:
         sections.append({
             "title": s["title"].upper() if caps else s["title"],
             "kind": s["kind"],
-            "entries": [
-                {"organization": e["org"], "title": e["title"], "location": e["loc"],
-                 "dates": expected_dates(e["dates"], style), "details": e["details"], "bullets": e["bullets"]}
-                for e in s["entries"]
-            ],
+            "entries": [expected_entry(s, e, style) for e in s["entries"]],
             "texts": s["texts"] + s["bullets"],
             "skills": s["skills"],
         })  # fmt: skip
@@ -382,6 +412,15 @@ def docx_entry(doc: Any, e: Data, layout: str, dates: str) -> None:
         )
         if loc:
             para(doc, (loc, ""))
+    elif layout == "clauses":  # what belongs to a degree continues its line
+        para(doc, (org, "b"), (f"\t{loc}", ""), tab=True)
+        minors = [d for d in e["details"] if d.startswith("Minor")]
+        rest = [d for d in e["details"] if d not in minors]
+        degree = join(join(title, *minors), *rest, sep=" | ")
+        para(doc, (degree, "i"), (f"\t{'' if e.get('goal') else dates}", ""), tab=True)
+        if e.get("goal"):
+            para(doc, (f"{e['goal']} {dates}", ""))
+        return
     elif layout == "soft-breaks":
         p = para(doc, (title or org, "b"))
         p.runs[0].add_break()
@@ -472,7 +511,8 @@ def make_json(person: Data) -> tuple[bytes, Data]:
                 row: Data = {"startDate": start, "endDate": "" if end == "now" else end}
                 label = {"organization": e["org"], "title": e["title"], "location": "",
                          "dates": expected_dates(e["dates"], "YYYY-MM"),
-                         "details": [], "bullets": e["bullets"]}  # fmt: skip
+                         "details": [], "study": [], "status": "not_stated",
+                         "bullets": e["bullets"]}  # fmt: skip
                 if key == "education":
                     study, _, area = e["title"].partition(" in ")
                     row |= {"institution": e["org"], "studyType": study, "area": area}
@@ -481,7 +521,7 @@ def make_json(person: Data) -> tuple[bytes, Data]:
                     gpa = [d for d in e["details"] if d.startswith("GPA: ")]
                     if gpa:
                         row["score"] = gpa[0].removeprefix("GPA: ")
-                    label["details"] = gpa
+                    label["study"] = split_study(gpa)[1]
                 else:
                     if key == "projects":
                         row["name"] = e["title"]

@@ -39,6 +39,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Care for up to 5 patients at a time in a 38-bed emergency department",
       "Chair the falls committee, which brought falls down from 9 to 3 a quarter",
@@ -61,6 +63,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Organized 14 vaccination events that reached 2,300 residents",
       "Wrote discharge instructions in plain language with a health literacy specialist"
@@ -89,9 +93,15 @@
       ],
       "present": false
      },
-     "details": [
-      "GPA: 3.7"
+     "details": [],
+     "study": [
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.7"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     },
     {
@@ -110,6 +120,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     }
    ],
@@ -136,6 +148,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Scheduled 45 volunteers across 3 weekly shifts"
      ]

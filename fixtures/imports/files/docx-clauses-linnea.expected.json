@@ -1,0 +1,150 @@
+{
+ "file": "docx-clauses-linnea.docx",
+ "split": "dev",
+ "columns": 1,
+ "profile": {
+  "name": "Linnea Brackwater",
+  "email": "linnea.b@example.com",
+  "phone": "(555) 555-0189",
+  "location": "Pittsburgh, PA",
+  "links": [
+   "example.com/linnea"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "Education",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Three Rivers University",
+     "title": "Master of Public Policy - Data Analytics",
+     "location": "Pittsburgh, PA",
+     "dates": {
+      "start": null,
+      "end": [
+       2027,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "study": [
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.77/4.33"
+      }
+     ],
+     "status": "expected",
+     "bullets": []
+    },
+    {
+     "organization": "Lakeshore College",
+     "title": "Bachelor of Arts in Economics",
+     "location": "Erie, PA",
+     "dates": {
+      "start": [
+       2017,
+       8
+      ],
+      "end": [
+       2021,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "study": [
+      {
+       "kind": "minor",
+       "label": "",
+       "text": "History and Physics"
+      },
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.8/4.0"
+      },
+      {
+       "kind": "honors",
+       "label": "",
+       "text": "Magna cum laude"
+      }
+     ],
+     "status": "not_stated",
+     "bullets": []
+    },
+    {
+     "organization": "Fernhill College",
+     "title": "Associate of Arts",
+     "location": "Dayton, OH",
+     "dates": {
+      "start": null,
+      "end": [
+       2017,
+       6
+      ],
+      "present": false
+     },
+     "details": [],
+     "study": [
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.5"
+      }
+     ],
+     "status": "not_stated",
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Experience",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Moss Agency",
+     "title": "Policy Analyst",
+     "location": "Pittsburgh, PA | Remote",
+     "dates": {
+      "start": [
+       2021,
+       6
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "study": [],
+     "status": "not_stated",
+     "bullets": [
+      "Wrote 14 briefs on housing rules for 3 county offices"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Skills",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Tools",
+     "items": [
+      "Python",
+      "SQL",
+      "Excel"
+     ]
+    }
+   ]
+  }
+ ]
+}

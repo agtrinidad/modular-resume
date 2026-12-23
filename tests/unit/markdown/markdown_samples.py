@@ -10,6 +10,7 @@ from modular_resume.schema import (
     DateRange,
     DocumentType,
     EntryContent,
+    EntryStatus,
     LayoutSettings,
     LetterBody,
     Link,
@@ -24,6 +25,8 @@ from modular_resume.schema import (
     ResolvedText,
     SectionKind,
     SkillContent,
+    StudyKind,
+    StudyPart,
     TextContent,
 )
 
@@ -123,7 +126,7 @@ def exported(doc: ResolvedDocument, **options) -> tuple[str, MarkdownRecord]:
 tricky = st.sampled_from(
     ["", "|", " | ", "{#b-ab12}", "\\", "\\\\", "- dash", "+", "# head", "#", "C#", "a #", "## x {#s-aaaa}",
      "> quote", "1. one", "12) x", "**bold:** a", "**b** c", "__init__", "Email: x", "Skills: a, b", "Dates:",
-     "Detail: GPA: 3", "---", "===", "***", "```", "~~~", "<!-- empty -->", "&amp;", "&#10;", "&#99999999999;",
+     "Detail: GPA: 3", "Minor: x", "GPA:", "---", "===", "***", "```", "~~~", "<!-- empty -->", "&amp;", "&#10;", "&#99999999999;",
      "&", " lead", "trail ", "two\nlines", "\n", "a\n\nb", "a\\\nb", "\n- x", "a\n  # b", "a\n• b", "• b", "R&D, ops",
      "snake_case_name", "[x](y)", "<b>x</b>", "\u00a0", "\u2028", "\r\n", "\t", "{", "{ #x", "{#", "\\{#b-ab12}",
      "é \u4e2d\u6587 \U0001f600", "to", "present", "x\\", "~~no~~", "\x00", "\x85", "format: modular-resume/1",
@@ -140,11 +143,20 @@ dates = st.builds(DateRange, start=date, end=date) | st.builds(
 )
 
 
+def studies(text: st.SearchStrategy[str]) -> st.SearchStrategy[list[StudyPart]]:
+    part = st.builds(
+        StudyPart, kind=st.sampled_from(StudyKind), label=st.just("") | text, text=text,
+        in_progress=st.booleans(),
+    )  # fmt: skip
+    return st.lists(part, max_size=3)
+
+
 def documents(text: st.SearchStrategy[str] = text) -> st.SearchStrategy[ResolvedDocument]:
     bullets = st.lists(st.builds(bullet, ids, text, text), max_size=3)
     content = st.fixed_dictionaries(
         {"organization": text, "title": text, "descriptor": text, "location": text, "dates": dates,
-         "url": text, "scope_line": text, "details": st.lists(text, max_size=2)}
+         "url": text, "scope_line": text, "details": st.lists(text, max_size=2),
+         "study": studies(text), "status": st.sampled_from(EntryStatus), "unfinished_wording": text}
     )  # fmt: skip
     entries = st.builds(lambda i, b, c: entry(i, b, **c), ids, bullets, content)
     skills = st.builds(

@@ -10,16 +10,21 @@ from ..schema import (
     FACT_FIELDS,
     DateRange,
     EntryCategory,
+    EntryStatus,
     MarkdownChange,
+    StudyPart,
 )
 from ._markdown_facts import changed_facts
 from ._markdown_items import ENTRY_FIELDS, Item, Value, shorten, show
 from ._markdown_readings import LINK, cut_origin, reads_as, same, squeeze
+from ._markdown_study import compare_study, described, is_claim_change
 from .worddiff import word_diff
 
+_SEVERAL = ("details", "study")  # one line for each
 _NAMES = {field: name for name, field in ENTRY_FIELDS.items()} | {
     "title": "Title", "organization": "Organization", "url": "Web address", "details": "Details",
-    "label": "Label", "items": "Skills",
+    "label": "Label", "items": "Skills", "status": "Status",
+    "unfinished_wording": "Wording for an unfinished degree",
 }  # fmt: skip
 
 
@@ -44,6 +49,7 @@ class Comparison:
     edits: list[tuple[str, Value]] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
     unread: list[Unread] = field(default_factory=list)
+    moved: bool = False
 
 
 def compare(returned: Returned, current: Item, original: Item | None) -> Comparison:
@@ -85,20 +91,25 @@ def compare_entry(returned: Returned, current: Item, original: Item | None) -> C
     _compare_heading(returned.passage.value, known, found)
     seen: dict[str, str] = {}
     details: list[str] = []
+    study: list[g.Passage] = []
     for p in returned.fields:
         name = ENTRY_FIELDS[p.name]
         if name == "details":
             details.append(p.value)
+        elif name == "study":
+            study.append(p)
         elif name in seen:
             found.unread.append(
                 Unread(g.plain(p.whole), f"The entry came back with more than one {p.name} line")
             )
         else:
             seen[name] = p.value
+    _compare_details(details, known, found)
+    _compare_study(study, current, original, found)
     for name in ENTRY_FIELDS.values():
-        if name == "details":
-            _compare_details(details, known, found)
-        elif seen.get(name):
+        if name in _SEVERAL:
+            continue
+        if seen.get(name):
             _compare_field(name, seen[name], known, found)
         elif show(known[-1].values[name]) and show(current.values[name]):
             found.missing.append(f"{_NAMES[name]} of '{current.label}'")
@@ -158,6 +169,17 @@ def _compare_field(name: str, raw: str, known: list[Item], found: Comparison) ->
             )
         elif all(category != x.values[name] for x in known):
             found.edits.append((name, category))
+    elif name == "status":
+        try:
+            status = g.read_status(g.plain(raw))
+        except ValueError:
+            choices = ", ".join(map(g.show_status, list(EntryStatus)[1:]))
+            found.unread.append(
+                Unread(f"Status: {g.plain(raw)}", f"This is not a status. Use one of: {choices}")
+            )
+            return
+        if all(status != (x.values[name] or EntryStatus.not_stated) for x in known):
+            found.edits.append((name, status.value))
     elif name == "url" and not any(reads_as(raw, str(x.values[name])) for x in known):
         address = _address(raw)
         if address is None:
@@ -173,6 +195,19 @@ def _compare_field(name: str, raw: str, known: list[Item], found: Comparison) ->
         _compare_text(name, raw, known, found)
 
 
+def _compare_study(
+    fields: list[g.Passage], current: Item, original: Item | None, found: Comparison
+) -> None:
+    result = compare_study(
+        fields, current.all_study, current.hidden, original.all_study if original else None
+    )
+    if result.parts is not None:
+        found.edits.append(("study", result.parts))
+    found.missing += [f"{described(p)} in '{current.label}'" for p in result.missing]
+    found.unread += [Unread(text, reason) for text, reason in result.unread]
+    found.moved = result.moved
+
+
 def _compare_details(raws: list[str], known: list[Item], found: Comparison) -> None:
     lists = [x.values["details"] for x in known]
     if not raws:
@@ -181,7 +216,7 @@ def _compare_details(raws: list[str], known: list[Item], found: Comparison) -> N
         return
     for texts in lists:
         assert isinstance(texts, list)  # noqa: S101  details are always a list
-        if len(raws) == len(texts) and all(map(reads_as, raws, texts)):
+        if len(raws) == len(texts) and all(map(reads_as, raws, map(str, texts))):
             return
     details = [text for text in map(g.plain, raws) if text]
     if details:
@@ -228,7 +263,7 @@ def _compare_skill(p: g.Passage, known: list[Item]) -> Comparison:
     for x in known:
         texts = x.values["items"]
         assert isinstance(texts, list)  # noqa: S101  items are always a list
-        if squeeze(", ".join(items)) == squeeze(", ".join(texts)):
+        if squeeze(", ".join(items)) == squeeze(show(texts)):
             return found
     if items:
         found.edits.append(("items", items))
@@ -258,8 +293,16 @@ def to_change(
     exported = original.values[name] if original else before
     stale = exported != before
     is_fact = current.kind == "e" and name in FACT_FIELDS
-    separator = "\n" if name == "details" else ", "
-    old, new = show(before, separator), show(after, separator)
+    separator = "\n" if name in _SEVERAL else ", "
+    shown = after
+    if name == "status":
+        before, shown, exported = (_status(x) for x in (before, after, exported))
+    if name == "study":
+        parts = _parts(after)
+        is_fact = is_claim_change(parts, current.all_study)
+        # The new value keeps the hidden parts, but nobody is asked about them.
+        shown = [p for p in parts if p.id not in current.hidden]
+    old, new = show(before, separator), show(shown, separator)
     if isinstance(after, DateRange):
         highlights, numbers = [x for x in (old, new) if x], True
     else:
@@ -272,7 +315,7 @@ def to_change(
         label=current.label,
         before=old,
         after=new,
-        value=after.model_dump(mode="json") if isinstance(after, DateRange) else after,
+        value=_plain_value(after),
         parts=word_diff(old, new),
         highlights=highlights,
         is_fact=is_fact,
@@ -281,6 +324,20 @@ def to_change(
         suspicious=suspicious,
         preselected=not (is_fact or numbers or highlights or stale or suspicious),
     )
+
+
+def _status(value: Value) -> str:
+    return g.show_status(EntryStatus(str(value))) if value else ""
+
+
+def _parts(value: Value) -> list[StudyPart]:
+    return [x for x in value if isinstance(x, StudyPart)] if isinstance(value, list) else []
+
+
+def _plain_value(value: Value) -> object:
+    if isinstance(value, DateRange):
+        return value.model_dump(mode="json")
+    return [p.model_dump(mode="json") for p in _parts(value)] or value
 
 
 def quoted(text: str) -> str:

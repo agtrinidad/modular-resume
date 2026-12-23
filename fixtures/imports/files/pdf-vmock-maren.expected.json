@@ -29,10 +29,20 @@
       ],
       "present": false
      },
-     "details": [
-      "GPA: 3.91/4.0",
-      "Concentration: Applied Economics"
+     "details": [],
+     "study": [
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.91/4.0"
+      },
+      {
+       "kind": "concentration",
+       "label": "",
+       "text": "Applied Economics"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     },
     {
@@ -47,9 +57,15 @@
       ],
       "present": false
      },
-     "details": [
-      "Minor in Statistics"
+     "details": [],
+     "study": [
+      {
+       "kind": "minor",
+       "label": "",
+       "text": "Statistics"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     }
    ],
@@ -82,6 +98,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Built a weekly dashboard in SQL and Tableau that 14 caseworkers use to plan home visits, replacing a set of 6 spreadsheets that had to be merged by hand",
       "Interviewed 32 tenants and turned their feedback into 5 changes to the intake form",
@@ -104,6 +122,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Reviewed 48 vendor contracts for compliance and flagged 7 with missing insurance records for follow-up by the legal team before renewal",
       "Drafted 3 briefing memos on procurement reform"
@@ -130,6 +150,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Mapped walking distance to 1,900 stops in Python to show where shelters are missing"
      ]

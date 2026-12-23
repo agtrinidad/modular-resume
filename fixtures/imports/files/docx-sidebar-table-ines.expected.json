@@ -54,6 +54,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Redesigned the subscriber checkout and measured a 12 percent lift in completed orders",
       "Ran 24 usability sessions with readers aged 60 and older"
@@ -75,6 +77,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Produced brand guidelines for 9 small businesses",
       "Set up a shared component library used by 4 designers"
@@ -104,6 +108,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     }
    ],

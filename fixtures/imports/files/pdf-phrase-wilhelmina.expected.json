@@ -39,6 +39,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Teach reading, math and science to classes of 26 to 29 students",
       "Raised the share of students reading at grade level from 54 to 71 percent over two years",
@@ -61,6 +63,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Tutored 18 students each week and shared progress notes with families"
      ]
@@ -89,6 +93,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     },
     {
@@ -107,6 +113,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     }
    ],

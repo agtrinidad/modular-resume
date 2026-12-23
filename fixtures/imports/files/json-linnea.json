@@ -1,0 +1,59 @@
+{
+  "basics": {
+    "name": "Linnea Brackwater",
+    "label": "Applicant",
+    "email": "linnea.b@example.com",
+    "phone": "(555) 555-0189",
+    "url": "https://example.com/linnea",
+    "location": {
+      "city": "Pittsburgh",
+      "region": "PA"
+    }
+  },
+  "education": [
+    {
+      "endDate": "2027-05",
+      "institution": "Three Rivers University",
+      "studyType": "Master of Public Policy - Data Analytics",
+      "score": "3.77/4.33"
+    },
+    {
+      "startDate": "2017-08",
+      "endDate": "2021-05",
+      "institution": "Lakeshore College",
+      "studyType": "Bachelor of Arts",
+      "area": "Economics",
+      "score": "3.8/4.0"
+    },
+    {
+      "endDate": "2017-06",
+      "institution": "Fernhill College",
+      "studyType": "Associate of Arts",
+      "score": "3.5"
+    }
+  ],
+  "work": [
+    {
+      "startDate": "2021-06",
+      "name": "Moss Agency",
+      "position": "Policy Analyst",
+      "location": "Pittsburgh, PA | Remote",
+      "highlights": [
+        "Wrote 14 briefs on housing rules for 3 county offices"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Tools",
+      "keywords": [
+        "Python",
+        "SQL",
+        "Excel"
+      ]
+    }
+  ],
+  "meta": {
+    "version": "v1.0.0"
+  }
+}

@@ -33,9 +33,15 @@
       ],
       "present": false
      },
-     "details": [
-      "Dissertation: Seed dispersal by small mammals in fragmented longleaf pine forests"
+     "details": [],
+     "study": [
+      {
+       "kind": "thesis",
+       "label": "Dissertation",
+       "text": "Seed dispersal by small mammals in fragmented longleaf pine forests"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     },
     {
@@ -53,9 +59,15 @@
       ],
       "present": false
      },
-     "details": [
-      "Honors: Summa cum laude"
+     "details": [],
+     "study": [
+      {
+       "kind": "honors",
+       "label": "Honors",
+       "text": "Summa cum laude"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     }
    ],
@@ -79,6 +91,8 @@
       "present": true
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Lead a 3-year field study of rodent movement across 26 forest fragments, coordinating the work of 2 graduate students and 5 seasonal technicians",
       "Developed an open source R package for camera trap data that has been downloaded 1,400 times",
@@ -101,6 +115,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Collected and genotyped 780 tissue samples from live-trapped mice over four field seasons",
       "Built hierarchical models of dispersal distance in Stan and compared them against simulated data",
@@ -131,6 +147,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Taught 3 weekly lab sections of 24 students and rewrote the lab manual to use reproducible examples",
       "Held review sessions before each exam"

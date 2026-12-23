@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from ..json_study import KEY, standard, write_extra
 from ..schema import (
     EntryCategory,
     ExportedFile,
@@ -48,7 +49,10 @@ def from_json(text: str) -> ResolvedDocument:
 
 
 def to_json_resume(document: ResolvedDocument) -> dict[str, Any]:
-    """Maps to JSON Resume 1.0. Section titles, layout and letters have no place there."""
+    """Maps to JSON Resume 1.0. Section titles, layout and letters have no place there.
+
+    See `json_study` for what a degree keeps under a key of its own.
+    """
     root: dict[str, Any] = {
         "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json"
     }
@@ -59,6 +63,7 @@ def to_json_resume(document: ResolvedDocument) -> dict[str, Any]:
     for section in document.sections:
         for entry in section.entries:
             key, row = _entry(entry)
+            row |= _filled({KEY: write_extra(entry.content, [b.text for b in entry.bullets])})
             root.setdefault(key, []).append(row)
         for skill in section.skills:
             row = {"name": skill.content.label, "keywords": skill.content.items}
@@ -101,16 +106,7 @@ def _entry(entry: ResolvedEntry) -> tuple[str, dict[str, Any]]:
     day = _iso(c.dates.end or c.dates.start)
     match c.category:
         case EntryCategory.education:
-            gpa = next((d for d in c.details if d.upper().startswith("GPA:")), "")
-            others = [d for d in c.details if d != gpa]
-            row = {
-                "institution": c.organization,
-                "studyType": title,
-                "score": gpa[4:].strip(),
-                "courses": [*others, *highlights],
-                "url": c.url,
-                **span,
-            }
+            row = {"institution": c.organization, **standard(c), "url": c.url, **span}
             return "education", _filled(row)
         case EntryCategory.award:
             row = {"title": title, "awarder": c.organization, "date": day, **single}

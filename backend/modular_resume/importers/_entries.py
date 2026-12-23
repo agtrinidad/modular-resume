@@ -6,14 +6,33 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
-from ..schema import DateRange, EntryCategory, EntryContent, ImportEntry
+from ..schema import (
+    DateRange,
+    EntryCategory,
+    EntryContent,
+    EntryStatus,
+    ImportEntry,
+    StudyPart,
+)
 from ._dates import FoundDate, find_date
-from ._fields import DETAIL, is_place, org_score, split_place, title_score
+from ._fields import (
+    DETAIL,
+    has_degree,
+    is_place,
+    join_places,
+    org_score,
+    split_place,
+    title_score,
+)
 from ._lines import Cell, Line, Run, clean
+from ._study import opens_with_part, read_line, take_parts
 
 LONGEST_HEADER = 110
 _SPLIT = re.compile(r"\s+[|•·\u2013\u2014-]\s+|\s*\|\s*")
 _EDGES = " :,|•·\u2013\u2014-"
+
+# The words stay in the title, and say that the degree is not finished.
+_STUDYING = re.compile(r"\b(?:candidate|pursuing)\b", re.IGNORECASE)
 
 _CATEGORIES = [
     (EntryCategory.project, r"project"),  # before education: 'Academic Projects'
@@ -65,7 +84,20 @@ class Draft:
 Joined = tuple[str, list[Line]]
 
 
-def group_lines(items: list[Joined]) -> tuple[list[Group], list[Line]]:
+def _only_a_goal(line: Line) -> bool:
+    """'Expected graduation: May 2027' alone on its line is the date of the degree above."""
+    found = line_date(line)
+    if found is None or found[1].status is not EntryStatus.expected:
+        return False
+    at, date = found
+    text = line.cells[at].text
+    rest = text[: date.start] + text[date.end :]
+    return not (rest.strip(_EDGES + "().") or any(c.text for c in line.cells if c.text != text))
+
+
+def group_lines(
+    items: list[Joined], category: EntryCategory = EntryCategory.other
+) -> tuple[list[Group], list[Line]]:
     """Splits logical lines into entries. Also returns bullets that precede any entry."""
     groups: list[Group] = []
     strays: list[Line] = []
@@ -76,9 +108,11 @@ def group_lines(items: list[Joined]) -> tuple[list[Group], list[Line]]:
                 groups[-1].bullets.append((text, lines))
             else:
                 strays.extend(lines)
-        elif not groups or _starts_entry(line, groups[-1]):
+        elif not groups or (
+            not _continues_entry(line, groups[-1], category) and _starts_entry(line, groups[-1])
+        ):
             groups.append(Group(header=_unwrap(lines)))
-        elif groups[-1].bullets:
+        elif groups[-1].bullets and not _only_a_goal(line):
             groups[-1].trailing.extend(lines)
         else:
             groups[-1].header.extend(_unwrap(lines))
@@ -102,6 +136,20 @@ def _unwrap(lines: list[Line]) -> list[Line]:
     return found
 
 
+def _continues_entry(line: Line, group: Group, category: EntryCategory) -> bool:
+    if _only_a_goal(line):
+        # Where dates are printed above each entry, this one opens the next entry.
+        return not _is_only_a_date(group.header[0])
+    return category is EntryCategory.education and opens_with_part(line.text)
+
+
+def _is_only_a_date(line: Line) -> bool:
+    found = find_date(line.text)
+    return found is not None and not (line.text[: found.start] + line.text[found.end :]).strip(
+        _EDGES + "()."
+    )
+
+
 def _starts_entry(line: Line, group: Group) -> bool:
     dated = line_date(line) is not None
     detail = bool(DETAIL.match(line.text)) and not dated
@@ -122,7 +170,7 @@ def parse_section(
     title: str, groups: list[Group], join: Callable[[list[Line]], tuple[str, bool]]
 ) -> list[Draft]:
     category = category_for(title)
-    read = [_read_header(g) for g in groups]
+    read = [_read_header(g, category) for g in groups]
     # Layout is consistent within a section, so clear entries settle the unclear ones.
     margin = sum(_order(h.parts[0].text, h.parts[1].text) for h in read if len(h.parts) > 1)
     drafts: list[Draft] = []
@@ -139,14 +187,24 @@ class Header:
     place_guess: Part | None = None  # right-hand text that may be a place or a title
     date: FoundDate | None = None
     details: list[list[Line]] = field(default_factory=list)
+    asides: list[str] = field(default_factory=list)  # labelled text found between the fields
+    study: list[StudyPart] = field(default_factory=list)
+    status: EntryStatus = EntryStatus.not_stated
 
 
-def _read_header(group: Group) -> Header:
+def _read_header(group: Group, category: EntryCategory) -> Header:
     header = Header()
+    degree = category is EntryCategory.education
     for line in group.header:
         dated = line_date(line) if header.date is None else None
+        if degree and dated and opens_with_part(line.cells[dated[0]].text):
+            dated = None  # 'Minor in Music, expected May 2025' dates the minor
+        if header.date is not None and _only_a_goal(line):
+            header.status = EntryStatus.expected
+            header.details.append([line])
+            continue
         detail = DETAIL.match(line.text) and dated is None
-        full = len(header.parts) >= 2 and dated is None and not is_place(line.text)
+        full = len(header.parts) >= 2 and dated is None and not _is_places(line)
         prose = len(line.text) > LONGEST_HEADER and dated is None
         if prose or (header.parts and (detail or full)):
             if line.wrapped and header.details:
@@ -160,10 +218,17 @@ def _read_header(group: Group) -> Header:
                 header.date = dated[1]
                 runs = _without(runs, dated[1].start, dated[1].end)
             pieces = _parts(runs)
-            if header.parts and dated is None and _is_one_phrase(line, pieces):
+            clauses = degree and any(read_line(p.text)[1] for p in pieces)
+            if header.parts and dated is None and not clauses and _is_one_phrase(line, pieces):
                 # 'Master of Public Policy - Data Analytics' under a school is one title.
                 pieces = [Part(clean(line.text), pieces[0].style)]
+            elif degree:
+                pieces = _join_degree(pieces, clean("".join(r.text for r in runs)))
             for part in pieces:
+                if degree:
+                    part = _without_study(part, header)
+                    if not part.text:
+                        continue
                 rest, place = split_place(part.text)
                 if (
                     not place
@@ -175,6 +240,8 @@ def _read_header(group: Group) -> Header:
                     header.place_guess = header.place_guess or part
                 if place and not header.place:
                     header.place = place
+                elif place and not rest:
+                    header.place = join_places(header.place, place, cell.text)
                 else:
                     rest = part.text
                 if rest:
@@ -185,6 +252,43 @@ def _read_header(group: Group) -> Header:
     else:
         header.place_guess = None
     return header
+
+
+def _is_places(line: Line) -> bool:
+    pieces = [p for c in line.cells for p in _SPLIT.split(c.text) if p.strip()]
+    return bool(pieces) and all(map(is_place, pieces))
+
+
+def _join_degree(pieces: list[Part], source: str) -> list[Part]:
+    """'Master of Public Policy - Data Analytics': a field of study is no school."""
+    found: list[Part] = []
+    for part in pieces:
+        above = found[-1] if found else None
+        if above and has_degree(above.text) and not _names_itself(part.text):
+            between = re.escape(above.text) + r"\s+[\u2013\u2014-]\s+" + re.escape(part.text)
+            joined = re.search(between, source)
+            if joined:
+                found[-1] = Part(joined.group(), above.style)
+                continue
+        found.append(part)
+    return found
+
+
+def _names_itself(text: str) -> bool:
+    return bool(org_score(text) or split_place(text)[1] or read_line(text)[1])
+
+
+def _without_study(part: Part, header: Header) -> Part:
+    """Moves clauses such as ', Minor in Music' out of a field, and labelled text beside it."""
+    if re.fullmatch(r"\(?in progress\)?", part.text, re.IGNORECASE):
+        header.status = EntryStatus.expected
+        return Part("", part.style)
+    text, found = take_parts(part.text)
+    header.study += found
+    if text and DETAIL.match(text) and not org_score(text) and not has_degree(text):
+        header.asides.append(text)
+        text = ""
+    return Part(text, part.style)
 
 
 def _is_one_phrase(line: Line, pieces: list[Part]) -> bool:
@@ -289,6 +393,7 @@ def _entry(
     join: Callable[[list[Line]], tuple[str, bool]],
 ) -> Draft:
     uncertain: set[str] = set()
+    degree = category is EntryCategory.education
     organization = title = ""
     org_style = title_style = None
     parts, extra = header.parts, header.parts[2:]
@@ -316,6 +421,11 @@ def _entry(
     elif parts and category is EntryCategory.project and not any(org_score(p.text) for p in parts):
         # 'Trail Finder | Python, Flask' names a project and its tools, not an employer.
         title, title_style, extra = parts[0].text, parts[0].style, parts[1:]
+    elif degree and (pair := _school_and_degree(parts)):
+        org, role = pair
+        organization, title = org.text, role.text
+        org_style, title_style = org.style, role.style
+        extra = [p for p in parts if p is not org and p is not role]
     elif parts:
         lead = _order(parts[0].text, parts[1].text)
         if lead == 0:
@@ -324,12 +434,19 @@ def _entry(
         org, role = (parts[0], parts[1]) if lead >= 0 else (parts[1], parts[0])
         organization, title = org.text, role.text
         org_style, title_style = org.style, role.style
-    details = [p.text for p in extra]
+        if degree and not org_score(organization):
+            uncertain.add("organization")
+    details = [*(p.text for p in extra), *header.asides]
     if details:
         uncertain.add("details")
+    study = list(header.study)
     for lines in [*header.details, *_paragraphs(group.trailing)]:
         text, guessed = join(lines)
-        details.append(text)
+        if degree:
+            text, found = read_line(text)
+            study += found
+        if text:
+            details.append(text)
         if guessed:
             uncertain.add("details")
     if header.place_guess:
@@ -338,6 +455,17 @@ def _entry(
         uncertain.add("dates")
     elif not header.date.is_range and category in (EntryCategory.work, EntryCategory.volunteering):
         uncertain.add("dates")  # one date on a job could be its start or its end
+    status = header.date.status if header.date else EntryStatus.not_stated
+    if status is EntryStatus.not_stated:
+        status = header.status
+    if degree and status is EntryStatus.not_stated and _STUDYING.search(title):
+        status = EntryStatus.expected
+    if study:
+        uncertain.add("study")
+        if not title:
+            uncertain.add("title")
+    if status is not EntryStatus.not_stated:
+        uncertain.add("status")
     bullets = []
     for _, lines in group.bullets:
         text, guessed = join(lines)
@@ -353,6 +481,8 @@ def _entry(
                 location=place,
                 dates=header.date.dates if header.date else DateRange(),
                 details=details,
+                study=study,
+                status=status,
             ),
             bullets=bullets,
             source_lines=sorted(group.used),
@@ -362,6 +492,13 @@ def _entry(
         org_style=org_style,
         dropped_season=bool(header.date and header.date.season),
     )
+
+
+def _school_and_degree(parts: list[Part]) -> tuple[Part, Part] | None:
+    """The two fields when each names itself, whatever stands between them."""
+    school = next((p for p in parts if org_score(p.text) > 0 and not has_degree(p.text)), None)
+    title = next((p for p in parts if has_degree(p.text)), None)
+    return (school, title) if school and title else None
 
 
 def _paragraphs(lines: list[Line]) -> list[list[Line]]:

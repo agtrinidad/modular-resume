@@ -9,6 +9,10 @@ A document is a list of blocks. Each logical line is one of:
     - bullet {#b-ab12}              '- text | origin' when the bullet names where it is from
     **Label:** one, two {#k-ab12}   a skill line; 'Skills: one, two' when it has no label
     Field: value                    only the names in PROFILE_FIELDS, ENTRY_FIELDS, LETTER_FIELDS
+    Minor: text                     a part of a degree, one line each, in printed order. Any name in
+                                    STUDY_FIELDS, 'Minor in progress: text' while it is under way,
+                                    and 'Concentration: Track | text' when the user has another word
+    Status: expected                or completed or not completed. Left out when nothing is stated
     ---                             the cover letter follows
     anything else                   a paragraph {#t-ab12}
 
@@ -27,7 +31,7 @@ import re
 from collections.abc import Collection, Iterable
 from typing import Literal, NamedTuple
 
-from .schema import DateRange, PartialDate
+from .schema import DateRange, EntryStatus, PartialDate, StudyKind, StudyPart
 
 FORMAT = "modular-resume/1"
 EMPTY = "<!-- empty -->"
@@ -35,7 +39,18 @@ LETTER_RULE = "---"
 NOTICE = "> Keep the marker in braces at the end of each line, such as {#b-ab12}, so that edits can be matched."
 
 PROFILE_FIELDS = ("Headline", "Email", "Phone", "Location", "Link")
-ENTRY_FIELDS = ("Category", "Dates", "Descriptor", "Location", "URL", "Scope", "Detail")
+_STUDY_NAMES = {kind: kind.value.capitalize() for kind in StudyKind} | {
+    StudyKind.gpa: "GPA",
+    StudyKind.other: "Other study",
+}
+# Name to (kind, in progress)
+STUDY_FIELDS = {name: (kind, False) for kind, name in _STUDY_NAMES.items()} | {
+    f"{name} in progress": (kind, True) for kind, name in _STUDY_NAMES.items()
+}
+ENTRY_FIELDS = (
+    "Category", "Dates", "Status", "Unfinished wording", "Descriptor", "Location", "URL", "Scope",
+    "Detail", *STUDY_FIELDS,
+)  # fmt: skip
 LETTER_FIELDS = ("Date", "To", "Salutation", "Closing")
 SKILLS_FIELD = "Skills"
 FIELDS = frozenset((*PROFILE_FIELDS, *ENTRY_FIELDS, *LETTER_FIELDS, SKILLS_FIELD))
@@ -103,6 +118,15 @@ def _edges(line: str) -> str:
 
 def field(name: str, value: str) -> str:
     return f"{name}: {value}" if value else f"{name}:"
+
+
+def study_name(part: StudyPart) -> str:
+    return _STUDY_NAMES[part.kind] + (" in progress" if part.in_progress else "")
+
+
+def study_line(part: StudyPart) -> str:
+    label = f"{escape(part.label)} | " if part.label else ""
+    return field(study_name(part), (label + escape(part.text)).rstrip())
 
 
 def heading(level: int, *parts: str) -> str:
@@ -234,6 +258,25 @@ def split_pair(value: str) -> tuple[str, str]:
     first = first.strip(" ")
     second = unescape(rest[0].strip(" ")) if rest else ""
     return "" if first == EMPTY else unescape(first), second
+
+
+def read_study(name: str, value: str) -> StudyPart:
+    """`name` is one of STUDY_FIELDS. The part gets a new id."""
+    kind, in_progress = STUDY_FIELDS[name]
+    first, *rest = split_unescaped(value, "|")
+    label = unescape(first.strip(" ")) if rest else ""
+    # Only the first bar counts, so one that lost its escape stays in the text.
+    text = unescape("|".join(rest).strip(" ") if rest else value)
+    return StudyPart(kind=kind, label=label, text=text, in_progress=in_progress)
+
+
+def show_status(status: EntryStatus) -> str:
+    return status.value.replace("_", " ")
+
+
+def read_status(value: str) -> EntryStatus:
+    """Raises ValueError for a word that is not a status."""
+    return EntryStatus(value.strip().casefold().replace(" ", "_"))
 
 
 def split_skill_items(value: str) -> list[str]:

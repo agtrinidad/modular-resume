@@ -32,10 +32,20 @@
       ],
       "present": false
      },
-     "details": [
-      "GPA: 3.92/4.0",
-      "Relevant Coursework: Transportation Finance, Land Use Law, Spatial Statistics"
+     "details": [],
+     "study": [
+      {
+       "kind": "gpa",
+       "label": "",
+       "text": "3.92/4.0"
+      },
+      {
+       "kind": "coursework",
+       "label": "Relevant Coursework",
+       "text": "Transportation Finance, Land Use Law, Spatial Statistics"
+      }
      ],
+     "status": "not_stated",
      "bullets": []
     },
     {
@@ -54,6 +64,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": []
     }
    ],
@@ -80,6 +92,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Compared 4 route options for a crosstown bus and briefed the board on cost and ridership"
      ]
@@ -100,6 +114,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Prepared drawings and quantity estimates for 12 culvert replacements across three rural counties",
       "Answered contractor questions within one business day"
@@ -129,6 +145,8 @@
       "present": false
      },
      "details": [],
+     "study": [],
+     "status": "not_stated",
      "bullets": [
       "Scored 800 blocks by missing sidewalk length and distance to schools"
      ]

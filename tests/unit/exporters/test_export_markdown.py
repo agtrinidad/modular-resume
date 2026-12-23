@@ -17,6 +17,7 @@ from modular_resume.schema import (
     DateRange,
     DocumentType,
     EntryContent,
+    EntryStatus,
     ExportFormat,
     LayoutSettings,
     LetterBody,
@@ -31,6 +32,8 @@ from modular_resume.schema import (
     ResolvedText,
     SectionKind,
     SkillContent,
+    StudyKind,
+    StudyPart,
     TextContent,
 )
 
@@ -76,7 +79,7 @@ def carried(document: ResolvedDocument, aliases: dict[str, str]) -> dict:
 
 
 def _facts(c: EntryContent) -> dict:
-    return c.model_dump(exclude={"kind"}, mode="json")
+    return c.model_dump(exclude={"kind": True, "study": {"__all__": {"id"}}}, mode="json")
 
 
 def read(text: str) -> dict:
@@ -127,8 +130,13 @@ def read(text: str) -> dict:
                 entry[0]["details"].append(value)
             elif b.name == "Dates":
                 entry[0]["dates"] = g.read_dates(value).model_dump()
+            elif b.name == "Status":
+                entry[0]["status"] = g.read_status(value).value
+            elif b.name in g.STUDY_FIELDS:
+                part = g.read_study(b.name, b.value)
+                entry[0]["study"].append(part.model_dump(exclude={"id"}, mode="json"))
             else:
-                key = {"Scope": "scope_line"}.get(b.name, b.name.lower())
+                key = {"Scope": "scope_line"}.get(b.name, b.name.lower().replace(" ", "_"))
                 entry[0][key] = value
         elif b.kind == "field" and b.name == "Link":
             profile["Link"].append(g.split_pair(b.value))
@@ -176,6 +184,14 @@ entries = st.builds(
     content=st.builds(
         EntryContent, organization=text, title=text, descriptor=text, location=text, dates=dates,
         url=text, scope_line=text, details=st.lists(text, max_size=2),
+        status=st.sampled_from(EntryStatus), unfinished_wording=text,
+        study=st.lists(
+            st.builds(
+                StudyPart, kind=st.sampled_from(StudyKind), label=st.just("") | text, text=text,
+                in_progress=st.booleans(),
+            ),
+            max_size=3,
+        ),
     ),
     bullets=bullets,
 )  # fmt: skip
