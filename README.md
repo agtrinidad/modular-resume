@@ -33,7 +33,7 @@ The app runs until you press Ctrl+C or choose Quit. Starting it again while it r
 
 Import a resume you already have (PDF, DOCX, Markdown or JSON Resume), load the made-up sample, or start blank.
 
-## What it does today
+## Current features
 
 - **Import** a resume and review what was found before anything is saved.
 - **Edit** with a live page beside you. An edit changes only the document you are in until you choose "Update everywhere".
@@ -47,13 +47,13 @@ Import a resume you already have (PDF, DOCX, Markdown or JSON Resume), load the 
 - **Copy for AI** gives you Markdown to paste elsewhere, without contact details unless you ask for them. Paste the edited text back, and accept or refuse each change.
 - **Back up**, restore or erase everything from Settings.
 
-Planned next: cover letters, long CVs, LinkedIn text and Word export.
+Planned: cover letters, long CVs, LinkedIn text and Word export.
 
 ## Your data
 
 Your library lives in your user data folder, printed when the app starts. It is outside this repository. Backups are not encrypted, so store them somewhere private. The server listens only on your own machine and refuses requests from other websites.
 
-## Limits worth knowing
+## Limitations
 
 - Import reads layout by rules, so check the review screen. Scanned PDFs are not supported.
 - The bundled fonts do not cover Chinese, Japanese, Korean, Arabic or Hebrew.
@@ -66,4 +66,4 @@ See [CLAUDE.md](CLAUDE.md) for the module rules and commands, [DESIGN.md](DESIGN
 
 ## License
 
-MIT. Bundled fonts keep their own open licenses, stored beside them. This project is independent and is not affiliated with VMock or any other resume service.
+MIT. Bundled fonts keep their own open licenses, stored beside them. This project is independent and is not affiliated with any particular resume service.
