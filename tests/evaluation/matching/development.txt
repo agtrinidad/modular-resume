@@ -1,0 +1,444 @@
+Fictional postings used to tune the extractor. scoring.py explains the format.
+
+=== county policy analyst, mid level, markdown headings
+## Policy Analyst II
+
+Larch County, Office of Budget and Performance
+
+### About Larch County
+Larch County serves 410,000 residents. Our staff run Medicaid enrollment, SNAP outreach and grant writing workshops.
+
+### What you'll do
+- Conduct policy analysis and draft policy briefs for the county executive
+- Lead program evaluation of human services programs, using Stata or R
+- Work with agency staff on performance measurement and budget forecasting
+- Present findings to elected officials and community members
+
+### What you bring
+- Master's degree in public policy, economics or a related field
+- 3+ years of experience with regression analysis, survey design, and cost-benefit analysis
+- Knowledge of state procurement rules and intergovernmental relations
+- Proficiency in Microsoft Excel and Tableau
+- Ability to excel in a fast-paced environment
+
+### Benefits
+- Pension, dental and vision
+- Tuition help for project management certificates
+
+### Equal opportunity
+Larch County does not discriminate on the basis of race, age or disability.
+--- terms
+policy analysis
+policy briefs | policy brief
+program evaluation
+Stata
+R
+performance measurement
+budget forecasting | forecasting
+regression analysis | regression
+survey design
+cost-benefit analysis
+state procurement rules | procurement
+intergovernmental relations
+Microsoft Excel | Excel
+Tableau
+human services
+--- resume
+Evaluated programs and wrote a policy brief on bus fares
+Built a regression in R to forecast ridership
+R. Alder Fellowship recipient, chosen to excel in public service
+Skills: Excel, Stata, survey design
+Drafted cost benefit analyses for two road projects
+--- matches
+policy briefs: 1
+R: 2
+Microsoft Excel: 4
+Stata: 4
+survey design: 4
+cost-benefit analysis: 5
+regression analysis: 2
+
+=== data engineer, senior, one flat block
+Senior Data Engineer Copperleaf Freight is hiring a senior data engineer to own our pipelines. About the role You will design ETL pipelines in Python and SQL, move batch jobs to Apache Airflow, and maintain our Snowflake warehouse. You will partner with product and finance. Requirements: 6+ years of data engineering experience. Strong knowledge of data modeling, dbt, and Spark. Experience with AWS (S3, Redshift, Lambda) and Terraform. Java or Scala a plus; JavaScript is not needed. Comfort with Git and CI/CD. Go above and beyond for your teammates. Benefits: Health coverage, 401(k) match, and a yearly budget for SQL courses. How to apply: Send a resume to jobs@example.com with "Kafka" in the subject line. Copperleaf Freight is an equal opportunity employer.
+--- terms
+ETL pipelines | ETL
+Python
+SQL
+Apache Airflow | Airflow
+Snowflake
+data engineering
+data modeling
+dbt
+Spark
+AWS
+S3
+Redshift
+Lambda
+Terraform
+Java
+Scala
+Git
+CI/CD
+data pipelines
+data warehouse
+--- resume
+Moved 40 nightly jobs from cron to Airflow, cutting failures in half
+Wrote front-end pages in JavaScript and TypeScript
+Modeled data for a Redshift warehouse on Amazon Web Services
+Tools: Python, PostgreSQL, Git, Go
+Sparked a book club; airflow studies in a wind tunnel
+--- matches
+Apache Airflow: 1
+AWS: 3
+Redshift: 3
+Python: 4
+Git: 4
+
+=== front-end developer, entry level, title case headings without colons
+Junior Front End Developer
+Tidepool Tickets
+
+The Role
+You will build pages for our ticketing site with React and TypeScript. You will fix bugs, write unit tests, and join code reviews.
+
+Must Haves
+HTML, CSS and JavaScript
+Familiarity with REST APIs and responsive design
+Some exposure to Node.js
+
+Nice To Haves
+Next.js, GraphQL, Jest
+Web accessibility (WCAG)
+
+What We Offer
+Remote work
+Health insurance
+A learning budget for Python or Go courses
+
+Our Values
+We react quickly, we go together, and we access help when we need it.
+--- terms
+React
+TypeScript
+unit tests | unit testing
+code reviews | code review
+HTML
+CSS
+JavaScript
+REST APIs
+responsive design
+Node.js
+Next.js
+GraphQL
+Jest
+Web accessibility | accessibility
+WCAG
+--- resume
+Built a React.js storefront and a RESTful API in NodeJS
+Reviewed code and wrote Java unit tests
+Learned to react to outages quickly
+Skills: HTML5, CSS3, Javascript
+--- matches
+React: 1
+REST APIs: 1
+Node.js: 1
+unit tests: 2
+HTML: 4
+CSS: 4
+JavaScript: 4
+
+=== registered nurse, bullets and caps headings
+REGISTERED NURSE - MEDICAL SURGICAL UNIT
+Night shift, full time
+
+ESSENTIAL DUTIES
+* Provide direct patient care for up to five patients
+* Administer medications and start IV therapy
+* Complete patient assessments and care plans, and chart in Epic
+* Give patient education at discharge
+
+QUALIFICATIONS
+* Active RN license
+* BLS certification required; ACLS preferred
+* One year of acute care experience
+* Knowledge of infection control and wound care
+
+COMPENSATION
+$38 to $52 an hour, plus shift differential, CPR classes and case management training.
+
+EEO STATEMENT
+Alder Bay Hospital is an equal opportunity employer.
+--- terms
+patient care | direct patient care
+medication administration
+IV therapy
+patient assessments | patient assessment
+care plans | care planning
+Epic
+patient education
+RN license | RN
+BLS certification | BLS
+ACLS
+acute care
+infection control
+wound care
+discharge planning
+--- resume
+Cared for six patients a night on an acute care floor
+Started IVs and dressed wounds
+Epic journey: hiked the coast trail
+Certified in Basic Life Support and Advanced Cardiac Life Support
+Charted 20 patient assessments a shift in Epic
+--- matches
+acute care: 1
+BLS certification: 4
+ACLS: 4
+patient assessments: 5
+Epic: 5
+
+=== electrician, trades, short sentences
+Journeyman Electrician
+Bright Fork Electric needs a licensed electrician for commercial jobs.
+Responsibilities:
+Install conduit and pull wire. Read blueprints. Troubleshoot motors and motor controls. Follow OSHA rules and lockout/tagout at all times.
+Requirements:
+- Journeyman electrician license
+- Knowledge of the National Electrical Code
+- Experience with conduit bending, PLCs, and preventive maintenance
+- Valid driver's license
+- Able to lift 50 pounds
+Pay: $36 an hour. Paid holidays.
+Call 412-555-0142 to apply.
+--- terms
+conduit
+blueprints | blueprint reading
+motor controls
+OSHA
+lockout/tagout
+Journeyman electrician license | journeyman license
+National Electrical Code
+conduit bending
+PLCs | PLC
+preventive maintenance
+driver's license
+troubleshooting
+--- resume
+Bent and ran conduit for a 40-unit building to NEC standards
+Programmed a programmable logic controller for a pump station
+Held an OSHA 30 card and a driver's license
+Performed preventative maintenance on 12 rooftop units
+--- matches
+National Electrical Code: 1
+PLCs: 2
+OSHA: 3
+driver's license: 3
+preventive maintenance: 4
+conduit: 1
+
+=== finance director, executive, long paragraphs
+Director of Financial Planning and Analysis
+
+Quarrystone Foods is looking for a finance leader to guide a team of six. Reporting to the CFO, the director owns the annual budgeting cycle, monthly variance analysis and long-range financial modeling. This person prepares board materials, supports mergers and acquisitions, and improves internal controls with the controller.
+
+The right person has at least ten years of progressive experience in corporate finance, an active CPA or MBA, and deep knowledge of GAAP. Experience with NetSuite, Hyperion or another ERP is expected. Advanced Excel is a must, and Power BI is welcome. You should be skilled in cash flow forecasting, pricing strategy and capital budgeting.
+
+We offer a bonus, equity and medical coverage. Applicants must pass a background check.
+--- terms
+Financial Planning and Analysis | FP&A
+budgeting
+variance analysis
+financial modeling
+mergers and acquisitions
+internal controls
+corporate finance
+CPA
+MBA
+GAAP
+NetSuite
+Hyperion
+ERP
+Excel
+Power BI
+cash flow forecasting
+pricing strategy
+capital budgeting
+--- resume
+Ran FP&A for a $90M division and led M&A diligence
+Built financial models in Excel for three plants
+Prepared budgets under generally accepted accounting principles
+Certified Public Accountant, 2016
+--- matches
+Financial Planning and Analysis: 1
+mergers and acquisitions: 1
+financial modeling: 2
+Excel: 2
+budgeting: 3
+GAAP: 3
+CPA: 4
+
+=== marketing coordinator, entry level, very short
+Marketing coordinator wanted at Pebble & Pine. You will run our social media accounts, write email marketing copy, and help with event planning. Canva and Mailchimp experience helpful. Knowledge of SEO and Google Analytics is a plus. Email hello@example.com to apply.
+--- terms
+social media
+email marketing
+event planning
+Canva
+Mailchimp
+SEO
+Google Analytics
+copywriting
+--- resume
+Planned events for 200 guests and ran social media
+Grew organic traffic with search engine optimization
+Painted a canvas mural
+Tracked visits in GA4
+--- matches
+social media: 1
+SEO: 2
+Google Analytics: 4
+
+=== high school science teacher, education, bold headings
+**High School Biology Teacher**
+
+**What the job involves**
+Teach four sections of biology using our standards-based curriculum. Plan labs, keep up with lesson planning, and use formative assessment to guide small-group instruction. Serve on IEP teams with special education staff.
+
+**What we are looking for**
+- State teaching certification in biology
+- Classroom management skills and patience
+- Experience with Google Classroom or Canvas LMS
+- Experience in differentiated instruction and curriculum development
+- Spanish is helpful
+
+**Why Teach at Fernhollow Academy?**
+Small classes, a pension, and paid training in project-based learning.
+
+**Next Steps**
+Apply by March 3 at careers.example.com.
+--- terms
+biology
+lesson planning
+formative assessment
+small-group instruction
+IEP
+special education
+teaching certification
+Classroom management
+Google Classroom
+Canvas LMS | Canvas
+differentiated instruction
+curriculum development
+Spanish
+--- resume
+Developed curriculum and planned lessons for 9th grade biology
+Wrote individualized education programs with families
+Managed a classroom of 30 students; fluent in Spanish
+Posted work in Google Classroom and Canvas
+--- matches
+biology: 1
+IEP: 2
+Spanish: 3
+Google Classroom: 4
+Canvas LMS: 4
+
+=== warehouse operations manager, mid level, numbered list
+Operations Manager, Distribution
+Location: Dayton, Ohio
+Reports to: VP of Operations
+
+Your day to day:
+1. Oversee inventory management, shipping and receiving
+2. Lead continuous improvement using Lean and Six Sigma
+3. Own KPIs, labor scheduling and workforce planning
+4. Keep the building safe and run safety audits
+5. Negotiate with carriers and handle vendor management
+
+You have:
+1. 5 years in warehouse management
+2. Working knowledge of a WMS, SAP or both
+3. Forklift certification
+4. Word, Excel and Outlook skills
+5. A lean, no-drama style and the drive to excel
+
+Perks:
+Free lunch. Gym. Logistics training.
+--- terms
+inventory management
+shipping and receiving
+continuous improvement
+Lean
+Six Sigma
+KPIs
+labor scheduling | scheduling
+workforce planning
+safety audits
+negotiation
+vendor management
+warehouse management
+WMS
+SAP
+Forklift certification | forklift
+Word
+Excel
+Outlook
+--- resume
+Managed inventory of 9,000 parts and cut lean months in half
+Earned a Lean Six Sigma green belt
+Kept word of mouth strong and excelled at planning
+Tracked key performance indicators in SAP and Microsoft Excel
+Skills: forklifts, vendor management
+--- matches
+Lean: 2
+Six Sigma: 2
+KPIs: 4
+SAP: 4
+Excel: 4
+Forklift certification: 5
+vendor management: 5
+
+=== product designer, mid level, conversational headings and wrapped lines
+Product Designer at Sorrel Health
+
+Hi there! We make an app that helps people track sleep.
+
+WHAT YOU'LL BE DOING
+
+You will run user research, sketch ideas, and turn them into wireframes and
+prototypes. You will look after our design system and hold usability testing
+sessions each month.
+
+WHO YOU ARE
+
+You have a portfolio that shows interaction design and visual design. You are
+fluent in Figma, and you have used Sketch or Adobe XD. You know accessibility
+standards, and you can explain information architecture to an engineer.
+
+WHY YOU'LL LOVE IT HERE
+
+Unlimited time off, stock options, and yoga. Our founders come from data science.
+
+OUR HIRING PROCESS
+
+A call, a portfolio review, and a paid design sprint.
+--- terms
+user research
+wireframes
+prototypes | prototyping
+design system
+usability testing
+interaction design
+visual design
+Figma
+Sketch
+Adobe XD
+accessibility standards | accessibility
+information architecture
+--- resume
+Ran usability tests with 14 riders and drew wireframes in Figma
+Will sketch portraits at the summer fair
+Maintained the design systems of two apps
+--- matches
+usability testing: 1
+wireframes: 1
+Figma: 1
+design system: 3
