@@ -768,4 +768,131 @@ PEOPLE: dict[str, Data] = {
             ),
         ),
     ),
+    # Third held-out set, written after the second one had been examined.
+    "bastian": person(
+        "Bastian Okonkwo-Reed",
+        "bastian@example.com",
+        "(555) 555-0128",
+        "Baltimore, MD",
+        ("example.com/bastian", "example.com/bastian/photos"),
+        section(
+            "Career Profile",
+            texts=(
+                "Union electrician and site supervisor moving into energy efficiency work. Licensed in two states and comfortable reading plans, pricing jobs and talking with homeowners.",
+            ),
+        ),
+        section(
+            "Employment",
+            job(
+                "Harbor Light Electric",
+                "Site Supervisor",
+                "Baltimore, MD",
+                "2020-01/now",
+                (),
+                (
+                    "Supervise crews of 4 to 9 on commercial retrofits worth up to $1.1M",
+                    "Cut rework calls from 1 in 8 jobs to 1 in 30 by adding a second check before walls are closed",
+                ),
+            ),
+            job(
+                "Castellano Brothers",
+                "Journeyman Electrician",
+                "Towson, MD",
+                "2015-04/2019-12",
+                (),
+                (
+                    "Wired 63 homes and 5 schools",
+                    "Taught an evening class on code changes for 15 apprentices",
+                ),
+            ),
+        ),
+        section(
+            "Education and Training",
+            job(
+                "Chesapeake Trades Institute",
+                "Certificate in Electrical Technology",
+                "Baltimore, MD",
+                "2013-09/2015-03",
+            ),
+        ),
+        section(
+            "Licenses",
+            texts=(
+                "Master Electrician, State of Maryland",
+                "Journeyman Electrician, Commonwealth of Virginia",
+            ),
+        ),
+        section(
+            "Core Competencies",
+            skills=(("", "Estimating; Lighting controls; Heat pumps; Crew scheduling"),),
+        ),
+    ),
+    "noor": person(
+        "Noor El-Amin",
+        "noor.elamin@example.com",
+        "+1 (555) 555-0163",
+        "Ann Arbor, MI",
+        ("example.com/noor",),
+        section(
+            "Education",
+            job(
+                "Huron Valley University",
+                "Master of Urban Planning",
+                "Ann Arbor, MI",
+                "2024-08/2026-04",
+                (
+                    "GPA: 3.92/4.0",
+                    "Relevant Coursework: Transportation Finance, Land Use Law, Spatial Statistics",
+                ),
+            ),
+            job(
+                "Wayfarer College",
+                "Bachelor of Science in Civil Engineering",
+                "Toledo, OH",
+                "2018-08/2022-05",
+            ),
+        ),
+        section(
+            "Professional Experience",
+            job(
+                "Washtenaw Transit Collaborative",
+                "Planning Intern",
+                "Ann Arbor, MI",
+                "2025-05/2025-08",
+                (),
+                (
+                    "Compared 4 route options for a crosstown bus and briefed the board on cost and ridership",
+                ),
+            ),
+            job(
+                "Brightwater and Sons",
+                "Project Engineer",
+                "Toledo, OH",
+                "2022-06/2024-07",
+                (),
+                (
+                    "Prepared drawings and quantity estimates for 12 culvert replacements across three rural counties",
+                    "Answered contractor questions within one business day",
+                ),
+            ),
+        ),
+        section(
+            "Academic Projects",
+            job(
+                "",
+                "Sidewalk Gap Finder",
+                "",
+                "2025-01/2025-04",
+                (),
+                ("Scored 800 blocks by missing sidewalk length and distance to schools",),
+            ),
+        ),
+        section(
+            "Skills",
+            skills=(
+                ("Software", "ArcGIS; AutoCAD; Python; R"),
+                ("Languages", "Arabic (native); French (basic)"),
+            ),
+        ),
+    ),
 }

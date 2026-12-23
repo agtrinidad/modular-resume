@@ -1,0 +1,127 @@
+{
+ "file": "docx-entry-table-bastian.docx",
+ "split": "held-out",
+ "columns": 1,
+ "profile": {
+  "name": "Bastian Okonkwo-Reed",
+  "email": "bastian@example.com",
+  "phone": "(555) 555-0128",
+  "location": "Baltimore, MD",
+  "links": [
+   "example.com/bastian",
+   "example.com/bastian/photos"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "Career Profile",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Union electrician and site supervisor moving into energy efficiency work. Licensed in two states and comfortable reading plans, pricing jobs and talking with homeowners."
+   ],
+   "skills": []
+  },
+  {
+   "title": "Employment",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Harbor Light Electric",
+     "title": "Site Supervisor",
+     "location": "Baltimore, MD",
+     "dates": {
+      "start": [
+       2020,
+       1
+      ],
+      "end": null,
+      "present": true
+     },
+     "details": [],
+     "bullets": [
+      "Supervise crews of 4 to 9 on commercial retrofits worth up to $1.1M",
+      "Cut rework calls from 1 in 8 jobs to 1 in 30 by adding a second check before walls are closed"
+     ]
+    },
+    {
+     "organization": "Castellano Brothers",
+     "title": "Journeyman Electrician",
+     "location": "Towson, MD",
+     "dates": {
+      "start": [
+       2015,
+       4
+      ],
+      "end": [
+       2019,
+       12
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Wired 63 homes and 5 schools",
+      "Taught an evening class on code changes for 15 apprentices"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Education and Training",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Chesapeake Trades Institute",
+     "title": "Certificate in Electrical Technology",
+     "location": "Baltimore, MD",
+     "dates": {
+      "start": [
+       2013,
+       9
+      ],
+      "end": [
+       2015,
+       3
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "Licenses",
+   "kind": "text",
+   "entries": [],
+   "texts": [
+    "Master Electrician, State of Maryland",
+    "Journeyman Electrician, Commonwealth of Virginia"
+   ],
+   "skills": []
+  },
+  {
+   "title": "Core Competencies",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "",
+     "items": [
+      "Estimating",
+      "Lighting controls",
+      "Heat pumps",
+      "Crew scheduling"
+     ]
+    }
+   ]
+  }
+ ]
+}

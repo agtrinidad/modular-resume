@@ -1,6 +1,6 @@
 {
  "file": "pdf-dates-open-jonah.pdf",
- "split": "held-out",
+ "split": "dev",
  "columns": 1,
  "profile": {
   "name": "Jonah Abernethy",

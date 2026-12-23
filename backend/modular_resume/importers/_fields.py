@@ -78,9 +78,13 @@ _ORG_WEAK = re.compile(
     r"|holdings|technologies|co|league|union|fund|coalition|program|initiative)\b",
     re.IGNORECASE,
 )
-_DEGREE = re.compile(
+_DEGREE_WORDS = re.compile(
     r"\b(?:bachelor|master|doctor|doctorate|associate of|associate in|diploma|certificate|minor"
-    r"|major|ph\.?d|m\.?b\.?a|juris)\b|\b(?:B\.?S\.?c?|B\.?A|M\.?S\.?c?|M\.?A|M\.?P\.?[AP]|B\.?F\.?A|M\.?D|J\.?D)\.?(?=[\s,]|$)",
+    r"|major|ph\.?d|m\.?b\.?a|juris)\b",
+    re.IGNORECASE,
+)
+_DEGREE_LETTERS = re.compile(  # capitals only: 'BA' is a degree, 'ba' is not
+    r"\b(?:B\.?S\.?c?|B\.?A|M\.?S\.?c?|M\.?A|M\.?P\.?[AP]|B\.?F\.?A|M\.?D|J\.?D)\.?(?=[\s,]|$)"
 )
 _TITLE = re.compile(
     r"\b(?:analyst|manager|intern|coordinator|director|engineer|assistant|associate|fellow"
@@ -90,7 +94,13 @@ _TITLE = re.compile(
     r"|writer|clerk|cashier|server|driver|architect|accountant|attorney|counsel|paralegal"
     r"|programmer|founder|co-founder|owner|head|vp|ceo|cto|cfo|executive|strategist|planner"
     r"|organizer|ambassador|captain|mentor|trainer|therapist|physician|pharmacist|librarian"
-    r"|producer|recruiter|apprentice|postdoc|postdoctoral|contractor|freelance|barista|chef)\b",
+    r"|producer|recruiter|apprentice|postdoc|postdoctoral|contractor|freelance|barista|chef|registrar|curator|buyer|agent|broker|inspector|operator"
+    r"|mechanic|electrician|carpenter|machinist|dispatcher|receptionist|baker|cook|coach|pastor"
+    r"|translator|interpreter|reporter|journalist|photographer|artist|animator|musician|surveyor"
+    r"|estimator|auditor|bookkeeper|economist|statistician|biologist|chemist|psychologist"
+    r"|counselor|worker|aide|paramedic|firefighter|dentist|hygienist|veterinarian|dietitian"
+    r"|sergeant|lieutenant|commander|marketer|copywriter|tester|trainee|resident|senior|junior"
+    r"|principal|chief)\b",
     re.IGNORECASE,
 )
 
@@ -100,7 +110,7 @@ def org_score(text: str) -> int:
 
 
 def title_score(text: str) -> int:
-    degree = _DEGREE.search(text) or _DEGREE.search(text.title())
+    degree = _DEGREE_WORDS.search(text) or _DEGREE_LETTERS.search(text)
     return 3 * bool(degree) + 2 * bool(_TITLE.search(text))
 
 

@@ -1,6 +1,6 @@
 {
  "file": "pdf-dates-open-marguerite.pdf",
- "split": "held-out",
+ "split": "dev",
  "columns": 1,
  "profile": {
   "name": "Marguerite Tan-Holloway",

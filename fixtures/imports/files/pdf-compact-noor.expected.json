@@ -1,0 +1,165 @@
+{
+ "file": "pdf-compact-noor.pdf",
+ "split": "held-out",
+ "columns": 1,
+ "profile": {
+  "name": "Noor El-Amin",
+  "email": "noor.elamin@example.com",
+  "phone": "+1 (555) 555-0163",
+  "location": "Ann Arbor, MI",
+  "links": [
+   "example.com/noor"
+  ],
+  "headline": ""
+ },
+ "sections": [
+  {
+   "title": "EDUCATION",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Huron Valley University",
+     "title": "Master of Urban Planning",
+     "location": "Ann Arbor, MI",
+     "dates": {
+      "start": [
+       2024,
+       8
+      ],
+      "end": [
+       2026,
+       4
+      ],
+      "present": false
+     },
+     "details": [
+      "GPA: 3.92/4.0",
+      "Relevant Coursework: Transportation Finance, Land Use Law, Spatial Statistics"
+     ],
+     "bullets": []
+    },
+    {
+     "organization": "Wayfarer College",
+     "title": "Bachelor of Science in Civil Engineering",
+     "location": "Toledo, OH",
+     "dates": {
+      "start": [
+       2018,
+       8
+      ],
+      "end": [
+       2022,
+       5
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": []
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "PROFESSIONAL EXPERIENCE",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "Washtenaw Transit Collaborative",
+     "title": "Planning Intern",
+     "location": "Ann Arbor, MI",
+     "dates": {
+      "start": [
+       2025,
+       5
+      ],
+      "end": [
+       2025,
+       8
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Compared 4 route options for a crosstown bus and briefed the board on cost and ridership"
+     ]
+    },
+    {
+     "organization": "Brightwater and Sons",
+     "title": "Project Engineer",
+     "location": "Toledo, OH",
+     "dates": {
+      "start": [
+       2022,
+       6
+      ],
+      "end": [
+       2024,
+       7
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Prepared drawings and quantity estimates for 12 culvert replacements across three rural counties",
+      "Answered contractor questions within one business day"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "ACADEMIC PROJECTS",
+   "kind": "entries",
+   "entries": [
+    {
+     "organization": "",
+     "title": "Sidewalk Gap Finder",
+     "location": "",
+     "dates": {
+      "start": [
+       2025,
+       1
+      ],
+      "end": [
+       2025,
+       4
+      ],
+      "present": false
+     },
+     "details": [],
+     "bullets": [
+      "Scored 800 blocks by missing sidewalk length and distance to schools"
+     ]
+    }
+   ],
+   "texts": [],
+   "skills": []
+  },
+  {
+   "title": "SKILLS",
+   "kind": "skills",
+   "entries": [],
+   "texts": [],
+   "skills": [
+    {
+     "label": "Software",
+     "items": [
+      "ArcGIS",
+      "AutoCAD",
+      "Python",
+      "R"
+     ]
+    },
+    {
+     "label": "Languages",
+     "items": [
+      "Arabic (native)",
+      "French (basic)"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "file": "docx-three-tabs-marguerite.docx",
- "split": "held-out",
+ "split": "dev",
  "columns": 1,
  "profile": {
   "name": "Marguerite Tan-Holloway",

@@ -17,7 +17,7 @@ from pdfplumber.utils.exceptions import PdfminerException
 from ..interfaces import InvalidInputError
 from ..schema import ImportDraft
 from ._dates import find_date
-from ._fields import is_place
+from ._fields import is_known_heading, is_place
 from ._lines import BULLET_GLYPHS, TYPED_BULLETS, Cell, Line, Run, clean
 from ._structure import build_draft
 
@@ -212,9 +212,10 @@ def _parts(page: _Page) -> list[_Part]:
     left_edge = min(w["x0"] for w in page.words)
     far = max(w["x1"] for w in page.words)
     mirrored = page.width - left_edge
-    found = _find_gutter(page)
+    plain = _rows(page.words, page.number)
+    rows = _margin_headings(plain)
+    found = _find_gutter(page) if rows is plain else None
     if found is None:
-        rows = _rows(page.words, page.number)
         return [_Part(rows, _full_at(rows, mirrored))]
     x, y0, y1 = found
     above = [w for w in page.words if w["bottom"] <= y0 + 1]
@@ -234,6 +235,50 @@ def _parts(page: _Page) -> list[_Part]:
             rows[0].stream_start = True
             parts.append(_Part(rows, _full_at(rows, edge), column, x))
     return parts
+
+
+def _margin_headings(rows: list[_Row]) -> list[_Row]:
+    """Moves section names printed in the left margin onto lines of their own."""
+    margin = min(r.x0 for r in rows)
+
+    def split_at(row: _Row) -> int:
+        """Index of the first word after a wide gap."""
+        pairs = zip(row.words, row.words[1:], strict=False)
+        gaps = [b["x0"] - a["x1"] > max(a["size"] * 1.6, 10) for a, b in pairs]
+        return gaps.index(True) + 1 if True in gaps else len(row.words)
+
+    beside: list[_Row] = []
+    for row in rows:
+        lead = " ".join(w["text"] for w in row.words[: split_at(row)])
+        if row.x0 < margin + 2 and is_known_heading(lead):
+            if split_at(row) == len(row.words):
+                return rows  # headings have their own lines, so this is a table of skills
+            beside.append(row)
+    starts = [r.words[split_at(r)]["x0"] for r in beside]
+    if len(beside) < 2 or max(starts) - min(starts) > 3:
+        return rows
+    look = (beside[0].words[0]["size"], beside[0].words[0]["fontname"])
+    aside = [
+        w for r in rows for w in r.words if w["x1"] < starts[0] - 3 and r.base >= beside[0].base
+    ]
+    if sum((w["size"], w["fontname"]) == look for w in aside) < len(aside) * 0.8:
+        return rows  # a real column has more than section names in it
+    found: list[_Row] = []
+    heading: _Row | None = None
+    for row in rows:
+        cut = next((i for i, w in enumerate(row.words) if w["x1"] > starts[0] - 3), len(row.words))
+        left, right = row.words[:cut], row.words[cut:]
+        if left and all((w["size"], w["fontname"]) == look for w in left):
+            if heading and row.base - heading.base < look[0] * 1.6:
+                heading.words += left  # 'RELEVANT' above 'EXPERIENCE'
+            else:
+                heading = _Row(left, row.page)
+                found.append(heading)
+            if right:
+                found.append(_Row(right, row.page))
+        else:
+            found.append(row)
+    return found
 
 
 def _full_at(rows: list[_Row], fallback: float) -> float:
@@ -381,7 +426,7 @@ def _line(row: _Row, page: _Page | None = None) -> Line:
             cells.append([])
         font = word["fontname"].lower()
         run = Run(
-            (" " if cells[-1] and gap > word["size"] * 0.12 else "") + word["text"],
+            (" " if cells[-1] and (gap > word["size"] * 0.12 or gap < -2) else "") + word["text"],
             bold=any(k in font for k in ("bold", "black", "heavy", "semibold", "demi")),
             italic=any(k in font for k in ("italic", "oblique")),
             underline=page is not None and _underlined(row, page),

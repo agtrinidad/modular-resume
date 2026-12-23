@@ -13,7 +13,7 @@ from ._lines import Cell, Line, Run, clean
 
 LONGEST_HEADER = 110
 _SPLIT = re.compile(r"\s+[|•·\u2013\u2014-]\s+|\s*\|\s*")
-_EDGES = " ,|•·\u2013\u2014-"
+_EDGES = " :,|•·\u2013\u2014-"
 
 _CATEGORIES = [
     (EntryCategory.education, r"education|academic"),
@@ -136,7 +136,7 @@ def parse_section(
 class Header:
     parts: list[Part] = field(default_factory=list)
     place: str = ""
-    place_guessed: bool = False
+    place_guess: Part | None = None  # right-hand text that may be a place or a title
     date: FoundDate | None = None
     details: list[list[Line]] = field(default_factory=list)
 
@@ -168,13 +168,18 @@ def _read_header(group: Group) -> Header:
                     and not header.place
                     and _may_be_place(rest)
                 ):
-                    rest, place, header.place_guessed = "", rest, True
+                    header.place_guess = header.place_guess or part
                 if place and not header.place:
                     header.place = place
                 else:
                     rest = part.text
                 if rest:
                     header.parts.append(Part(rest, part.style))
+    if header.place_guess and not header.place and len(header.parts) > 2:
+        header.parts.remove(header.place_guess)
+        header.place = header.place_guess.text
+    else:
+        header.place_guess = None
     return header
 
 
@@ -252,7 +257,7 @@ def _split_one(text: str, category: EntryCategory) -> tuple[str, str, bool]:
     at = re.fullmatch(r"(.+?) at (.+)", text)
     if at and title_score(at[1]):
         return at[2], at[1], False
-    if category is EntryCategory.work and len(pieces) == 2 and title_score(pieces[0]):
+    if category is EntryCategory.work and len(pieces) == 2 and not org_score(text):
         return pieces[1], pieces[0], True
     if category in (EntryCategory.work, EntryCategory.education, EntryCategory.volunteering):
         margin = org_score(text) - title_score(text)
@@ -312,7 +317,7 @@ def _entry(
         details.append(text)
         if guessed:
             uncertain.add("details")
-    if header.place_guessed:
+    if header.place_guess:
         uncertain.add("location")
     if header.date is None or header.date.guessed:
         uncertain.add("dates")

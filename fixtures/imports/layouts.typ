@@ -178,6 +178,36 @@
     plain-kinds(s, mark: "▪")
   }
 }
-#(("margin-heads": margin-heads, "dates-open": dates-open, "title-first": title-first, "left-dates": left-dates, "one-line": one-line,
+// Place beside the organization; title and dates share one italic line.
+#let comma-dates() = {
+  align(center, text(19pt, weight: "bold", upper(d.name)))
+  align(center, d.contact.slice(0, 3).join(" | "))
+  align(center, d.contact.slice(3).join(" | "))
+  for s in d.sections {
+    block(above: 1.3em, below: 0.6em, text(weight: "bold", size: base + 1pt, s.title + ":"))
+    for e in s.entries {
+      block(above: 0.8em, below: 0.5em, strong(if e.org != "" { e.org } else { e.title }) + if e.loc != "" { " (" + e.loc + ")" })
+      block(spacing: 0.5em, emph(filled((if e.org != "" { e.title }, e.dates)).join(", ")))
+      for x in e.details { block(spacing: 0.5em, x) }
+      bullets(e.bullets, mark: "○")
+    }
+    plain-kinds(s, mark: "○")
+  }
+}
+// One line per entry with dates at the right and no weight or slant to go by.
+#let compact() = {
+  text(17pt, d.name)
+  block(d.contact.join("   "))
+  for s in d.sections {
+    block(above: 1.2em, below: 0.5em, underline(upper(s.title)))
+    for e in s.entries {
+      row(filled((e.org, e.title, e.loc)).join(", "), e.dates)
+      for x in e.details { block(spacing: 0.5em, x) }
+      bullets(e.bullets)
+    }
+    plain-kinds(s)
+  }
+}
+#(("comma-dates": comma-dates, "compact": compact, "margin-heads": margin-heads, "dates-open": dates-open, "title-first": title-first, "left-dates": left-dates, "one-line": one-line,
   "sidebar-left": () => sidebar(true), "sidebar-right": () => sidebar(false),
   "newspaper": newspaper, "two-right": two-right, "phrase": phrase).at(L))()

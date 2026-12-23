@@ -1,9 +1,9 @@
 """Writes the fictional import fixtures and their labelled expected results.
 
 Run from the repo root:  PYTHONPATH=backend python fixtures/imports/generate.py
-The held-out split measures files the importers were not tuned on. Four files from the first
-held-out set were moved to development after their mistakes had been examined, and new people
-and layouts replaced them. When you fix a mistake seen in a held-out file, do the same.
+The held-out split measures files the importers were not tuned on. Eight files from the
+first two held-out sets moved to development after their mistakes had been examined, and new
+people and layouts replaced them. When you fix a mistake seen in a held-out file, do the same.
 """
 
 from __future__ import annotations
@@ -39,6 +39,10 @@ SEASONS = {12: "Winter", 1: "Winter", 2: "Winter", 3: "Spring", 4: "Spring", 5: 
            6: "Summer", 7: "Summer", 8: "Summer", 9: "Fall", 10: "Fall", 11: "Fall"}  # fmt: skip
 # (id, split, person, layout, date style, columns, options)
 PDFS: list[tuple[str, str, str, str, str, int, Data]] = [
+    ("pdf-comma-dates-bastian", "held-out", "bastian", "comma-dates", "MMM YYYY", 1, {}),
+    ("pdf-compact-noor", "held-out", "noor", "compact", "MMMM YYYY", 1, {}),
+    ("pdf-title-first-bastian", "held-out", "bastian", "title-first", "YYYY", 1, {"font": "PT Serif"}),
+    ("pdf-one-line-noor", "held-out", "noor", "one-line", "MM/YYYY", 1, {"sep": " \u2014 "}),
     ("pdf-vmock-maren", "dev", "maren", "vmock", "MMMM YYYY", 1, {}),
     ("pdf-classic-tobias", "dev", "tobias", "classic", "MMM YYYY", 1, {}),
     ("pdf-title-first-desmond", "dev", "desmond", "title-first", "MMM YYYY", 1, {}),
@@ -56,11 +60,13 @@ PDFS: list[tuple[str, str, str, str, str, int, Data]] = [
     ("pdf-phrase-wilhelmina", "dev", "wilhelmina", "phrase", "MMMM YYYY", 1, {}),
     ("pdf-sidebar-right-obafemi", "dev", "obafemi", "sidebar-right", "MMM YYYY", 2, {"side": ["Technical Skills"]}),
     ("pdf-vmock-jonah", "held-out", "jonah", "vmock", "MMM YYYY", 1, {}),
-    ("pdf-margin-heads-marguerite", "held-out", "marguerite", "margin-heads", "MMM YYYY", 1, {}),
-    ("pdf-dates-open-marguerite", "held-out", "marguerite", "dates-open", "MM/YYYY", 1, {}),
-    ("pdf-dates-open-jonah", "held-out", "jonah", "dates-open", "MMMM YYYY", 1, {"font": "PT Serif"}),
+    ("pdf-margin-heads-marguerite", "dev", "marguerite", "margin-heads", "MMM YYYY", 1, {}),
+    ("pdf-dates-open-marguerite", "dev", "marguerite", "dates-open", "MM/YYYY", 1, {}),
+    ("pdf-dates-open-jonah", "dev", "jonah", "dates-open", "MMMM YYYY", 1, {"font": "PT Serif"}),
 ]  # fmt: skip
 DOCXS: list[tuple[str, str, str, str, str, int]] = [
+    ("docx-caps-noor", "held-out", "noor", "caps", "MMMM YYYY", 1),
+    ("docx-entry-table-bastian", "held-out", "bastian", "entry-table", "MM/YYYY", 1),
     ("docx-styles-maren", "dev", "maren", "styles", "MMMM YYYY", 1),
     ("docx-styles-yuki", "dev", "yuki", "styles", "MM/YYYY", 1),
     ("docx-caps-tobias", "dev", "tobias", "caps", "MMM YYYY", 1),
@@ -74,9 +80,9 @@ DOCXS: list[tuple[str, str, str, str, str, int]] = [
     ("docx-soft-breaks-wilhelmina", "held-out", "wilhelmina", "soft-breaks", "MMMM YYYY", 1),
     ("docx-styles-wilhelmina", "held-out", "wilhelmina", "styles", "season", 1),
     ("docx-three-tabs-jonah", "held-out", "jonah", "three-tabs", "MMM YYYY", 1),
-    ("docx-three-tabs-marguerite", "held-out", "marguerite", "three-tabs", "YYYY", 1),
+    ("docx-three-tabs-marguerite", "dev", "marguerite", "three-tabs", "YYYY", 1),
 ]
-JSONS = [("json-tobias", "dev", "tobias"), ("json-yuki", "dev", "yuki"),
+JSONS = [("json-noor", "held-out", "noor"), ("json-tobias", "dev", "tobias"), ("json-yuki", "dev", "yuki"),
          ("json-callum", "dev", "callum"), ("json-ines", "dev", "ines"),
          ("json-saoirse", "held-out", "saoirse"), ("json-obafemi", "held-out", "obafemi"),
          ("json-marguerite", "held-out", "marguerite")]  # fmt: skip
@@ -215,8 +221,10 @@ def make_pdf(person: Data, layout: str, style: str, options: Data) -> tuple[byte
             e["dates"] = show_range(e["dates"], style)
     shown["contact"] = [person["location"], person["email"], person["phone"], *person["links"]]
     data = json.dumps({**shown, "layout": layout, **options})
-    caps = layout not in ("left-dates", "two-right", "phrase", "dates-open")
+    caps = layout not in ("left-dates", "two-right", "phrase", "dates-open", "comma-dates")
     truth = expected(person, style, caps=caps, headline=layout == "left-dates")
+    if layout == "comma-dates":
+        truth["profile"]["name"] = person["name"].upper()
     if layout == "phrase":  # this layout prints no places
         for s in truth["sections"]:
             for e in s["entries"]:
@@ -446,7 +454,7 @@ def make_json(person: Data) -> tuple[bytes, Data]:
     truth["profile"]["links"] = person["links"][:1]
     truth["sections"], summary = [], None
     keys = {"Education": "education", "Projects": "projects", "Volunteer Experience": "volunteer",
-            "Skills": "skills", "Technical Skills": "skills", "Interests": "interests"}  # fmt: skip
+            "Skills": "skills", "Technical Skills": "skills", "Interests": "interests", "Academic Projects": "projects"}  # fmt: skip
     titles = {"work": "Experience", "education": "Education", "projects": "Projects",
               "volunteer": "Volunteering", "skills": "Skills"}  # fmt: skip
     for s in person["sections"]:
