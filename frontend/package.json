@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode mock --port 5187 --strictPort",
     "types": "uv run --no-sync python ../scripts/write_openapi.py && openapi-typescript openapi.json -o src/api/schema.d.ts",
     "check": "tsc --noEmit",
     "test": "vitest run",

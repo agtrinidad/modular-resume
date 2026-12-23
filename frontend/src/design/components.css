@@ -1,0 +1,64 @@
+/* Buttons: bordered by default, teal for the one main action, borderless for quiet row actions. */
+.btn { min-height: var(--tap); padding: var(--space-2) var(--space-3); border: 1px solid var(--edge); border-radius: var(--radius); background: transparent; color: var(--text); font-weight: 500; text-align: center; }
+.btn:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; border-width: 2px; padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px); }
+.btn:active:not(:disabled) { background: var(--action-bg); color: var(--action-text); }
+.btn:disabled { border-style: dashed; border-color: var(--line); font-weight: 400; }
+.btn[aria-pressed="true"] { background: var(--action-bg); color: var(--action-text); }
+.btn-primary { background: var(--action-bg); color: var(--action-text); font-weight: 650; }
+.btn-primary:disabled { background: transparent; color: var(--text); }
+.btn-plain { white-space: nowrap; border-color: transparent; color: var(--accent); }
+.btn-plain:hover:not(:disabled) { border-color: var(--edge); }
+.btn-icon { width: var(--tap); padding: 0; display: inline-grid; place-items: center; flex: none; }
+.btn-icon:hover:not(:disabled) { padding: 0; }
+.icon { flex: none; vertical-align: -2px; }
+
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
+.stack { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+.stack-small { display: grid; gap: var(--space-2); align-content: start; min-width: 0; justify-items: start; }
+.stack-small > .field, .stack-small > .row, .stack-small > .notice, .stack-small > .stack-small, .stack-small > fieldset, .stack-small > .line-edit, .stack-small > ul { width: 100%; }
+.plain { list-style: none; margin: 0; padding: 0; }
+.spacer { flex: 1; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.field { display: grid; gap: var(--space-1); min-width: 0; align-content: start; }
+.field label, legend { font-size: 14px; font-weight: 600; padding: 0; }
+.field input, .field textarea, .field select { width: 100%; min-width: 0; min-height: var(--tap); padding: var(--space-2) var(--space-3); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--bg); color: var(--text); }
+.field textarea { field-sizing: content; resize: vertical; line-height: 1.4; overflow-wrap: anywhere; }
+.field [aria-invalid="true"] { border-width: 2px; border-style: dashed; }
+.field select { text-overflow: ellipsis; }
+.hint { font-size: 14px; }
+.flag { margin-left: var(--space-2); color: var(--accent); font-weight: 700; white-space: nowrap; }
+.check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); }
+.check input { width: 20px; height: 20px; flex: none; accent-color: var(--action-bg); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.dates { display: grid; gap: var(--space-2) var(--space-4); width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.dates > .check { grid-column: 1 / -1; }
+.date-part { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); gap: var(--space-2); align-items: start; }
+
+summary { min-height: var(--tap); display: list-item; padding: 10px 0; color: var(--accent); font-weight: 500; }
+summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+details[open] > summary { margin-bottom: var(--space-2); }
+blockquote { margin: 0; padding-left: var(--space-3); border-left: 2px solid var(--line); overflow-wrap: anywhere; }
+
+/* Status words need to be findable at a glance; the edited one is the only state that differs from the library. */
+.tag { font-size: 14px; white-space: nowrap; }
+.tag-edited { color: var(--accent); font-weight: 700; }
+
+.notice { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--edge); border-left-width: 4px; border-radius: var(--radius); overflow-wrap: anywhere; }
+.notice > .icon { margin-top: 4px; }
+.notice > div, .notice > p { flex: 1 1 14rem; min-width: 0; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+.notice ul.plain { padding: 0; }
+.state { padding: var(--space-3) 0; }
+
+.dialog { width: min(34rem, calc(100vw - 2 * var(--space-4))); max-height: calc(100dvh - 2 * var(--space-4)); padding: var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--bg); color: var(--text); overflow: auto; overscroll-behavior: contain; }
+.dialog-wide { width: min(48rem, calc(100vw - 2 * var(--space-4))); }
+/* Dims the page behind so the dialog reads as the only thing in use. */
+.dialog::backdrop { background: color-mix(in srgb, var(--navy) 75%, transparent); }
+.dialog h2 { font-size: 20px; overflow-wrap: anywhere; }
+.dialog-body { display: grid; gap: var(--space-3); margin: var(--space-3) 0; min-width: 0; overflow-wrap: anywhere; }
+.dialog-actions { justify-content: flex-end; }
+.copy-text { max-height: 40dvh; field-sizing: fixed !important; }
+.pick-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.pick-row > :first-child { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.snapshot, .revision { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }

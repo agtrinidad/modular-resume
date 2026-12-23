@@ -1,0 +1,58 @@
+import { useState } from "react";
+import { KIND_NAMES, contentLabel } from "../document/content";
+import type { ContentKind, LibraryItem } from "../document/types";
+import { ContentFields, blankContent, isBlank } from "../ui/ContentFields";
+import { Dialog } from "../ui/Dialog";
+import { SelectField } from "../ui/fields";
+import { ErrorNote } from "../ui/States";
+import { useAction } from "../ui/useAction";
+import { useEditor } from "./EditorContext";
+
+const NEEDS: Record<ContentKind, string> = {
+  profile: "Enter a name first",
+  entry: "Enter an organization or a title first",
+  bullet: "Write the bullet first",
+  text: "Write the text first",
+  skill: "Enter at least one skill first",
+};
+
+/** Creates a library item from a filled form, then places it. */
+export function AddDialog({ kind, onClose, onCreated }: { kind: ContentKind; onClose: () => void; onCreated: (item: LibraryItem) => void }) {
+  const { create, library } = useEditor();
+  const [content, setContent] = useState(() => blankContent(kind));
+  const [parent, setParent] = useState("");
+  const { busy, error, run } = useAction();
+  const entries = [...library.values()].filter((i) => i.content.kind === "entry" && !i.archived);
+  const save = async () => {
+    const done = await run(async () => onCreated(await create(content, parent || null)));
+    if (done) onClose();
+  };
+  return (
+    <Dialog
+      title={`New ${KIND_NAMES[kind].toLowerCase()}`}
+      onClose={onClose}
+      actions={
+        <>
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className="btn btn-primary" disabled={busy || isBlank(content)} onClick={() => void save()}>
+            Add to library and this document
+          </button>
+        </>
+      }
+    >
+      {kind === "bullet" && entries.length > 0 && (
+        <SelectField
+          label="Where it happened"
+          value={parent}
+          onChange={setParent}
+          options={[["", "Not from an entry"], ...entries.map((e) => [e.id, contentLabel(e.content)] as const)]}
+        />
+      )}
+      <ContentFields content={content} onChange={setContent} />
+      {isBlank(content) && <p className="hint">{NEEDS[kind]}</p>}
+      {error && <ErrorNote error={error} />}
+    </Dialog>
+  );
+}
