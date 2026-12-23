@@ -11,6 +11,7 @@ from ...schema import (
     CheckCategory,
     DateRange,
     EntryCategory,
+    EntryStatus,
     Finding,
     PartialDate,
     ResolvedEntry,
@@ -112,7 +113,12 @@ def _date_precision(context: CheckContext) -> list[Finding]:
         if entry.content.category not in _PRECISION_SCOPE:
             continue
         dates = [d for d in (entry.content.dates.start, entry.content.dates.end) if d]
-        if any(d.month is None for d in dates):
+        # A year is enough for a degree already earned, so it is never the odd one out.
+        earned = (
+            entry.content.category is EntryCategory.education
+            and entry.content.status is not EntryStatus.expected
+        )
+        if any(d.month is None for d in dates) and not earned:
             year_only.append(entry_name(entry))
         with_month += any(d.month is not None for d in dates)
     if not year_only or not with_month:
@@ -276,4 +282,68 @@ DATE_GAP = CheckRule(
     _date_gap,
 )
 
-PLUGINS = [DATE_ORDER, DATE_PRECISION, DATE_CONFLICT, DATE_GAP]
+
+def _latest(entry: ResolvedEntry) -> DateRange | None:
+    """The range to order by, or None when an entry has nothing certain to compare."""
+    dates = entry.content.dates
+    if dates.present or (entry.content.status is EntryStatus.expected and dates.end is None):
+        return None  # Current entries come first among themselves in any order.
+    end = dates.end or dates.start
+    return DateRange(start=end, end=end) if end else None
+
+
+def _is_current(entry: ResolvedEntry) -> bool:
+    dates = entry.content.dates
+    still_studying = entry.content.status is EntryStatus.expected and dates.start is not None
+    return dates.present or (still_studying and dates.end is None)
+
+
+def _newest_first(context: CheckContext) -> list[Finding]:
+    findings = []
+    for section in context.document.sections:
+        above: ResolvedEntry | None = None
+        for entry in section.entries:
+            when, before = _latest(entry), _latest(above) if above else None
+            older_above = (
+                before is not None
+                and before.end is not None
+                and (
+                    _is_current(entry)
+                    or (
+                        when is not None
+                        and when.start is not None
+                        and _last(before.end) < _first(when.start)
+                    )
+                )
+            )
+            if older_above and above is not None:
+                findings.append(
+                    NEWEST_FIRST.finding(
+                        f"{entry_name(entry)} is more recent than {entry_name(above)} above it. "
+                        "This format lists the newest first.",
+                        section=section,
+                        item_id=entry.item_id,
+                        field="dates",
+                    )
+                )
+                break  # One entry out of place is enough to look at the whole section.
+            if when is not None or _is_current(entry):
+                above = entry
+    return findings
+
+
+NEWEST_FIRST = CheckRule(
+    rule_info(
+        "newest_first",
+        "Newest first",
+        "Finds sections where a more recent entry stands below an older one.",
+        CheckCategory.layout,
+        Severity.suggestion,
+        WITH_ENTRIES,
+        needs_format=True,
+        experimental=True,
+    ),
+    _newest_first,
+)
+
+PLUGINS = [DATE_ORDER, DATE_PRECISION, DATE_CONFLICT, DATE_GAP, NEWEST_FIRST]

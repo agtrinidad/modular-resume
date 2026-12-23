@@ -78,6 +78,7 @@ def rule_info(
     document_types: list[str],
     *,
     version: int = 1,
+    needs_format: bool = False,
     experimental: bool = False,
 ) -> RuleInfo:
     return RuleInfo(
@@ -88,6 +89,7 @@ def rule_info(
         category=category,
         severity=severity,
         document_types=document_types,
+        needs_format=needs_format,
         experimental=experimental,
     )
 

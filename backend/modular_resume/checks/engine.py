@@ -21,10 +21,11 @@ from ..schema import (
     ResolvedDocument,
     RuleInfo,
     Severity,
+    TemplateInfo,
 )
 from .rules._shared import CheckRule
 
-RULESET_VERSION = "1.1.0"
+RULESET_VERSION = "1.2.0"
 _ORDER = {Severity.error: 0, Severity.suggestion: 1, Severity.note: 2}
 log = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class Context:
     page_count: int | None = None
     extracted_text: str | None = None
     jargon: list[JargonWord] = field(default_factory=list)
+    template: TemplateInfo | None = None
 
 
 @lru_cache(maxsize=1)
@@ -60,6 +62,21 @@ def _read_pdf(renderer: Renderer, context: Context) -> bool:
     return True
 
 
+def _template(renderer: Renderer | None, template_id: str) -> TemplateInfo | None:
+    try:
+        found = renderer.templates() if renderer else []
+    except Exception:
+        log.warning("The template could not be read, so its features were not checked")
+        return None
+    return next((t for t in found if t.id == template_id), None)
+
+
+def _wanted(rule: CheckRule, document: ResolvedDocument, preset: FormatPreset | None) -> bool:
+    if rule.info.needs_format and (preset is None or rule.info.id not in preset.checks):
+        return False
+    return document.type.value in rule.info.document_types and rule.applies(document)
+
+
 def run_checks(
     document: ResolvedDocument,
     *,
@@ -68,12 +85,9 @@ def run_checks(
     dismissals: list[Dismissal],
     jargon: list[JargonWord] | None = None,
 ) -> CheckReport:
-    context = Context(document, preset, jargon=jargon or [])
-    rules = [
-        rule
-        for rule in _rules()
-        if document.type.value in rule.info.document_types and rule.applies(document)
-    ]
+    template = _template(renderer, document.template_id)
+    context = Context(document, preset, jargon=jargon or [], template=template)
+    rules = [rule for rule in _rules() if _wanted(rule, document, preset)]
     if any(rule.needs_pdf for rule in rules) and (
         renderer is None or not _read_pdf(renderer, context)
     ):

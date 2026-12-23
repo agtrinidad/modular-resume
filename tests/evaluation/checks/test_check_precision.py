@@ -10,16 +10,19 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from education_cases import CASES as EDUCATION
 from fact_cases import CONTACTS, DATES, DUPLICATES, HELD_OUT, LINKS
 
 from modular_resume.checks.engine import rule_infos, run_checks
 from modular_resume.checks.rules import dates as date_rules
+from modular_resume.presets import BUILT_IN
 from modular_resume.schema import (
     BulletContent,
     DateRange,
     DocumentType,
     EntryCategory,
     EntryContent,
+    FormatPreset,
     LayoutSettings,
     Link,
     PartialDate,
@@ -29,10 +32,11 @@ from modular_resume.schema import (
     ResolvedEntry,
     ResolvedSection,
     SectionKind,
+    print_study,
 )
 
 MIN_POSITIVES = 20
-GATES = {"error": 0.95, "suggestion": 0.85}
+GATES = {"error": 0.95, "suggestion": 0.85, "note": 0.85}
 LETTERS = {
     "V": "action_verb",
     "R": "scale_or_result",
@@ -67,8 +71,8 @@ def document(
     )
 
 
-def reported(doc: ResolvedDocument) -> set[str]:
-    report = run_checks(doc, renderer=None, preset=None, dismissals=[])
+def reported(doc: ResolvedDocument, preset: FormatPreset | None = None) -> set[str]:
+    report = run_checks(doc, renderer=None, preset=preset, dismissals=[])
     return {f.rule_id for f in report.findings}
 
 
@@ -109,6 +113,14 @@ def outcomes() -> dict[str, list[Outcome]]:
             dates = DateRange(start=partial(start), end=partial(end))
             doc = document(category=category, dates=dates)
             record("date_order", group, bad, doc, (category.value, start, end))
+        for rule, group, contents, bad in EDUCATION:
+            doc = document()
+            doc.sections[0].entries = [
+                ResolvedEntry(item_id=f"e{n}", library_id="l", content=c, printed=print_study(c))
+                for n, c in enumerate(contents)
+            ]
+            said = rule in reported(doc, BUILT_IN[0])
+            results.setdefault(rule, []).append((group, bad, said, str(contents)))
     for group, one, two, bad in DUPLICATES:
         record("duplicate_bullets", group, bad, document(one, two), (one, two))
     for group, name, email, phone, bad in CONTACTS:
@@ -145,7 +157,7 @@ def test_precision_gates(
             precision = c["tp"] / shown if shown else 0.0
             recall = c["tp"] / positives if positives else 0.0
             lines.append(
-                f"{rule:18}{name:9} cases {len(subset):3}  tp {c['tp']:2} fp {c['fp']:2} "
+                f"{rule:21}{name:9} cases {len(subset):3}  tp {c['tp']:2} fp {c['fp']:2} "
                 f"fn {c['fn']:2}  precision {precision:.2f} "
                 f"(95% lower bound {lower_bound(c['tp'], shown):.2f})  recall {recall:.2f}"
             )

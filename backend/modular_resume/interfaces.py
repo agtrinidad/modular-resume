@@ -200,6 +200,7 @@ class CheckContext(Protocol):
     page_count: int | None
     extracted_text: str | None
     jargon: list[JargonWord]
+    template: TemplateInfo | None
 
 
 class Rule(Protocol):
