@@ -8,11 +8,14 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 
 from modular_resume import instance
+from modular_resume.api import cli
 from modular_resume.api.cli import last_port, open_listener
 from modular_resume.instance import Claim, Running, find, read_record, wait_for, write_record
 
@@ -68,8 +71,10 @@ def test_a_record_whose_app_is_gone_is_not_believed_but_keeps_the_port(tmp_path:
     assert last_port(tmp_path) == port
 
 
-@pytest.mark.parametrize("answer", [b"<html>hello</html>", b'{"instance": "someone else"}', b"[]"])
-def test_another_program_on_the_port_is_not_the_app(tmp_path: Path, answer: bytes) -> None:
+@contextmanager
+def stranger(answer: bytes) -> Iterator[int]:
+    """Another program that gives the same answer to everything."""
+
     class Stranger(http.server.BaseHTTPRequestHandler):
         def do_GET(self) -> None:
             self.send_response(200)
@@ -81,10 +86,53 @@ def test_another_program_on_the_port_is_not_the_app(tmp_path: Path, answer: byte
 
     server = http.server.HTTPServer(("127.0.0.1", 0), Stranger)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    write_record(tmp_path, Running("mine", server.server_port, "b", True))
-    assert find(tmp_path) is None
+    yield server.server_port
     server.shutdown()
     server.server_close()
+
+
+@pytest.mark.parametrize("answer", [b"<html>hello</html>", b'{"instance": "someone else"}', b"[]"])
+def test_another_program_on_the_port_is_not_the_app(tmp_path: Path, answer: bytes) -> None:
+    with stranger(answer) as port:
+        write_record(tmp_path, Running("mine", port, "b", True))
+        assert find(tmp_path) is None
+
+
+OLD_STATUS = b'{"version": "0.1.0", "renderer": "typst", "has_documents": true}'
+
+
+@pytest.mark.parametrize(
+    ("answer", "found"),
+    [
+        (OLD_STATUS, True),
+        (OLD_STATUS[:-1] + b', "instance": "x"}', False),
+        (b"<html>hello</html>", False),
+        (b"[]", False),
+    ],
+)
+def test_a_copy_without_a_lock_is_noticed_for_the_usual_folder_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: bytes, found: bool
+) -> None:
+    usual = tmp_path / "usual"
+    monkeypatch.setattr(instance, "usual_data_dir", lambda: usual)
+    with stranger(answer) as port:
+        assert instance.unlocked_copy_runs(usual, port) is found
+        assert not instance.unlocked_copy_runs(tmp_path / "another", port)
+    assert not instance.unlocked_copy_runs(usual, port)
+
+
+def test_a_terminal_start_refuses_beside_a_copy_without_a_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "unlocked_copy_runs", lambda _: True)
+    monkeypatch.setattr(
+        sys, "argv", ["modular-resume", "--no-browser", "--data-dir", str(tmp_path)]
+    )
+    with pytest.raises(SystemExit, match="Close its terminal window, then try again"):
+        cli.main()
+    claim = Claim(tmp_path)
+    assert claim.take()
+    claim.release()
 
 
 def test_a_taken_port_gives_another_one() -> None:

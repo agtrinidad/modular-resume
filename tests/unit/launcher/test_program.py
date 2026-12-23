@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -50,7 +51,14 @@ def places(tmp_path: Path) -> dict[str, str]:
 @pytest.fixture
 def data(places: dict[str, str]) -> Iterator[Path]:
     folder = Path(places["MODULAR_RESUME_DATA_DIR"])
+    folder.mkdir()
+    # The app prefers its last port, so a record keeps the tests off the one a real copy uses.
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    instance.write_record(folder, instance.Running("gone", port, "", True))
     yield folder
+    assert (last := instance.read_record(folder)) and last.port != instance.DEFAULT_PORT
     if running := instance.find(folder):
         instance.ask_to_quit(running)
     if folder.is_dir():
@@ -170,6 +178,78 @@ def test_an_unusable_data_folder_is_explained(tmp_path: Path, places: dict[str, 
     double = Double(PROGRAM, {**places, "MODULAR_RESUME_DATA_DIR": str(file)})
     try:
         double.wait_for_text("Your library folder could not be opened", 60)
+        double.close()
+        assert double.wait(10) == 0
+    finally:
+        double.finish()
+
+
+COMPILER = Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe")
+PRETEND_UV = """
+using System.Diagnostics;
+class Uv {
+    static int Main() {
+        if (System.Environment.GetEnvironmentVariable("PRETEND_UV") == "fail") return 1;
+        var info = new ProcessStartInfo("ping.exe", "-n 120 127.0.0.1") { UseShellExecute = false };
+        Process.Start(info).WaitForExit();
+        return 0;
+    }
+}
+"""
+
+
+@pytest.fixture
+def pretend_uv(tmp_path: Path, places: dict[str, str]) -> dict[str, str]:
+    if not COMPILER.is_file():
+        pytest.skip("Needs the compiler that comes with Windows")
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    (tools / "uv.cs").write_text(PRETEND_UV)
+    subprocess.run(
+        [str(COMPILER), "/nologo", f"/out:{tools / 'uv.exe'}", str(tools / "uv.cs")], check=True
+    )
+    return {**places, "PATH": f"{tools};{BARE_PATH}"}
+
+
+@ON_WINDOWS
+@pytest.mark.parametrize("killed", [False, True])
+def test_closing_the_window_ends_everything_it_started(
+    tmp_path: Path, pretend_uv: dict[str, str], killed: bool
+) -> None:
+    from .desktop import Double, processes
+
+    double = Double(pretend_folder(tmp_path) / PROGRAM.name, pretend_uv)
+    try:
+        double.wait_for_text("Setting up Modular Resume", 20)
+        end = time.monotonic() + 20
+        while "PING.EXE" not in {name.upper() for name in double.family.values()}:
+            assert time.monotonic() < end, double.family
+            time.sleep(0.05)
+        if killed:
+            double.process.kill()
+        else:
+            double.close()
+        double.wait(10)
+    finally:
+        double.finish()
+    end = time.monotonic() + 5
+    started = set(double.family.items())
+    while left := started & {(pid, name) for pid, _, name in processes()}:
+        assert time.monotonic() < end, left
+        time.sleep(0.05)
+    assert not double.foreign
+
+
+@ON_WINDOWS
+def test_a_failed_setup_names_more_than_the_internet(
+    tmp_path: Path, pretend_uv: dict[str, str]
+) -> None:
+    from .desktop import Double
+
+    double = Double(pretend_folder(tmp_path) / PROGRAM.name, {**pretend_uv, "PRETEND_UV": "fail"})
+    try:
+        double.wait_for_text("Modular Resume could not be set up", 20)
+        double.wait_for_text("internet connection and free disk space, then try again. If it", 5)
         double.close()
         assert double.wait(10) == 0
     finally:
