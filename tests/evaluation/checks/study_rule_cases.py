@@ -101,6 +101,18 @@ CASES: list[tuple[str, str, list[EntryContent], bool]] = [
     ("future_graduation", T, [made(CERT, end=(2028, 1), title="Welding certificate")], False),
     ("future_graduation", N, [made(CERT, end=(2027, 11), title="RN license")], False),
     ("future_graduation", X, [made(end=(2027, 5), status=LEFT)], False),
+    *[
+        ("finished_but_current", g, [made(category, (2025, 1), status=s, present=True)], bad)
+        for g, category, s, bad in [
+            (S, EDU, DONE, True),
+            (S, EDU, SOON, False),
+            (P, EDU, LEFT, True),
+            (A, WORK, UNSAID, False),
+            (N, EDU, DONE, True),
+            (X, EDU, LEFT, True),
+            (X, EDU, UNSAID, False),
+        ]
+    ],
     *_gpas(
         "gpa_above_scale",
         [

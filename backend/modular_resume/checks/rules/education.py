@@ -103,6 +103,38 @@ FUTURE_GRADUATION = CheckRule(
     _future_graduation,
 )
 
+
+def _still_current(context: CheckContext) -> list[Finding]:
+    words = {
+        EntryStatus.completed: "finished",
+        EntryStatus.not_completed: "left before finishing",
+    }
+    return [
+        STILL_CURRENT.finding(
+            f"{entry_name(entry)} is marked as {words[entry.content.status]}, but its dates run to "
+            "the present. Give it an end date, or change the choice.",
+            section=section,
+            item_id=entry.item_id,
+            field="dates",
+        )
+        for section, entry in entries(context.document)
+        if entry.content.dates.present and entry.content.status in words
+    ]
+
+
+STILL_CURRENT = CheckRule(
+    rule_info(
+        "finished_but_current",
+        "Finished, but still current",
+        "Finds degrees marked as finished or left whose dates still say Present.",
+        CheckCategory.facts,
+        Severity.suggestion,
+        WITH_ENTRIES,
+        experimental=True,
+    ),
+    _still_current,
+)
+
 _NUMBER = r"\d+(?:[.,]\d+)?"
 _SCALED = re.compile(rf"({_NUMBER})\s*(?:/|\bout of\b)\s*({_NUMBER})", re.IGNORECASE)
 _GPA_LINE = re.compile(r"\bG\.?P\.?A\b", re.IGNORECASE)
@@ -273,6 +305,7 @@ DEGREE_DATE_RANGE = CheckRule(
 PLUGINS = [
     EXPECTED_PASSED,
     FUTURE_GRADUATION,
+    STILL_CURRENT,
     GPA_ABOVE_SCALE,
     GPA_SCALE,
     UNFINISHED_WORDING,

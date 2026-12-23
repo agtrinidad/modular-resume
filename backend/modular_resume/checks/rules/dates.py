@@ -245,7 +245,15 @@ def _spans(context: CheckContext) -> list[_Span]:
     return sorted(spans, key=lambda s: (s.end if s.start is None else s.start, s.end))
 
 
+def _length(months: int) -> str:
+    years, rest = divmod(months, 12)
+    parts = [f"{n} {unit}{'s' * (n != 1)}" for n, unit in ((years, "year"), (rest, "month")) if n]
+    return " and ".join(parts)
+
+
 def _date_gap(context: CheckContext) -> list[Finding]:
+    if not any(e.content.category in JOBS for _, e in entries(context.document)):
+        return []  # With no job entered yet, the time between two schools is not a gap.
     findings = []
     latest: _Span | None = None
     for span in _spans(context):
@@ -255,7 +263,7 @@ def _date_gap(context: CheckContext) -> list[Finding]:
             if months > GAP_MONTHS:
                 findings.append(
                     DATE_GAP.finding(
-                        f"There are {months} months between {entry_name(latest.entry)} and "
+                        f"{_length(months)} passed between {entry_name(latest.entry)} and "
                         f"{entry_name(span.entry)}. This note is only for you, in case someone "
                         "asks. Gaps are common and nothing needs to change.",
                         section=span.section,

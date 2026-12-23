@@ -192,3 +192,10 @@ def test_career_breaks_trigger_nothing() -> None:
     )
     report = run_checks(resume(section(placed)), renderer=None, preset=None, dismissals=[])
     assert report.findings == []
+
+
+def test_time_between_schools_is_no_gap_until_a_job_is_entered() -> None:
+    schools = [(dates((2008, 8), (2012, 5)), EDU), (dates((2022, 6), (2022, 12)), EDU)]
+    assert gap_messages(*schools) == []
+    first = gap_messages(*schools, (dates((2023, 1), present=True), WORK))[0]
+    assert first.startswith("10 years passed between")
