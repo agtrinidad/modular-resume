@@ -40,6 +40,10 @@ Six colors chosen by the product owner, defined only in `frontend/src/design/tok
 - Empty states say what goes here and offer the action. Errors say what happened and what to do next.
 
 ## Interaction
+- Whether a degree is finished is the user's statement. The app never works it out, prefers no choice, and says "left before finishing" without comment.
+- Anything hidden in one document is named on its entry and again before a copy is made. A line that is out of sight must not be out of mind.
+- Every newly changed fact is confirmed once, by name. Hiding is not a change of fact.
+- A format shows each setting it would change with its own checkbox. It never moves sections.
 - Everything works by keyboard. Dragging always has a button or key alternative.
 - No placeholder controls. If a feature is not built, it is not shown.
 - Honor `prefers-reduced-motion`. No motion conveys information alone.
